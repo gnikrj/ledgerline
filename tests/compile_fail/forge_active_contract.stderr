@@ -1,0 +1,7 @@
+error: cannot construct `Contract<_>` with struct literal syntax due to private fields
+ --> tests/compile_fail/forge_active_contract.rs:7:37
+  |
+7 |     let _forged: Contract<Active> = Contract { _state: PhantomData };
+  |                                     ^^^^^^^^   ------------------- private field
+  |
+  = note: ...and other private fields `id`, `customer`, `signed`, `start`, `end` and `lines` that were not provided

@@ -1,0 +1,8 @@
+period,as_of,account,debit,credit
+2026-01,2026-01-31,AccountsReceivable,7000.00,
+2026-01,2026-01-31,UsageRevenue,,7000.00
+2026-01,2026-01-31,TOTAL (ties),7000.00,7000.00
+2026-02,2026-02-28,Cash,7000.00,
+2026-02,2026-02-28,AccountsReceivable,5000.00,
+2026-02,2026-02-28,UsageRevenue,,12000.00
+2026-02,2026-02-28,TOTAL (ties),12000.00,12000.00

@@ -1,0 +1,5 @@
+error[E0451]: fields `date`, `memo`, `source` and `lines` of struct `BalancedEntry` are private
+ --> tests/compile_fail/unbalanced_entry.rs:5:30
+  |
+5 |     let _e = BalancedEntry { date: Default::default(), memo: String::new(), source: String::new(), lines: vec![] };
+  |                              ^^^^ private field        ^^^^ private field   ^^^^^^ private field   ^^^^^ private field

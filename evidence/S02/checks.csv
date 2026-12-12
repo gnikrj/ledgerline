@@ -1,0 +1,9 @@
+check,expected,actual,status
+invoice K1-L1-2026-01 total,10000.00,10000.00,Pass
+invoice K1-L1-2026-02 total,10000.00,10000.00,Pass
+invoice K1-L1-2026-03 total,10000.00,10000.00,Pass
+invoice K1-L1-2026-04 total,10000.00,10000.00,Pass
+SubscriptionRevenue at 2026-03-31,29834.25,29834.25,Pass
+DeferredRevenue at 2026-03-31,165.75,165.75,Pass
+AccountsReceivable at 2026-04-15,10000.00,10000.00,Pass
+contract K1 status,active,active,Pass

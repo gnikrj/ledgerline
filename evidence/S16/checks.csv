@@ -1,0 +1,7 @@
+check,expected,actual,status
+C-09 exceptions,1,1,Pass
+AccountsReceivable at 2026-06-15,4000.00,4000.00,Pass
+AllowanceForCreditLoss at 2026-06-15,4000.00,4000.00,Pass
+AccountsReceivable at 2026-06-30,0.00,0.00,Pass
+AllowanceForCreditLoss at 2026-06-30,0.00,0.00,Pass
+BadDebtExpense at 2026-06-30,4000.00,4000.00,Pass

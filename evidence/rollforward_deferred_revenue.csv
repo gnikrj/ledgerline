@@ -1,0 +1,278 @@
+scenario,period,line_item,amount
+S01,2026-01,beginning balance,0.00
+S01,2026-01,billed in advance,120000.00
+S01,2026-01,released to revenue (ratable),-5589.04
+S01,2026-01,ending balance (subledger),114410.96
+S01,2026-01,ending balance (GL),114410.96
+S01,2026-01,difference,0.00
+S01,2026-02,beginning balance,114410.96
+S01,2026-02,released to revenue (ratable),-9205.48
+S01,2026-02,ending balance (subledger),105205.48
+S01,2026-02,ending balance (GL),105205.48
+S01,2026-02,difference,0.00
+S01,2026-03,beginning balance,105205.48
+S01,2026-03,released to revenue (ratable),-10191.78
+S01,2026-03,ending balance (subledger),95013.70
+S01,2026-03,ending balance (GL),95013.70
+S01,2026-03,difference,0.00
+S02,2026-01,beginning balance,0.00
+S02,2026-01,billed in advance,10000.00
+S02,2026-01,released to revenue (ratable),-10276.24
+S02,2026-01,ending balance (subledger),-276.24
+S02,2026-01,ending balance (GL),-276.24
+S02,2026-01,difference,0.00
+S02,2026-02,beginning balance,-276.24
+S02,2026-02,billed in advance,10000.00
+S02,2026-02,released to revenue (ratable),-9281.77
+S02,2026-02,ending balance (subledger),441.99
+S02,2026-02,ending balance (GL),441.99
+S02,2026-02,difference,0.00
+S02,2026-03,beginning balance,441.99
+S02,2026-03,billed in advance,10000.00
+S02,2026-03,released to revenue (ratable),-10276.24
+S02,2026-03,ending balance (subledger),165.75
+S02,2026-03,ending balance (GL),165.75
+S02,2026-03,difference,0.00
+S02,to 2026-04-15,beginning balance,165.75
+S02,to 2026-04-15,billed in advance,10000.00
+S02,to 2026-04-15,ending balance (subledger),10165.75
+S02,to 2026-04-15,ending balance (GL),10165.75
+S02,to 2026-04-15,difference,0.00
+S03,2026-01,beginning balance,0.00
+S03,2026-01,ending balance (subledger),0.00
+S03,2026-01,ending balance (GL),0.00
+S03,2026-01,difference,0.00
+S03,2026-02,beginning balance,0.00
+S03,2026-02,ending balance (subledger),0.00
+S03,2026-02,ending balance (GL),0.00
+S03,2026-02,difference,0.00
+S04,2026-01,beginning balance,0.00
+S04,2026-01,ending balance (subledger),0.00
+S04,2026-01,ending balance (GL),0.00
+S04,2026-01,difference,0.00
+S04,2026-02,beginning balance,0.00
+S04,2026-02,ending balance (subledger),0.00
+S04,2026-02,ending balance (GL),0.00
+S04,2026-02,difference,0.00
+S05,2026-01,beginning balance,0.00
+S05,2026-01,billed in advance,10000.00
+S05,2026-01,prepaid credits drawn down,-3000.00
+S05,2026-01,ending balance (subledger),7000.00
+S05,2026-01,ending balance (GL),7000.00
+S05,2026-01,difference,0.00
+S05,2026-02,beginning balance,7000.00
+S05,2026-02,prepaid credits drawn down,-2000.00
+S05,2026-02,ending balance (subledger),5000.00
+S05,2026-02,ending balance (GL),5000.00
+S05,2026-02,difference,0.00
+S05,2026-03,beginning balance,5000.00
+S05,2026-03,credits expired (breakage),-5000.00
+S05,2026-03,ending balance (subledger),0.00
+S05,2026-03,ending balance (GL),0.00
+S05,2026-03,difference,0.00
+S06,2026-01,beginning balance,0.00
+S06,2026-01,billed in advance,36000.00
+S06,2026-01,released to revenue (ratable),-3057.53
+S06,2026-01,ending balance (subledger),32942.47
+S06,2026-01,ending balance (GL),32942.47
+S06,2026-01,difference,0.00
+S06,2026-02,beginning balance,32942.47
+S06,2026-02,released to revenue (ratable),-2761.65
+S06,2026-02,ending balance (subledger),30180.82
+S06,2026-02,ending balance (GL),30180.82
+S06,2026-02,difference,0.00
+S06,2026-03,beginning balance,30180.82
+S06,2026-03,released to revenue (ratable),-3057.53
+S06,2026-03,ending balance (subledger),27123.29
+S06,2026-03,ending balance (GL),27123.29
+S06,2026-03,difference,0.00
+S06,2026-04,beginning balance,27123.29
+S06,2026-04,billed in advance,9041.10
+S06,2026-04,released to revenue (ratable),-3945.21
+S06,2026-04,ending balance (subledger),32219.18
+S06,2026-04,ending balance (GL),32219.18
+S06,2026-04,difference,0.00
+S07,2026-01,beginning balance,0.00
+S07,2026-01,ending balance (subledger),0.00
+S07,2026-01,ending balance (GL),0.00
+S07,2026-01,difference,0.00
+S08,2026-01,beginning balance,0.00
+S08,2026-01,ending balance (subledger),0.00
+S08,2026-01,ending balance (GL),0.00
+S08,2026-01,difference,0.00
+S08,2026-02,beginning balance,0.00
+S08,2026-02,ending balance (subledger),0.00
+S08,2026-02,ending balance (GL),0.00
+S08,2026-02,difference,0.00
+S09,2026-01,beginning balance,0.00
+S09,2026-01,billed in advance,12000.00
+S09,2026-01,released to revenue (ratable),-887.67
+S09,2026-01,ending balance (subledger),11112.33
+S09,2026-01,ending balance (GL),11112.33
+S09,2026-01,difference,0.00
+S09,2026-02,beginning balance,11112.33
+S09,2026-02,released to revenue (ratable),-920.55
+S09,2026-02,ending balance (subledger),10191.78
+S09,2026-02,ending balance (GL),10191.78
+S09,2026-02,difference,0.00
+S10,2026-01,beginning balance,0.00
+S10,2026-01,billed in advance,6000.00
+S10,2026-01,released to revenue (ratable),-328.77
+S10,2026-01,ending balance (subledger),5671.23
+S10,2026-01,ending balance (GL),5671.23
+S10,2026-01,difference,0.00
+S10,2026-02,beginning balance,5671.23
+S10,2026-02,released to revenue (ratable),-460.27
+S10,2026-02,ending balance (subledger),5210.96
+S10,2026-02,ending balance (GL),5210.96
+S10,2026-02,difference,0.00
+S11,2026-01,beginning balance,0.00
+S11,2026-01,billed in advance,9000.00
+S11,2026-01,released to revenue (ratable),-591.78
+S11,2026-01,ending balance (subledger),8408.22
+S11,2026-01,ending balance (GL),8408.22
+S11,2026-01,difference,0.00
+S11,2026-02,beginning balance,8408.22
+S11,2026-02,released to revenue (ratable),-690.41
+S11,2026-02,ending balance (subledger),7717.81
+S11,2026-02,ending balance (GL),7717.81
+S11,2026-02,difference,0.00
+S12,2026-01,beginning balance,0.00
+S12,2026-01,billed in advance,18000.00
+S12,2026-01,released to revenue (ratable),-1282.19
+S12,2026-01,ending balance (subledger),16717.81
+S12,2026-01,ending balance (GL),16717.81
+S12,2026-01,difference,0.00
+S13,2026-03,beginning balance,0.00
+S13,2026-03,billed in advance,48000.00
+S13,2026-03,released to revenue (point in time),-48000.00
+S13,2026-03,ending balance (subledger),0.00
+S13,2026-03,ending balance (GL),0.00
+S13,2026-03,difference,0.00
+S13,2026-04,beginning balance,0.00
+S13,2026-04,ending balance (subledger),0.00
+S13,2026-04,ending balance (GL),0.00
+S13,2026-04,difference,0.00
+S14,2026-01,beginning balance,0.00
+S14,2026-01,billed in advance,36500.00
+S14,2026-01,released to revenue (ratable),-3100.00
+S14,2026-01,ending balance (subledger),33400.00
+S14,2026-01,ending balance (GL),33400.00
+S14,2026-01,difference,0.00
+S14,2026-02,beginning balance,33400.00
+S14,2026-02,released to revenue (ratable),-2800.00
+S14,2026-02,ending balance (subledger),30600.00
+S14,2026-02,ending balance (GL),30600.00
+S14,2026-02,difference,0.00
+S14,2026-03,beginning balance,30600.00
+S14,2026-03,released to revenue (ratable),-3100.00
+S14,2026-03,ending balance (subledger),27500.00
+S14,2026-03,ending balance (GL),27500.00
+S14,2026-03,difference,0.00
+S14,2026-04,beginning balance,27500.00
+S14,2026-04,released to revenue (ratable),-3000.00
+S14,2026-04,ending balance (subledger),24500.00
+S14,2026-04,ending balance (GL),24500.00
+S14,2026-04,difference,0.00
+S14,2026-05,beginning balance,24500.00
+S14,2026-05,released to revenue (ratable),-3100.00
+S14,2026-05,ending balance (subledger),21400.00
+S14,2026-05,ending balance (GL),21400.00
+S14,2026-05,difference,0.00
+S14,2026-06,beginning balance,21400.00
+S14,2026-06,released to revenue (ratable),-3000.00
+S14,2026-06,ending balance (subledger),18400.00
+S14,2026-06,ending balance (GL),18400.00
+S14,2026-06,difference,0.00
+S15,2026-01,beginning balance,0.00
+S15,2026-01,billed in advance,120000.00
+S15,2026-01,released to revenue (ratable),-8153.42
+S15,2026-01,ending balance (subledger),111846.58
+S15,2026-01,ending balance (GL),111846.58
+S15,2026-01,difference,0.00
+S15,2026-02,beginning balance,111846.58
+S15,2026-02,released to revenue (point in time),-24000.00
+S15,2026-02,released to revenue (ratable),-7364.39
+S15,2026-02,ending balance (subledger),80482.19
+S15,2026-02,ending balance (GL),80482.19
+S15,2026-02,difference,0.00
+S15,2026-03,beginning balance,80482.19
+S15,2026-03,released to revenue (ratable),-8153.42
+S15,2026-03,ending balance (subledger),72328.77
+S15,2026-03,ending balance (GL),72328.77
+S15,2026-03,difference,0.00
+S16,2026-01,beginning balance,0.00
+S16,2026-01,billed in advance,4000.00
+S16,2026-01,released to revenue (ratable),-295.89
+S16,2026-01,ending balance (subledger),3704.11
+S16,2026-01,ending balance (GL),3704.11
+S16,2026-01,difference,0.00
+S16,2026-02,beginning balance,3704.11
+S16,2026-02,released to revenue (ratable),-306.85
+S16,2026-02,ending balance (subledger),3397.26
+S16,2026-02,ending balance (GL),3397.26
+S16,2026-02,difference,0.00
+S16,2026-03,beginning balance,3397.26
+S16,2026-03,released to revenue (ratable),-339.73
+S16,2026-03,ending balance (subledger),3057.53
+S16,2026-03,ending balance (GL),3057.53
+S16,2026-03,difference,0.00
+S16,2026-04,beginning balance,3057.53
+S16,2026-04,released to revenue (ratable),-328.76
+S16,2026-04,ending balance (subledger),2728.77
+S16,2026-04,ending balance (GL),2728.77
+S16,2026-04,difference,0.00
+S16,2026-05,beginning balance,2728.77
+S16,2026-05,released to revenue (ratable),-339.73
+S16,2026-05,ending balance (subledger),2389.04
+S16,2026-05,ending balance (GL),2389.04
+S16,2026-05,difference,0.00
+S16,2026-06,beginning balance,2389.04
+S16,2026-06,released to revenue (ratable),-328.77
+S16,2026-06,ending balance (subledger),2060.27
+S16,2026-06,ending balance (GL),2060.27
+S16,2026-06,difference,0.00
+S17,2026-01,beginning balance,0.00
+S17,2026-01,ending balance (subledger),0.00
+S17,2026-01,ending balance (GL),0.00
+S17,2026-01,difference,0.00
+S18,2026-01,beginning balance,0.00
+S18,2026-01,billed in advance,6000.00
+S18,2026-01,released to revenue (ratable),-443.84
+S18,2026-01,ending balance (subledger),5556.16
+S18,2026-01,ending balance (GL),5556.16
+S18,2026-01,difference,0.00
+S18,2026-02,beginning balance,5556.16
+S18,2026-02,released to revenue (ratable),-460.27
+S18,2026-02,ending balance (subledger),5095.89
+S18,2026-02,ending balance (GL),5095.89
+S18,2026-02,difference,0.00
+S19,2026-01,beginning balance,0.00
+S19,2026-01,billed in advance,76200.00
+S19,2026-01,released to revenue (ratable),-5439.45
+S19,2026-01,ending balance (subledger),70760.55
+S19,2026-01,ending balance (GL),70760.55
+S19,2026-01,difference,0.00
+S19,2026-02,beginning balance,70760.55
+S19,2026-02,released to revenue (ratable),-5845.48
+S19,2026-02,ending balance (subledger),64915.07
+S19,2026-02,ending balance (GL),64915.07
+S19,2026-02,difference,0.00
+S20,2026-01,beginning balance,0.00
+S20,2026-01,billed in advance,15000.00
+S20,2026-01,released to revenue (ratable),-4119.18
+S20,2026-01,ending balance (subledger),10880.82
+S20,2026-01,ending balance (GL),10880.82
+S20,2026-01,difference,0.00
+S20,2026-02,beginning balance,10880.82
+S20,2026-02,billed in advance,3000.00
+S20,2026-02,released to revenue (ratable),-3720.55
+S20,2026-02,ending balance (subledger),10160.27
+S20,2026-02,ending balance (GL),10160.27
+S20,2026-02,difference,0.00
+S20,2026-03,beginning balance,10160.27
+S20,2026-03,billed in advance,3000.00
+S20,2026-03,released to revenue (ratable),-4119.17
+S20,2026-03,ending balance (subledger),9041.10
+S20,2026-03,ending balance (GL),9041.10
+S20,2026-03,difference,0.00

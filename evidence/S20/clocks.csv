@@ -1,0 +1,22 @@
+stage,item,start,end,days
+provisioning (signed to provisioned),K1,2026-01-01,2026-01-01,0
+provisioning (signed to provisioned),K2,2026-01-01,2026-01-01,0
+provisioning (signed to provisioned),K3,2026-01-01,2026-01-01,0
+billing lag (trigger to invoice),K1-L1-2026-01,2026-01-01,2026-01-01,0
+days to pay (invoice to first cash),K1-L1-2026-01,2026-01-01,2026-01-28,27
+billing lag (trigger to invoice),K3-L1-2026-01,2026-01-01,2026-01-01,0
+days to pay (invoice to first cash),K3-L1-2026-01,2026-01-01,2026-01-30,29
+days to apply (cash received to applied),P-101,2026-01-28,2026-01-28,0
+days to apply (cash received to applied),P-301,2026-01-30,2026-01-30,0
+billing lag (trigger to invoice),K2-L1-2026-01,2026-01-31,2026-01-31,0
+days to pay (invoice to first cash),K2-L1-2026-01,2026-01-31,2026-02-20,20
+billing lag (trigger to invoice),K3-L1-2026-02,2026-02-01,2026-02-01,0
+days to pay (invoice to first cash),K3-L1-2026-02,2026-02-01,,open
+days to apply (cash received to applied),P-201,2026-02-20,2026-02-20,0
+billing lag (trigger to invoice),K2-L1-2026-02,2026-02-28,2026-02-28,0
+days to pay (invoice to first cash),K2-L1-2026-02,2026-02-28,,open
+billing lag (trigger to invoice),K3-L1-2026-03,2026-03-01,2026-03-01,0
+days to pay (invoice to first cash),K3-L1-2026-03,2026-03-01,,open
+days to apply (cash received to applied),P-302,2026-03-05,,open
+billing lag (trigger to invoice),K2-L1-2026-03,2026-03-31,2026-03-31,0
+days to pay (invoice to first cash),K2-L1-2026-03,2026-03-31,,open

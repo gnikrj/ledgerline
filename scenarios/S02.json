@@ -1,0 +1,37 @@
+{
+  "id": "S02",
+  "title": "Monthly-in-advance subscription, paid on time",
+  "description": "A six-month subscription billed monthly in advance and paid before each due date (net 30). Term 2026-01-01 to 2026-06-30 = 181 days inclusive. Monthly invoice = 60000.00 / 6 = 10000.00, dated the 1st of each service month. Revenue is still ratable over the whole term, not per invoice: revenue to 2026-03-31 = 60000.00 x 90 / 181 = 29834.25 (90 days). Billed to date = 3 x 10000.00 = 30000.00, so DeferredRevenue = 30000.00 - 29834.25 = 165.75. The April invoice (2026-04-01, 10000.00) is not yet due at 2026-04-15, so AR = 10000.00. Why it matters: changing the billing frequency must not change the revenue pattern; the deferred balance is billed-to-date less recognized.",
+  "as_of": "2026-04-15",
+  "customers": [
+    { "id": "C1", "name": "Harbor Point Logistics", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-06-30",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "60000.00", "billing": "monthly_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-01", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-29", "type": "payment", "payment_id": "P1", "customer": "C1", "amount": "10000.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-27", "type": "payment", "payment_id": "P2", "customer": "C1", "amount": "10000.00", "remittance": ["K1-L1-2026-02"] },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" },
+    { "date": "2026-03-30", "type": "payment", "payment_id": "P3", "customer": "C1", "amount": "10000.00", "remittance": ["K1-L1-2026-03"] },
+    { "date": "2026-03-31", "type": "close_period", "period": "2026-03" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "10000.00" },
+    { "check": "invoice_total", "invoice": "K1-L1-2026-02", "value": "10000.00" },
+    { "check": "invoice_total", "invoice": "K1-L1-2026-03", "value": "10000.00" },
+    { "check": "invoice_total", "invoice": "K1-L1-2026-04", "value": "10000.00" },
+    { "check": "account_balance", "account": "SubscriptionRevenue", "as_of": "2026-03-31", "value": "29834.25" },
+    { "check": "account_balance", "account": "DeferredRevenue", "as_of": "2026-03-31", "value": "165.75" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-04-15", "value": "10000.00" },
+    { "check": "contract_status", "contract": "K1", "value": "active" }
+  ]
+}

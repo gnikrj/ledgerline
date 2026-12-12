@@ -1,0 +1,7 @@
+error: cannot construct `Invoice` with struct literal syntax due to private fields
+ --> tests/compile_fail/build_invoice_by_hand.rs:5:19
+  |
+5 |     let _forged = Invoice { id: String::new() };
+  |                   ^^^^^^^   ----------------- private field
+  |
+  = note: ...and other private fields that were not provided

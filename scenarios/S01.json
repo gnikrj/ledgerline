@@ -1,0 +1,33 @@
+{
+  "id": "S01",
+  "title": "Annual prepaid subscription starting mid-month",
+  "description": "The DESIGN.md section 3 example. One annual invoice on the start date, paid on net 30 terms, with ratable revenue from the start day. Term 2026-01-15 to 2027-01-14 is 365 days inclusive. Revenue to 2026-01-31 = 120000.00 x 17 / 365 = 5589.04 (17 days, Jan 15-31), so DeferredRevenue = 120000.00 - 5589.04 = 114410.96. Revenue to 2026-03-31 = 120000.00 x 76 / 365 = 24986.30 (76 days), so DeferredRevenue = 120000.00 - 24986.30 = 95013.70. AR is 0.00 after the 2026-02-10 payment. Why it matters: a prepaid annual fee is a contract liability that is released month by month, not revenue on the invoice or cash date.",
+  "as_of": "2026-03-31",
+  "customers": [
+    { "id": "C1", "name": "Northwind Analytics", "credit_limit": "250000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-15", "start": "2026-01-15", "end": "2027-01-14",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "120000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-15", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-10", "type": "payment", "payment_id": "P1", "customer": "C1", "amount": "120000.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" },
+    { "date": "2026-03-31", "type": "close_period", "period": "2026-03" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "120000.00" },
+    { "check": "account_balance", "account": "DeferredRevenue", "as_of": "2026-01-31", "value": "114410.96" },
+    { "check": "account_balance", "account": "SubscriptionRevenue", "as_of": "2026-03-31", "value": "24986.30" },
+    { "check": "account_balance", "account": "DeferredRevenue", "as_of": "2026-03-31", "value": "95013.70" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-03-31", "value": "0.00" },
+    { "check": "contract_status", "contract": "K1", "value": "active" }
+  ]
+}

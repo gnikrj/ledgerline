@@ -1,0 +1,37 @@
+scenario,customer,invoice,invoice_date,due_date,days_past_due,bucket,amount,disputed,next_action
+S01,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S02,C1,K1-L1-2026-04,2026-04-01,2026-05-01,-16,Current,10000.00,false,None; not yet due
+S02,TOTAL,,,,,,10000.00,,agrees to GL AccountsReceivable
+S03,C1,K1-L1-2026-02,2026-02-28,2026-03-30,-30,Current,1160.00,false,None; not yet due
+S03,TOTAL,,,,,,1160.00,,agrees to GL AccountsReceivable
+S04,C1,K1-L1-2026-02,2026-02-28,2026-03-30,-30,Current,5000.00,false,None; not yet due
+S04,TOTAL,,,,,,5000.00,,agrees to GL AccountsReceivable
+S05,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S06,C1,K1-L1-MOD-2026-04-01,2026-04-01,2026-05-01,-1,Current,9041.10,false,None; not yet due
+S06,TOTAL,,,,,,9041.10,,agrees to GL AccountsReceivable
+S07,C1,K1-L1-2026-01,2026-01-31,2026-03-02,-30,Current,2000.00,false,None; not yet due
+S07,TOTAL,,,,,,2000.00,,agrees to GL AccountsReceivable
+S08,C1,K1-L1-2026-01,2026-01-31,2026-03-02,-2,Current,1000.00,false,None; not yet due
+S08,C1,K1-L1-2026-02,2026-02-28,2026-03-30,-30,Current,500.00,false,None; not yet due
+S08,TOTAL,,,,,,1500.00,,agrees to GL AccountsReceivable
+S09,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S10,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S11,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S12,C2,K2-L1-2026-01,2026-01-06,2026-02-05,-5,Current,18000.00,false,None; not yet due
+S12,TOTAL,,,,,,18000.00,,agrees to GL AccountsReceivable
+S13,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S14,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S15,C1,K1-L1-2026-01,2026-01-01,2026-01-31,59,31-60,90000.00,false,Call the AP contact; confirm payment date
+S15,C1,K1-L2-2026-01,2026-01-01,2026-01-31,59,31-60,30000.00,false,Call the AP contact; confirm payment date
+S15,TOTAL,,,,,,120000.00,,agrees to GL AccountsReceivable
+S16,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S17,C1,K1-L1-2026-01,2026-01-31,2026-03-02,-30,Current,7200.00,false,None; not yet due
+S17,TOTAL,,,,,,7200.00,,agrees to GL AccountsReceivable
+S18,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S19,C1,K2-L1-2026-01,2026-01-06,2026-02-05,23,1-30,72000.00,false,Send friendly reminder
+S19,TOTAL,,,,,,72000.00,,agrees to GL AccountsReceivable
+S20,C3,K3-L1-2026-02,2026-02-01,2026-03-03,28,1-30,3000.00,false,Send friendly reminder
+S20,C2,K2-L1-2026-02,2026-02-28,2026-03-30,1,1-30,1500.00,false,Send friendly reminder
+S20,C3,K3-L1-2026-03,2026-03-01,2026-03-31,0,Current,3000.00,false,None; not yet due
+S20,C2,K2-L1-2026-03,2026-03-31,2026-04-30,-30,Current,1000.00,false,None; not yet due
+S20,TOTAL,,,,,,8500.00,,agrees to GL AccountsReceivable

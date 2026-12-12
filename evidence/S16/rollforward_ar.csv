@@ -1,0 +1,27 @@
+period,line_item,amount
+2026-01,beginning balance,0.00
+2026-01,invoiced,4000.00
+2026-01,ending balance (subledger),4000.00
+2026-01,ending balance (GL),4000.00
+2026-01,difference,0.00
+2026-02,beginning balance,4000.00
+2026-02,ending balance (subledger),4000.00
+2026-02,ending balance (GL),4000.00
+2026-02,difference,0.00
+2026-03,beginning balance,4000.00
+2026-03,ending balance (subledger),4000.00
+2026-03,ending balance (GL),4000.00
+2026-03,difference,0.00
+2026-04,beginning balance,4000.00
+2026-04,ending balance (subledger),4000.00
+2026-04,ending balance (GL),4000.00
+2026-04,difference,0.00
+2026-05,beginning balance,4000.00
+2026-05,ending balance (subledger),4000.00
+2026-05,ending balance (GL),4000.00
+2026-05,difference,0.00
+2026-06,beginning balance,4000.00
+2026-06,written off,-4000.00
+2026-06,ending balance (subledger),0.00
+2026-06,ending balance (GL),0.00
+2026-06,difference,0.00

@@ -1,0 +1,6 @@
+check,expected,actual,status
+invoice K1-L1-2026-03 total,48000.00,48000.00,Pass
+DataLicenseRevenue at 2026-03-31,48000.00,48000.00,Pass
+AccountsReceivable at 2026-03-31,48000.00,48000.00,Pass
+DeferredRevenue at 2026-03-31,0.00,0.00,Pass
+AccountsReceivable at 2026-04-30,0.00,0.00,Pass

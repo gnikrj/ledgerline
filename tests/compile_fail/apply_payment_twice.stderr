@@ -1,0 +1,10 @@
+error[E0382]: use of moved value: `payment`
+  --> tests/compile_fail/apply_payment_twice.rs:22:25
+   |
+11 |     let payment = feed
+   |         ------- move occurs because `payment` has type `ledgerline::cash::Payment`, which does not implement the `Copy` trait
+...
+21 |     let _first = apply(payment, &mut ar);
+   |                        ------- value moved here
+22 |     let _second = apply(payment, &mut ar);
+   |                         ^^^^^^^ value used here after move

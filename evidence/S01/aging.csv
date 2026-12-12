@@ -1,0 +1,2 @@
+customer,invoice,invoice_date,due_date,days_past_due,bucket,amount,disputed,next_action
+TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable

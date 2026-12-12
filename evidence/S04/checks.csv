@@ -1,0 +1,5 @@
+check,expected,actual,status
+invoice K1-L1-2026-01 total,7000.00,7000.00,Pass
+invoice K1-L1-2026-02 total,5000.00,5000.00,Pass
+UsageRevenue at 2026-02-28,12000.00,12000.00,Pass
+AccountsReceivable at 2026-02-28,5000.00,5000.00,Pass

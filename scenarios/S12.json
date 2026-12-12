@@ -1,0 +1,37 @@
+{
+  "id": "S12",
+  "title": "Credit hold: contract exceeds credit limit, second customer passes",
+  "description": "Lakeshore Staffing has a credit limit of 20000.00 and signs K1 for an annual 25000.00. Open AR 0.00 + contract 25000.00 = 25000.00 > 20000.00, so K1 stays in credit_hold (C-01). Its provision event is skipped and logged, and nothing is invoiced. Maple Terrace Clinics (limit 100000.00) signs K2 for 18000.00: 0.00 + 18000.00 is under the limit, so K2 becomes active and K2-L1-2026-01 = 18000.00 is invoiced on its start date. AR at 2026-01-31 = 18000.00 (K2 only). Why it matters: a contract over the customer's credit limit must not generate billing or revenue until credit is approved. The check runs automatically at signature.",
+  "as_of": "2026-01-31",
+  "customers": [
+    { "id": "C1", "name": "Lakeshore Staffing", "credit_limit": "20000.00", "terms": "net 30" },
+    { "id": "C2", "name": "Maple Terrace Clinics", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-05", "start": "2026-01-05", "end": "2027-01-04",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "25000.00", "billing": "annual_in_advance" }
+      ]
+    },
+    {
+      "id": "K2", "customer": "C2",
+      "signed": "2026-01-06", "start": "2026-01-06", "end": "2027-01-05",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "18000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-05", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-06", "type": "provision", "contract": "K2" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" }
+  ],
+  "expected": [
+    { "check": "contract_status", "contract": "K1", "value": "credit_hold" },
+    { "check": "contract_status", "contract": "K2", "value": "active" },
+    { "check": "invoice_total", "invoice": "K2-L1-2026-01", "value": "18000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-01-31", "value": "18000.00" }
+  ]
+}

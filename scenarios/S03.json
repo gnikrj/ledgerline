@@ -1,0 +1,44 @@
+{
+  "id": "S03",
+  "title": "Usage in arrears with tiered (graduated) pricing",
+  "description": "Metered API usage billed monthly in arrears at close, with two graduated tiers: the first 1,000,000 units at 0.001, the rest at 0.0008. January: 1200000 + 800000 = 2000000 units. 1000000 x 0.001 = 1000.00 plus 1000000 x 0.0008 = 800.00 gives invoice K1-L1-2026-01 = 1800.00. February: 700000 + 500000 = 1200000 units. 1000000 x 0.001 = 1000.00 plus 200000 x 0.0008 = 160.00 gives invoice K1-L1-2026-02 = 1160.00. UsageRevenue to 2026-02-28 = 1800.00 + 1160.00 = 2960.00. UnbilledReceivable nets to 0.00 once each month is invoiced. The January invoice is paid 2026-02-27, so AR at 2026-02-28 = 1160.00. Why it matters: a common rating error is applying the top-tier price to every unit; for January that would give 2000000 x 0.0008 = 1600.00, which is wrong.",
+  "as_of": "2026-02-28",
+  "customers": [
+    { "id": "C1", "name": "Pine Ridge Health", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-05", "start": "2026-01-05", "end": "2027-01-04",
+      "lines": [
+        {
+          "id": "L1", "kind": "usage", "metric": "api_calls",
+          "pricing": {
+            "type": "tiered",
+            "tiers": [
+              { "up_to": 1000000, "unit_price": "0.001" },
+              { "up_to": null, "unit_price": "0.0008" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-05", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-12", "type": "usage", "event_id": "U1", "contract": "K1", "metric": "api_calls", "quantity": 1200000 },
+    { "date": "2026-01-26", "type": "usage", "event_id": "U2", "contract": "K1", "metric": "api_calls", "quantity": 800000 },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-09", "type": "usage", "event_id": "U3", "contract": "K1", "metric": "api_calls", "quantity": 700000 },
+    { "date": "2026-02-23", "type": "usage", "event_id": "U4", "contract": "K1", "metric": "api_calls", "quantity": 500000 },
+    { "date": "2026-02-27", "type": "payment", "payment_id": "P1", "customer": "C1", "amount": "1800.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "1800.00" },
+    { "check": "invoice_total", "invoice": "K1-L1-2026-02", "value": "1160.00" },
+    { "check": "account_balance", "account": "UsageRevenue", "as_of": "2026-02-28", "value": "2960.00" },
+    { "check": "account_balance", "account": "UnbilledReceivable", "as_of": "2026-02-28", "value": "0.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-28", "value": "1160.00" }
+  ]
+}

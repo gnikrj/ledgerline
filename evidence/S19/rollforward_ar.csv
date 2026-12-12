@@ -1,0 +1,11 @@
+period,line_item,amount
+2026-01,beginning balance,0.00
+2026-01,invoiced,76200.00
+2026-01,ending balance (subledger),76200.00
+2026-01,ending balance (GL),76200.00
+2026-01,difference,0.00
+2026-02,beginning balance,76200.00
+2026-02,cash applied,-4200.00
+2026-02,ending balance (subledger),72000.00
+2026-02,ending balance (GL),72000.00
+2026-02,difference,0.00

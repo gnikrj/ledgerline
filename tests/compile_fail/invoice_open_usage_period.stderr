@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+ --> tests/compile_fail/invoice_open_usage_period.rs:8:40
+  |
+8 |     let _source = BillingSource::Usage(open);
+  |                   -------------------- ^^^^ expected `ClosedUsagePeriod`, found `UsagePeriod`
+  |                   |
+  |                   arguments to this enum variant are incorrect
+  |
+note: tuple variant defined here
+ --> src/billing.rs
+  |
+  |     Usage(ClosedUsagePeriod),
+  |     ^^^^^

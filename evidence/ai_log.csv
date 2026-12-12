@@ -1,0 +1,4 @@
+scenario,date,payment_id,invoice,amount,confidence,model,prompt_version,rationale,gate_decision,failed_rules,reviewer,outcome,ground_truth
+S18,2026-02-03,P-9001,K1-L1-2026-01,6000.00,0.97,claude-haiku-5-5,match-prompt-2026-12-01,"Payer name matches the customer, amount equals the open invoice, and the remittance memo cites the contract number.",auto,,,auto-applied 6000.00,
+S19,2026-02-03,P-4001,K1-L1-2026-01,4200.00,0.72,claude-haiku-5-5,match-prompt-2026-12-01,Customer name is similar but not exact; the amount matches the open invoice.,review,confidence 0.72 below minimum 0.90,R. Lindqvist,approved by reviewer; applied 4200.00,
+S19,2026-02-04,P-4002,K2-L1-2026-01,72000.00,0.95,claude-haiku-5-5,match-prompt-2026-12-01,"Customer name matches, amount equals the open invoice, and the contract reference is present in the payer's memo.",review,amount 72000.00 above auto-apply limit 50000.00,T. Brandt,rejected by reviewer; cash stays unapplied,

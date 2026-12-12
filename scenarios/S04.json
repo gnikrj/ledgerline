@@ -1,0 +1,36 @@
+{
+  "id": "S04",
+  "title": "Monthly minimum commit with overage in one month and shortfall in the next",
+  "description": "A commit line: 5000.00 monthly minimum on gb_processed, rated flat at 0.01 per GB and billed in arrears as max(commit, rated usage). January: 400000 + 300000 = 700000 GB x 0.01 = 7000.00, above the minimum, so it is billed at usage (overage). Invoice K1-L1-2026-01 = 7000.00. February: 300000 GB x 0.01 = 3000.00, below the minimum, so the 5000.00 minimum is billed (shortfall of 2000.00). Invoice K1-L1-2026-02 = 5000.00. Commit revenue to 2026-02-28 = 7000.00 + 5000.00 = 12000.00. The January invoice is paid 2026-02-20, so AR at 2026-02-28 = 5000.00. Why it matters: a minimum commit is variable consideration recognized each period at the greater of minimum and usage; a shortfall is still billable and still revenue.",
+  "as_of": "2026-02-28",
+  "customers": [
+    { "id": "C1", "name": "Kestrel Cloud Works", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1", "kind": "commit", "amount": "5000.00", "metric": "gb_processed",
+          "pricing": { "type": "flat", "unit_price": "0.01" }
+        }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-01", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-15", "type": "usage", "event_id": "KW-1", "contract": "K1", "metric": "gb_processed", "quantity": 400000 },
+    { "date": "2026-01-28", "type": "usage", "event_id": "KW-2", "contract": "K1", "metric": "gb_processed", "quantity": 300000 },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-18", "type": "usage", "event_id": "KW-3", "contract": "K1", "metric": "gb_processed", "quantity": 300000 },
+    { "date": "2026-02-20", "type": "payment", "payment_id": "P1", "customer": "C1", "amount": "7000.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "7000.00" },
+    { "check": "invoice_total", "invoice": "K1-L1-2026-02", "value": "5000.00" },
+    { "check": "account_balance", "account": "UsageRevenue", "as_of": "2026-02-28", "value": "12000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-28", "value": "5000.00" }
+  ]
+}

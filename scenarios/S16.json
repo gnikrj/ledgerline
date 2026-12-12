@@ -1,0 +1,38 @@
+{
+  "id": "S16",
+  "title": "Write-off rejected for segregation of duties, then a valid write-off",
+  "description": "Ironbark Supply owes 4000.00 on K1-L1-2026-01, about four months past due. It is fully reserved on 2026-06-01 (BadDebtExpense 4000.00, AllowanceForCreditLoss 4000.00). The first write-off attempt on 2026-06-15 is posted and approved by the same person (J. Reyes). It is rejected and logged as control C-09 exception (control_exceptions C-09 = 1). AR stays 4000.00 and the allowance stays 4000.00 on 06-15. On 2026-06-16 a different approver (M. Okafor) approves the write-off posted by A. Patel: AR = 4000.00 - 4000.00 = 0.00 and allowance = 4000.00 - 4000.00 = 0.00 at 2026-06-30. BadDebtExpense remains 4000.00. Why it matters: the person who posts a write-off must not approve it. Otherwise one person can clear a receivable and hide a theft.",
+  "as_of": "2026-06-30",
+  "customers": [
+    { "id": "C1", "name": "Ironbark Supply", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-05", "start": "2026-01-05", "end": "2027-01-04",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "4000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-05", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" },
+    { "date": "2026-03-31", "type": "close_period", "period": "2026-03" },
+    { "date": "2026-04-30", "type": "close_period", "period": "2026-04" },
+    { "date": "2026-05-31", "type": "close_period", "period": "2026-05" },
+    { "date": "2026-06-01", "type": "provision_allowance", "amount": "4000.00" },
+    { "date": "2026-06-15", "type": "write_off", "invoice": "K1-L1-2026-01", "amount": "4000.00", "posted_by": "J. Reyes", "approved_by": "J. Reyes" },
+    { "date": "2026-06-16", "type": "write_off", "invoice": "K1-L1-2026-01", "amount": "4000.00", "posted_by": "A. Patel", "approved_by": "M. Okafor" },
+    { "date": "2026-06-30", "type": "close_period", "period": "2026-06" }
+  ],
+  "expected": [
+    { "check": "control_exceptions", "control": "C-09", "value": 1 },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-06-15", "value": "4000.00" },
+    { "check": "account_balance", "account": "AllowanceForCreditLoss", "as_of": "2026-06-15", "value": "4000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-06-30", "value": "0.00" },
+    { "check": "account_balance", "account": "AllowanceForCreditLoss", "as_of": "2026-06-30", "value": "0.00" },
+    { "check": "account_balance", "account": "BadDebtExpense", "as_of": "2026-06-30", "value": "4000.00" }
+  ]
+}

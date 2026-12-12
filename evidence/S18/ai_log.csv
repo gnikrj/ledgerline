@@ -1,0 +1,2 @@
+date,payment_id,invoice,amount,confidence,model,prompt_version,rationale,gate_decision,failed_rules,reviewer,outcome,ground_truth
+2026-02-03,P-9001,K1-L1-2026-01,6000.00,0.97,claude-haiku-5-5,match-prompt-2026-12-01,"Payer name matches the customer, amount equals the open invoice, and the remittance memo cites the contract number.",auto,,,auto-applied 6000.00,

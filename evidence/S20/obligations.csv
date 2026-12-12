@@ -1,0 +1,3 @@
+contract,line,kind,start,end,allocated_price,recognized,remaining
+K1,L1,subscription,2026-01-01,2026-12-31,12000.00,2958.90,9041.10
+K3,L1,subscription,2026-01-01,2026-03-31,9000.00,9000.00,0.00

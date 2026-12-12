@@ -1,0 +1,12 @@
+period,line_item,amount
+2026-01,beginning balance,0.00
+2026-01,billed in advance,12000.00
+2026-01,released to revenue (ratable),-887.67
+2026-01,ending balance (subledger),11112.33
+2026-01,ending balance (GL),11112.33
+2026-01,difference,0.00
+2026-02,beginning balance,11112.33
+2026-02,released to revenue (ratable),-920.55
+2026-02,ending balance (subledger),10191.78
+2026-02,ending balance (GL),10191.78
+2026-02,difference,0.00

@@ -1,0 +1,49 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-01-01,Invoice K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,12000.00,
+1,2026-01-01,Invoice K1-L1-2026-01,K1-L1-2026-01,DeferredRevenue,,12000.00
+2,2026-01-01,Invoice K3-L1-2026-01,K3-L1-2026-01,AccountsReceivable,3000.00,
+2,2026-01-01,Invoice K3-L1-2026-01,K3-L1-2026-01,DeferredRevenue,,3000.00
+3,2026-01-28,Cash received P-101,P-101,Cash,12000.00,
+3,2026-01-28,Cash received P-101,P-101,UnappliedCash,,12000.00
+4,2026-01-28,Apply P-101,P-101,UnappliedCash,12000.00,
+4,2026-01-28,Apply P-101,P-101,AccountsReceivable,,12000.00
+5,2026-01-30,Cash received P-301,P-301,Cash,3000.00,
+5,2026-01-30,Cash received P-301,P-301,UnappliedCash,,3000.00
+6,2026-01-30,Apply P-301,P-301,UnappliedCash,3000.00,
+6,2026-01-30,Apply P-301,P-301,AccountsReceivable,,3000.00
+7,2026-01-31,Recognize revenue K1-L1,K1-L1,DeferredRevenue,1019.18,
+7,2026-01-31,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,1019.18
+8,2026-01-31,Accrue usage K2-L1-2026-01,K2-L1-2026-01,UnbilledReceivable,2000.00,
+8,2026-01-31,Accrue usage K2-L1-2026-01,K2-L1-2026-01,UsageRevenue,,2000.00
+9,2026-01-31,Invoice K2-L1-2026-01,K2-L1-2026-01,AccountsReceivable,2000.00,
+9,2026-01-31,Invoice K2-L1-2026-01,K2-L1-2026-01,UnbilledReceivable,,2000.00
+10,2026-01-31,Recognize revenue K3-L1,K3-L1,DeferredRevenue,3100.00,
+10,2026-01-31,Recognize revenue K3-L1,K3-L1,SubscriptionRevenue,,3100.00
+11,2026-02-01,Invoice K3-L1-2026-02,K3-L1-2026-02,AccountsReceivable,3000.00,
+11,2026-02-01,Invoice K3-L1-2026-02,K3-L1-2026-02,DeferredRevenue,,3000.00
+12,2026-02-20,Cash received P-201,P-201,Cash,1800.00,
+12,2026-02-20,Cash received P-201,P-201,UnappliedCash,,1800.00
+13,2026-02-20,Apply P-201,P-201,UnappliedCash,1800.00,
+13,2026-02-20,Apply P-201,P-201,AccountsReceivable,,1800.00
+14,2026-02-20,Short-pay K2-L1-2026-01,P-201,DeductionsReceivable,200.00,
+14,2026-02-20,Short-pay K2-L1-2026-01,P-201,AccountsReceivable,,200.00
+15,2026-02-28,Recognize revenue K1-L1,K1-L1,DeferredRevenue,920.55,
+15,2026-02-28,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,920.55
+16,2026-02-28,Accrue usage K2-L1-2026-02,K2-L1-2026-02,UnbilledReceivable,1500.00,
+16,2026-02-28,Accrue usage K2-L1-2026-02,K2-L1-2026-02,UsageRevenue,,1500.00
+17,2026-02-28,Invoice K2-L1-2026-02,K2-L1-2026-02,AccountsReceivable,1500.00,
+17,2026-02-28,Invoice K2-L1-2026-02,K2-L1-2026-02,UnbilledReceivable,,1500.00
+18,2026-02-28,Recognize revenue K3-L1,K3-L1,DeferredRevenue,2800.00,
+18,2026-02-28,Recognize revenue K3-L1,K3-L1,SubscriptionRevenue,,2800.00
+19,2026-03-01,Invoice K3-L1-2026-03,K3-L1-2026-03,AccountsReceivable,3000.00,
+19,2026-03-01,Invoice K3-L1-2026-03,K3-L1-2026-03,DeferredRevenue,,3000.00
+20,2026-03-05,Cash received P-302,P-302,Cash,1500.00,
+20,2026-03-05,Cash received P-302,P-302,UnappliedCash,,1500.00
+21,2026-03-31,Recognize revenue K1-L1,K1-L1,DeferredRevenue,1019.17,
+21,2026-03-31,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,1019.17
+22,2026-03-31,Accrue usage K2-L1-2026-03,K2-L1-2026-03,UnbilledReceivable,1000.00,
+22,2026-03-31,Accrue usage K2-L1-2026-03,K2-L1-2026-03,UsageRevenue,,1000.00
+23,2026-03-31,Invoice K2-L1-2026-03,K2-L1-2026-03,AccountsReceivable,1000.00,
+23,2026-03-31,Invoice K2-L1-2026-03,K2-L1-2026-03,UnbilledReceivable,,1000.00
+24,2026-03-31,Recognize revenue K3-L1,K3-L1,DeferredRevenue,3100.00,
+24,2026-03-31,Recognize revenue K3-L1,K3-L1,SubscriptionRevenue,,3100.00

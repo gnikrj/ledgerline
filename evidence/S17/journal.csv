@@ -1,0 +1,5 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-01-31,Accrue usage K1-L1-2026-01,K1-L1-2026-01,UnbilledReceivable,7200.00,
+1,2026-01-31,Accrue usage K1-L1-2026-01,K1-L1-2026-01,UsageRevenue,,7200.00
+2,2026-01-31,Invoice K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,7200.00,
+2,2026-01-31,Invoice K1-L1-2026-01,K1-L1-2026-01,UnbilledReceivable,,7200.00

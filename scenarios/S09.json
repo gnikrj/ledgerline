@@ -1,0 +1,32 @@
+{
+  "id": "S09",
+  "title": "Short-pay with a reason, then dispute resolved as a credit",
+  "description": "Invoice K1-L1-2026-01 = 12000.00 (annual subscription, net 30). Oakmont Logistics remits 11400.00 with reason seat_count_short_pay. The 600.00 residual goes to DeductionsReceivable with the reason code kept, and AR clears: 12000.00 - 11400.00 - 600.00 = 0.00. DeductionsReceivable at 2026-02-05 = 600.00. The customer disputes the residual on 2026-02-10. On 2026-02-20 the dispute is resolved as a credit for 600.00, which clears the deduction: 600.00 - 600.00 = 0.00 at 2026-02-28, with the credit contra to the original subscription revenue. Why it matters: a short-pay must not sit in AR, where it inflates aging. Every deduction needs a reason and a documented resolution.",
+  "as_of": "2026-02-28",
+  "customers": [
+    { "id": "C1", "name": "Oakmont Logistics", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-05", "start": "2026-01-05", "end": "2027-01-04",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "12000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-05", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-02", "type": "payment", "payment_id": "P1", "customer": "C1", "amount": "11400.00", "remittance": ["K1-L1-2026-01"], "reason": "seat_count_short_pay" },
+    { "date": "2026-02-10", "type": "dispute", "invoice": "K1-L1-2026-01", "reason": "seat count disputed by customer" },
+    { "date": "2026-02-20", "type": "resolve_dispute", "invoice": "K1-L1-2026-01", "outcome": "credit", "amount": "600.00" },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "12000.00" },
+    { "check": "account_balance", "account": "DeductionsReceivable", "as_of": "2026-02-05", "value": "600.00" },
+    { "check": "account_balance", "account": "DeductionsReceivable", "as_of": "2026-02-28", "value": "0.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-28", "value": "0.00" }
+  ]
+}

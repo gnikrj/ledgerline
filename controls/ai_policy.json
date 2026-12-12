@@ -1,0 +1,18 @@
+{
+  "min_confidence": "0.90",
+  "max_auto_amount": "50000.00",
+  "require_exact_tie": true,
+  "require_same_customer": true,
+  "policy_version": "2026-12-01",
+  "approved_by": "Controller (synthetic)",
+  "change_log": [
+    {
+      "version": "2026-12-01",
+      "date": "2026-12-01",
+      "changed_by": "FP&A analyst (synthetic)",
+      "approved_by": "Controller (synthetic)",
+      "change": "Initial AI auto-apply gate: min_confidence 0.90, max_auto_amount 50000.00, exact amount tie required, same customer required.",
+      "reason": "Establish the change-managed policy before any AI match suggestions are replayed in scenarios S18 and S19."
+    }
+  ]
+}

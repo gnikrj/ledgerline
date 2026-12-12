@@ -1,0 +1,16 @@
+[package]
+name = "ledgerline"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = { version = "0.4.46", features = ["serde"] }
+csv = "1.4.0"
+rust_decimal = { version = "1.43.0", features = ["serde-with-str"] }
+rust_decimal_macros = "1.40.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+trybuild = "1.0.127"

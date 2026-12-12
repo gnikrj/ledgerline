@@ -1,0 +1,6 @@
+check,expected,actual,status
+invoice K1-L1-2026-01 total,9000.00,9000.00,Pass
+UnappliedCash at 2026-02-05,9000.00,9000.00,Pass
+AccountsReceivable at 2026-02-05,9000.00,9000.00,Pass
+UnappliedCash at 2026-02-28,0.00,0.00,Pass
+AccountsReceivable at 2026-02-28,0.00,0.00,Pass

@@ -1,0 +1,32 @@
+{
+  "id": "S15",
+  "title": "Subscription plus implementation services bundle with SSP reallocation",
+  "description": "One contract, two fixed-fee lines, each with a standalone selling price (SSP). Billing: subscription 90000.00 annual in advance (K1-L1-2026-01) and services 30000.00 invoiced at start (K1-L2-2026-01). Fixed consideration = 120000.00. SSP total = 80000.00 + 20000.00 = 100000.00. Allocated revenue: subscription = 120000.00 x 80000 / 100000 = 96000.00; services = 120000.00 x 20000 / 100000 = 24000.00. Subscription revenue to 2026-03-31 = 96000.00 x 90 / 365 = 23671.23. Services revenue = 24000.00, recognized when services_complete fires on 2026-02-27. Billing does not change, only allocation does. The gap between billed and allocated amounts (6000.00 on each line) nets to zero over the term; v1 tracks contract assets and liabilities gross, so this scenario asserts only the revenue lines. Why it matters: ASC 606 allocates by relative SSP, so revenue timing follows SSP and not the invoice amounts.",
+  "as_of": "2026-03-31",
+  "customers": [
+    { "id": "C1", "name": "Foxglove Health Systems", "credit_limit": "250000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "90000.00", "billing": "annual_in_advance", "ssp": "80000.00" },
+        { "id": "L2", "kind": "services", "amount": "30000.00", "ssp": "20000.00" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-01", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-27", "type": "services_complete", "contract": "K1", "line": "L2" },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" },
+    { "date": "2026-03-31", "type": "close_period", "period": "2026-03" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "90000.00" },
+    { "check": "invoice_total", "invoice": "K1-L2-2026-01", "value": "30000.00" },
+    { "check": "account_balance", "account": "ServicesRevenue", "as_of": "2026-03-31", "value": "24000.00" },
+    { "check": "account_balance", "account": "SubscriptionRevenue", "as_of": "2026-03-31", "value": "23671.23" }
+  ]
+}

@@ -1,0 +1,12 @@
+scenario,date,kind,control,reference,detail
+S07,2026-01-16,control exception caught,C-04,UE-1002,duplicate usage event_id ignored
+S07,2026-01-28,control exception caught,C-04,UE-1001,duplicate usage event_id ignored
+S08,2026-01-31,control exception caught,C-07,UE-8002,usage dated in closed period 2026-01; booked to 2026-02
+S09,2026-02-02,note,,,"short-pay on K1-L1-2026-01: 600.00 moved to deductions, reason seat_count_short_pay (code QUANTITY)"
+S10,2026-02-06,control exception caught,C-05,P-7741,duplicate bank line: payment_id P-7741 was already received
+S12,2026-01-05,control exception caught,C-01,K1,credit hold: exposure 25000.00 exceeds limit 20000.00
+S12,2026-01-05,note,,,provision for K1 skipped: contract is on credit hold
+S16,2026-06-15,control exception caught,C-09,K1-L1-2026-01,write-off of 4000.00 rejected: segregation of duties: J. Reyes both posted and approved the write-off
+S19,2026-02-03,control exception caught,C-13,P-4001->K1-L1-2026-01,routed to review: confidence 0.72 below minimum 0.90
+S19,2026-02-04,control exception caught,C-13,P-4002->K2-L1-2026-01,routed to review: amount 72000.00 above auto-apply limit 50000.00
+S20,2026-02-20,note,,,"short-pay on K2-L1-2026-01: 200.00 moved to deductions, reason rate_dispute (code PRICING)"

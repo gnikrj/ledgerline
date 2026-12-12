@@ -1,0 +1,35 @@
+{
+  "id": "S14",
+  "title": "DaaS data access feed recognized ratably over the term",
+  "description": "Ridgeline Data Partners pays 36500.00 annually in advance for ongoing access to a continuously updated feed. Term 2026-01-01 to 2026-12-31 = 365 days, so the daily rate is 36500.00 / 365 = 100.00. DataAccessRevenue to 2026-03-31 = 100.00 x 90 days = 9000.00, so DeferredRevenue = 36500.00 - 9000.00 = 27500.00. To 2026-06-30 (181 days) = 100.00 x 181 = 18100.00. AR is 0.00 after the 2026-01-20 payment. Why it matters: access to a continuously updated feed is a service delivered over time. Recognizing it at invoice would front-load revenue and misstate the deferred balance.",
+  "as_of": "2026-06-30",
+  "customers": [
+    { "id": "C1", "name": "Ridgeline Data Partners", "credit_limit": "250000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+      "lines": [
+        { "id": "L1", "kind": "data_access", "amount": "36500.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-01", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-20", "type": "payment", "payment_id": "P-600", "customer": "C1", "amount": "36500.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" },
+    { "date": "2026-03-31", "type": "close_period", "period": "2026-03" },
+    { "date": "2026-04-30", "type": "close_period", "period": "2026-04" },
+    { "date": "2026-05-31", "type": "close_period", "period": "2026-05" },
+    { "date": "2026-06-30", "type": "close_period", "period": "2026-06" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "36500.00" },
+    { "check": "account_balance", "account": "DataAccessRevenue", "as_of": "2026-03-31", "value": "9000.00" },
+    { "check": "account_balance", "account": "DeferredRevenue", "as_of": "2026-03-31", "value": "27500.00" },
+    { "check": "account_balance", "account": "DataAccessRevenue", "as_of": "2026-06-30", "value": "18100.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-06-30", "value": "0.00" }
+  ]
+}

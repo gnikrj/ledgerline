@@ -1,0 +1,34 @@
+{
+  "id": "S06",
+  "title": "Mid-term upgrade of an annual subscription (prospective modification)",
+  "description": "An annual subscription of 36000.00 (term 2026-01-01 to 2026-12-31 = 365 days) is invoiced and paid in January. Revenue to 2026-03-31 = 36000.00 x 90 / 365 = 8876.71 (90 days). On 2026-04-01 the subscription is upgraded to 48000.00, a delta of 12000.00. Remaining days 2026-04-01 to 2026-12-31 = 275. The modification invoice K1-L1-MOD-2026-04-01 = 12000.00 x 275 / 365 = 9041.10 (9041.096 rounded). AR at 2026-04-30 = 9041.10 (the modification invoice, due 2026-05-01). Why it matters: an upgrade is accounted for prospectively. Revenue already recognized through the effective date is not restated, and only the unrecognized remainder plus the delta is spread over the remaining term.",
+  "as_of": "2026-04-30",
+  "customers": [
+    { "id": "C1", "name": "Granite Peak Software", "credit_limit": "250000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "36000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-01", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-25", "type": "payment", "payment_id": "P1", "customer": "C1", "amount": "36000.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" },
+    { "date": "2026-03-31", "type": "close_period", "period": "2026-03" },
+    { "date": "2026-04-01", "type": "modify", "contract": "K1", "line": "L1", "new_amount": "48000.00", "effective": "2026-04-01" },
+    { "date": "2026-04-30", "type": "close_period", "period": "2026-04" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "36000.00" },
+    { "check": "invoice_total", "invoice": "K1-L1-MOD-2026-04-01", "value": "9041.10" },
+    { "check": "account_balance", "account": "SubscriptionRevenue", "as_of": "2026-03-31", "value": "8876.71" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-04-30", "value": "9041.10" },
+    { "check": "contract_status", "contract": "K1", "value": "active" }
+  ]
+}

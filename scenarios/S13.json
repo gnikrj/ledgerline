@@ -1,0 +1,32 @@
+{
+  "id": "S13",
+  "title": "DaaS data license recognized at a point in time (deliver_data)",
+  "description": "Vantage Market Intel licenses a static dataset for 48000.00. The dataset is delivered on 2026-03-10, which invoices K1-L1-2026-03 = 48000.00 and recognizes DataLicenseRevenue at delivery in full. There is no ratable schedule. Balances at 2026-03-31: DataLicenseRevenue = 48000.00, AR = 48000.00, DeferredRevenue = 0.00. Payment on 2026-04-08 (before the 2026-04-09 due date, net 30) clears AR to 0.00 at 2026-04-30. Why it matters: a license to a static dataset transfers at delivery. Spreading it over a term would understate revenue in the delivery month and misstate deferred revenue.",
+  "as_of": "2026-04-30",
+  "customers": [
+    { "id": "C1", "name": "Vantage Market Intel", "credit_limit": "250000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-02-02", "start": "2026-02-02", "end": "2026-12-31",
+      "lines": [
+        { "id": "L1", "kind": "data_license", "amount": "48000.00" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-02-02", "type": "provision", "contract": "K1" },
+    { "date": "2026-03-10", "type": "deliver_data", "contract": "K1", "line": "L1" },
+    { "date": "2026-03-31", "type": "close_period", "period": "2026-03" },
+    { "date": "2026-04-08", "type": "payment", "payment_id": "P-501", "customer": "C1", "amount": "48000.00", "remittance": ["K1-L1-2026-03"] },
+    { "date": "2026-04-30", "type": "close_period", "period": "2026-04" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-03", "value": "48000.00" },
+    { "check": "account_balance", "account": "DataLicenseRevenue", "as_of": "2026-03-31", "value": "48000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-03-31", "value": "48000.00" },
+    { "check": "account_balance", "account": "DeferredRevenue", "as_of": "2026-03-31", "value": "0.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-04-30", "value": "0.00" }
+  ]
+}

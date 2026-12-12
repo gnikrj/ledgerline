@@ -1,0 +1,11 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-01-12,Invoice K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,6000.00,
+1,2026-01-12,Invoice K1-L1-2026-01,K1-L1-2026-01,DeferredRevenue,,6000.00
+2,2026-01-31,Recognize revenue K1-L1,K1-L1,DeferredRevenue,328.77,
+2,2026-01-31,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,328.77
+3,2026-02-06,Cash received P-7741,P-7741,Cash,6000.00,
+3,2026-02-06,Cash received P-7741,P-7741,UnappliedCash,,6000.00
+4,2026-02-06,Apply P-7741,P-7741,UnappliedCash,6000.00,
+4,2026-02-06,Apply P-7741,P-7741,AccountsReceivable,,6000.00
+5,2026-02-28,Recognize revenue K1-L1,K1-L1,DeferredRevenue,460.27,
+5,2026-02-28,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,460.27

@@ -1,0 +1,5 @@
+check,expected,actual,status
+invoice K1-L1-2026-01 total,1000.00,1000.00,Pass
+invoice K1-L1-2026-02 total,500.00,500.00,Pass
+AccountsReceivable at 2026-02-28,1500.00,1500.00,Pass
+C-07 exceptions,1,1,Pass

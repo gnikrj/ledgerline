@@ -1,0 +1,2 @@
+date,kind,control,reference,detail
+2026-02-06,control exception caught,C-05,P-7741,duplicate bank line: payment_id P-7741 was already received

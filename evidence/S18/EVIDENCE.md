@@ -1,0 +1,58 @@
+# S18 - AI suggestion with high confidence and an exact tie: auto-applied
+
+Result: **PASS**. Replayed through 2026-02-28.
+
+Lantern Labs pays 6000.00 on 2026-02-02 with no remittance, so the cash sits in UnappliedCash. The AI match suggestion points to K1-L1-2026-01 (6000.00) with confidence 0.97. Gate per controls/ai_policy.json: confidence 0.97 >= 0.90 passes; amount 6000.00 <= 50000.00 passes; suggestion amount equals the open invoice (6000.00 = 6000.00, exact tie) passes; invoice belongs to the paying customer passes; unapplied cash 6000.00 covers the 6000.00 applied. All conditions hold, so the suggestion is auto-applied. Expected at 2026-02-28: UnappliedCash = 0.00, AR = 0.00, Cash = 6000.00. The suggestion and gate result are written to ai_log.csv. Why it matters: AI may act only inside the policy. Anything outside it goes to a human.
+
+## Expected checks (4 of 4 passed)
+
+| Check | Expected | Actual | Status |
+|---|---|---|---|
+| invoice K1-L1-2026-01 total | 6000.00 | 6000.00 | Pass |
+| UnappliedCash at 2026-02-28 | 0.00 | 0.00 | Pass |
+| AccountsReceivable at 2026-02-28 | 0.00 | 0.00 | Pass |
+| Cash at 2026-02-28 | 6000.00 | 6000.00 | Pass |
+
+## Controls
+
+| Control | Population | Exceptions caught | Result | Note |
+|---|---|---|---|---|
+| C-01 Credit check before activation | 1 | 0 | Pass | all contracts were within credit limit at signature |
+| C-02 Invoices only from schedule or closed usage | 1 | 0 | Pass | every invoice traces to a schedule line or a closed usage period (also enforced by the compiler) |
+| C-03 Every journal entry balances | 5 | 0 | Pass | debits equal credits on every posted entry |
+| C-04 Usage deduplicated by event_id | 0 | 0 | Pass | no duplicate event_ids |
+| C-05 Bank lines deduplicated; payment applied once | 1 | 0 | Pass | no duplicate bank lines |
+| C-06 Usage rating recomputed | 0 | 0 | Pass | each usage and commit invoice recomputed from contract pricing |
+| C-07 Usage cutoff | 0 | 0 | Pass | no usage arrived after its period closed |
+| C-08 Roll-forwards tie to the GL | 6 | 0 | Pass | beginning + additions - releases = ending, and ending = GL, for DeferredRevenue, UnbilledReceivable and AR |
+| C-09 Write-off segregation of duties | 0 | 0 | Pass | 0 same-person write-off(s) rejected; 0 valid write-off(s) posted |
+| C-10 Report completeness and accuracy (IPE) | 4 | 0 | Pass | aging, deductions, unapplied cash and invoice register each agree to the GL |
+| C-11 Ratable schedules sum to contract value | 1 | 0 | Pass | cumulative method: schedules never exceed, and finish exactly at, the allocated price |
+| C-12 Trial balance ties at period end | 2 | 0 | Pass | total debits equal total credits at every period end |
+| C-13 AI auto-apply gate | 1 | 0 | Pass | 0 suggestion(s) routed to human review; only in-policy suggestions auto-applied |
+| C-14 AI audit trail | 1 | 0 | Pass | every suggestion logged with model, prompt version, confidence, rationale, gate result and outcome |
+| C-15 AI policy change management | 1 | 0 | Pass | policy 2026-12-01 (controls/ai_policy.json); SHA-256 a76189ddb50e5a89fc3b0124ec4e44d428dd5f291f04b207caec8bdfe73be66b |
+| C-16 AI accuracy monitoring | 1 | 0 | Pass | auto-apply precision claude-haiku-5-5 / match-prompt-2026-12-01: 1/1 correct |
+| C-17 AI policy segregation of duties | 0 | 0 | Pass | 0 review decision(s); none by a policy author |
+
+## Trial balance and balances at 2026-02-28
+
+Total debits 6000.00 = total credits 6000.00: ties.
+
+| Account | Balance |
+|---|---|
+| Cash | 6000.00 |
+| DeferredRevenue | 5095.89 |
+| SubscriptionRevenue | 904.11 |
+
+## Aging at 2026-02-28
+
+| Bucket | Amount |
+|---|---|
+| Current | 0.00 |
+| 1-30 | 0.00 |
+| 31-60 | 0.00 |
+| 61-90 | 0.00 |
+| 90+ | 0.00 |
+
+DSO (AR / trailing 90-day billings x 90): 0 days.

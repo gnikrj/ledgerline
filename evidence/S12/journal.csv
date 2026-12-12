@@ -1,0 +1,5 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-01-06,Invoice K2-L1-2026-01,K2-L1-2026-01,AccountsReceivable,18000.00,
+1,2026-01-06,Invoice K2-L1-2026-01,K2-L1-2026-01,DeferredRevenue,,18000.00
+2,2026-01-31,Recognize revenue K2-L1,K2-L1,DeferredRevenue,1282.19,
+2,2026-01-31,Recognize revenue K2-L1,K2-L1,SubscriptionRevenue,,1282.19

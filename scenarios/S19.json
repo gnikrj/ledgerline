@@ -1,0 +1,53 @@
+{
+  "id": "S19",
+  "title": "AI suggestions that fail the gate go to human review",
+  "description": "Bluebird Networks has two open annual invoices: K1-L1-2026-01 = 4200.00 and K2-L1-2026-01 = 72000.00. Two payments arrive with no remittance. Suggestion A (P-4001 to K1, 4200.00, confidence 0.72) fails the 0.90 confidence minimum and goes to the review queue. Suggestion B (P-4002 to K2, 72000.00, confidence 0.95) fails the 50000.00 auto-apply cap, so it goes to review even though its confidence and exact tie pass. Reviewer R. Lindqvist approves A on 2026-02-06, so it is applied and K1's AR clears (4200.00 - 4200.00 = 0.00). Reviewer T. Brandt rejects B, so P-4002 stays unapplied. At 2026-02-28: AR = 72000.00 (K2 still open) and UnappliedCash = 72000.00. Why it matters: AI output is a proposal. Low confidence or a large amount always gets a human decision, and every decision is logged.",
+  "as_of": "2026-02-28",
+  "customers": [
+    { "id": "C1", "name": "Bluebird Networks", "credit_limit": "500000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-05", "start": "2026-01-05", "end": "2027-01-04",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "4200.00", "billing": "annual_in_advance" }
+      ]
+    },
+    {
+      "id": "K2", "customer": "C1",
+      "signed": "2026-01-06", "start": "2026-01-06", "end": "2027-01-05",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "72000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-05", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-06", "type": "provision", "contract": "K2" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-02", "type": "payment", "payment_id": "P-4001", "customer": "C1", "amount": "4200.00", "remittance": [] },
+    { "date": "2026-02-03", "type": "payment", "payment_id": "P-4002", "customer": "C1", "amount": "72000.00", "remittance": [] },
+    {
+      "date": "2026-02-03", "type": "ai_suggestion",
+      "payment_id": "P-4001", "invoice": "K1-L1-2026-01", "amount": "4200.00",
+      "confidence": "0.72", "model": "claude-haiku-5-5", "prompt_version": "match-prompt-2026-12-01",
+      "rationale": "Customer name is similar but not exact; the amount matches the open invoice."
+    },
+    {
+      "date": "2026-02-04", "type": "ai_suggestion",
+      "payment_id": "P-4002", "invoice": "K2-L1-2026-01", "amount": "72000.00",
+      "confidence": "0.95", "model": "claude-haiku-5-5", "prompt_version": "match-prompt-2026-12-01",
+      "rationale": "Customer name matches, amount equals the open invoice, and the contract reference is present in the payer's memo."
+    },
+    { "date": "2026-02-06", "type": "review", "payment_id": "P-4001", "invoice": "K1-L1-2026-01", "decision": "approve", "reviewer": "R. Lindqvist" },
+    { "date": "2026-02-06", "type": "review", "payment_id": "P-4002", "invoice": "K2-L1-2026-01", "decision": "reject", "reviewer": "T. Brandt" },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "4200.00" },
+    { "check": "invoice_total", "invoice": "K2-L1-2026-01", "value": "72000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-28", "value": "72000.00" },
+    { "check": "account_balance", "account": "UnappliedCash", "as_of": "2026-02-28", "value": "72000.00" }
+  ]
+}

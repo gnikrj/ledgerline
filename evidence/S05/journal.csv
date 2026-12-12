@@ -1,0 +1,13 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-01-10,Invoice K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,10000.00,
+1,2026-01-10,Invoice K1-L1-2026-01,K1-L1-2026-01,DeferredRevenue,,10000.00
+2,2026-01-31,Prepaid credits drawn by K1-L2-2026-01,K1-L2-2026-01,DeferredRevenue,3000.00,
+2,2026-01-31,Prepaid credits drawn by K1-L2-2026-01,K1-L2-2026-01,UsageRevenue,,3000.00
+3,2026-02-05,Cash received P1,P1,Cash,10000.00,
+3,2026-02-05,Cash received P1,P1,UnappliedCash,,10000.00
+4,2026-02-05,Apply P1,P1,UnappliedCash,10000.00,
+4,2026-02-05,Apply P1,P1,AccountsReceivable,,10000.00
+5,2026-02-28,Prepaid credits drawn by K1-L2-2026-02,K1-L2-2026-02,DeferredRevenue,2000.00,
+5,2026-02-28,Prepaid credits drawn by K1-L2-2026-02,K1-L2-2026-02,UsageRevenue,,2000.00
+6,2026-03-31,Breakage on expired credits K1-L1,K1-L1,DeferredRevenue,5000.00,
+6,2026-03-31,Breakage on expired credits K1-L1,K1-L1,BreakageRevenue,,5000.00

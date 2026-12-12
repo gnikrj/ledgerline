@@ -1,0 +1,31 @@
+{
+  "id": "S10",
+  "title": "Duplicate bank line (same payment_id twice)",
+  "description": "The bank feed delivers payment P-7741 (6000.00 against K1-L1-2026-01) twice on 2026-02-06. The second line must be rejected on payment_id, so cash is counted once: Cash = 6000.00, and AR = 6000.00 - 6000.00 = 0.00 at 2026-02-28. Expected control_exceptions C-05 = 1 (one duplicate bank line rejected). Why it matters: a repeated bank line would overstate cash by 6000.00 and create a phantom unapplied-cash credit that would show up as an overpayment.",
+  "as_of": "2026-02-28",
+  "customers": [
+    { "id": "C1", "name": "Redwater Foods", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-12", "start": "2026-01-12", "end": "2027-01-11",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "6000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-12", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-06", "type": "payment", "payment_id": "P-7741", "customer": "C1", "amount": "6000.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-02-06", "type": "payment", "payment_id": "P-7741", "customer": "C1", "amount": "6000.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "6000.00" },
+    { "check": "account_balance", "account": "Cash", "as_of": "2026-02-28", "value": "6000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-28", "value": "0.00" },
+    { "check": "control_exceptions", "control": "C-05", "value": 1 }
+  ]
+}

@@ -1,0 +1,18 @@
+control_id,scenario,population,exceptions,result,evidence_file,note
+C-01,S06,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
+C-02,S06,2,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
+C-03,S06,8,0,Pass,journal.csv,debits equal credits on every posted entry
+C-04,S06,0,0,Pass,exceptions.csv,no duplicate event_ids
+C-05,S06,1,0,Pass,exceptions.csv,no duplicate bank lines
+C-06,S06,0,0,Pass,invoices.csv,each usage and commit invoice recomputed from contract pricing
+C-07,S06,0,0,Pass,exceptions.csv,no usage arrived after its period closed
+C-08,S06,12,0,Pass,rollforward_deferred_revenue.csv,"beginning + additions - releases = ending, and ending = GL, for DeferredRevenue, UnbilledReceivable and AR"
+C-09,S06,0,0,Pass,exceptions.csv,0 same-person write-off(s) rejected; 0 valid write-off(s) posted
+C-10,S06,4,0,Pass,aging.csv,"aging, deductions, unapplied cash and invoice register each agree to the GL"
+C-11,S06,1,0,Pass,obligations.csv,"cumulative method: schedules never exceed, and finish exactly at, the allocated price"
+C-12,S06,4,0,Pass,trial_balance.csv,total debits equal total credits at every period end
+C-13,S06,0,0,Pass,ai_log.csv,0 suggestion(s) routed to human review; only in-policy suggestions auto-applied
+C-14,S06,0,0,Pass,ai_log.csv,"every suggestion logged with model, prompt version, confidence, rationale, gate result and outcome"
+C-15,S06,1,0,Pass,EVIDENCE.md,policy 2026-12-01 (controls/ai_policy.json); SHA-256 a76189ddb50e5a89fc3b0124ec4e44d428dd5f291f04b207caec8bdfe73be66b
+C-16,S06,0,0,Pass,ai_log.csv,no auto-applied matches in this scenario
+C-17,S06,0,0,Pass,ai_log.csv,0 review decision(s); none by a policy author

@@ -1,0 +1,262 @@
+scenario,period,line_item,amount
+S01,2026-01,beginning balance,0.00
+S01,2026-01,invoiced,120000.00
+S01,2026-01,ending balance (subledger),120000.00
+S01,2026-01,ending balance (GL),120000.00
+S01,2026-01,difference,0.00
+S01,2026-02,beginning balance,120000.00
+S01,2026-02,cash applied,-120000.00
+S01,2026-02,ending balance (subledger),0.00
+S01,2026-02,ending balance (GL),0.00
+S01,2026-02,difference,0.00
+S01,2026-03,beginning balance,0.00
+S01,2026-03,ending balance (subledger),0.00
+S01,2026-03,ending balance (GL),0.00
+S01,2026-03,difference,0.00
+S02,2026-01,beginning balance,0.00
+S02,2026-01,cash applied,-10000.00
+S02,2026-01,invoiced,10000.00
+S02,2026-01,ending balance (subledger),0.00
+S02,2026-01,ending balance (GL),0.00
+S02,2026-01,difference,0.00
+S02,2026-02,beginning balance,0.00
+S02,2026-02,cash applied,-10000.00
+S02,2026-02,invoiced,10000.00
+S02,2026-02,ending balance (subledger),0.00
+S02,2026-02,ending balance (GL),0.00
+S02,2026-02,difference,0.00
+S02,2026-03,beginning balance,0.00
+S02,2026-03,cash applied,-10000.00
+S02,2026-03,invoiced,10000.00
+S02,2026-03,ending balance (subledger),0.00
+S02,2026-03,ending balance (GL),0.00
+S02,2026-03,difference,0.00
+S02,to 2026-04-15,beginning balance,0.00
+S02,to 2026-04-15,invoiced,10000.00
+S02,to 2026-04-15,ending balance (subledger),10000.00
+S02,to 2026-04-15,ending balance (GL),10000.00
+S02,to 2026-04-15,difference,0.00
+S03,2026-01,beginning balance,0.00
+S03,2026-01,invoiced,1800.00
+S03,2026-01,ending balance (subledger),1800.00
+S03,2026-01,ending balance (GL),1800.00
+S03,2026-01,difference,0.00
+S03,2026-02,beginning balance,1800.00
+S03,2026-02,cash applied,-1800.00
+S03,2026-02,invoiced,1160.00
+S03,2026-02,ending balance (subledger),1160.00
+S03,2026-02,ending balance (GL),1160.00
+S03,2026-02,difference,0.00
+S04,2026-01,beginning balance,0.00
+S04,2026-01,invoiced,7000.00
+S04,2026-01,ending balance (subledger),7000.00
+S04,2026-01,ending balance (GL),7000.00
+S04,2026-01,difference,0.00
+S04,2026-02,beginning balance,7000.00
+S04,2026-02,cash applied,-7000.00
+S04,2026-02,invoiced,5000.00
+S04,2026-02,ending balance (subledger),5000.00
+S04,2026-02,ending balance (GL),5000.00
+S04,2026-02,difference,0.00
+S05,2026-01,beginning balance,0.00
+S05,2026-01,invoiced,10000.00
+S05,2026-01,ending balance (subledger),10000.00
+S05,2026-01,ending balance (GL),10000.00
+S05,2026-01,difference,0.00
+S05,2026-02,beginning balance,10000.00
+S05,2026-02,cash applied,-10000.00
+S05,2026-02,ending balance (subledger),0.00
+S05,2026-02,ending balance (GL),0.00
+S05,2026-02,difference,0.00
+S05,2026-03,beginning balance,0.00
+S05,2026-03,ending balance (subledger),0.00
+S05,2026-03,ending balance (GL),0.00
+S05,2026-03,difference,0.00
+S06,2026-01,beginning balance,0.00
+S06,2026-01,cash applied,-36000.00
+S06,2026-01,invoiced,36000.00
+S06,2026-01,ending balance (subledger),0.00
+S06,2026-01,ending balance (GL),0.00
+S06,2026-01,difference,0.00
+S06,2026-02,beginning balance,0.00
+S06,2026-02,ending balance (subledger),0.00
+S06,2026-02,ending balance (GL),0.00
+S06,2026-02,difference,0.00
+S06,2026-03,beginning balance,0.00
+S06,2026-03,ending balance (subledger),0.00
+S06,2026-03,ending balance (GL),0.00
+S06,2026-03,difference,0.00
+S06,2026-04,beginning balance,0.00
+S06,2026-04,invoiced,9041.10
+S06,2026-04,ending balance (subledger),9041.10
+S06,2026-04,ending balance (GL),9041.10
+S06,2026-04,difference,0.00
+S07,2026-01,beginning balance,0.00
+S07,2026-01,invoiced,2000.00
+S07,2026-01,ending balance (subledger),2000.00
+S07,2026-01,ending balance (GL),2000.00
+S07,2026-01,difference,0.00
+S08,2026-01,beginning balance,0.00
+S08,2026-01,invoiced,1000.00
+S08,2026-01,ending balance (subledger),1000.00
+S08,2026-01,ending balance (GL),1000.00
+S08,2026-01,difference,0.00
+S08,2026-02,beginning balance,1000.00
+S08,2026-02,invoiced,500.00
+S08,2026-02,ending balance (subledger),1500.00
+S08,2026-02,ending balance (GL),1500.00
+S08,2026-02,difference,0.00
+S09,2026-01,beginning balance,0.00
+S09,2026-01,invoiced,12000.00
+S09,2026-01,ending balance (subledger),12000.00
+S09,2026-01,ending balance (GL),12000.00
+S09,2026-01,difference,0.00
+S09,2026-02,beginning balance,12000.00
+S09,2026-02,cash applied,-11400.00
+S09,2026-02,moved to deductions,-600.00
+S09,2026-02,ending balance (subledger),0.00
+S09,2026-02,ending balance (GL),0.00
+S09,2026-02,difference,0.00
+S10,2026-01,beginning balance,0.00
+S10,2026-01,invoiced,6000.00
+S10,2026-01,ending balance (subledger),6000.00
+S10,2026-01,ending balance (GL),6000.00
+S10,2026-01,difference,0.00
+S10,2026-02,beginning balance,6000.00
+S10,2026-02,cash applied,-6000.00
+S10,2026-02,ending balance (subledger),0.00
+S10,2026-02,ending balance (GL),0.00
+S10,2026-02,difference,0.00
+S11,2026-01,beginning balance,0.00
+S11,2026-01,invoiced,9000.00
+S11,2026-01,ending balance (subledger),9000.00
+S11,2026-01,ending balance (GL),9000.00
+S11,2026-01,difference,0.00
+S11,2026-02,beginning balance,9000.00
+S11,2026-02,cash applied,-9000.00
+S11,2026-02,ending balance (subledger),0.00
+S11,2026-02,ending balance (GL),0.00
+S11,2026-02,difference,0.00
+S12,2026-01,beginning balance,0.00
+S12,2026-01,invoiced,18000.00
+S12,2026-01,ending balance (subledger),18000.00
+S12,2026-01,ending balance (GL),18000.00
+S12,2026-01,difference,0.00
+S13,2026-03,beginning balance,0.00
+S13,2026-03,invoiced,48000.00
+S13,2026-03,ending balance (subledger),48000.00
+S13,2026-03,ending balance (GL),48000.00
+S13,2026-03,difference,0.00
+S13,2026-04,beginning balance,48000.00
+S13,2026-04,cash applied,-48000.00
+S13,2026-04,ending balance (subledger),0.00
+S13,2026-04,ending balance (GL),0.00
+S13,2026-04,difference,0.00
+S14,2026-01,beginning balance,0.00
+S14,2026-01,cash applied,-36500.00
+S14,2026-01,invoiced,36500.00
+S14,2026-01,ending balance (subledger),0.00
+S14,2026-01,ending balance (GL),0.00
+S14,2026-01,difference,0.00
+S14,2026-02,beginning balance,0.00
+S14,2026-02,ending balance (subledger),0.00
+S14,2026-02,ending balance (GL),0.00
+S14,2026-02,difference,0.00
+S14,2026-03,beginning balance,0.00
+S14,2026-03,ending balance (subledger),0.00
+S14,2026-03,ending balance (GL),0.00
+S14,2026-03,difference,0.00
+S14,2026-04,beginning balance,0.00
+S14,2026-04,ending balance (subledger),0.00
+S14,2026-04,ending balance (GL),0.00
+S14,2026-04,difference,0.00
+S14,2026-05,beginning balance,0.00
+S14,2026-05,ending balance (subledger),0.00
+S14,2026-05,ending balance (GL),0.00
+S14,2026-05,difference,0.00
+S14,2026-06,beginning balance,0.00
+S14,2026-06,ending balance (subledger),0.00
+S14,2026-06,ending balance (GL),0.00
+S14,2026-06,difference,0.00
+S15,2026-01,beginning balance,0.00
+S15,2026-01,invoiced,120000.00
+S15,2026-01,ending balance (subledger),120000.00
+S15,2026-01,ending balance (GL),120000.00
+S15,2026-01,difference,0.00
+S15,2026-02,beginning balance,120000.00
+S15,2026-02,ending balance (subledger),120000.00
+S15,2026-02,ending balance (GL),120000.00
+S15,2026-02,difference,0.00
+S15,2026-03,beginning balance,120000.00
+S15,2026-03,ending balance (subledger),120000.00
+S15,2026-03,ending balance (GL),120000.00
+S15,2026-03,difference,0.00
+S16,2026-01,beginning balance,0.00
+S16,2026-01,invoiced,4000.00
+S16,2026-01,ending balance (subledger),4000.00
+S16,2026-01,ending balance (GL),4000.00
+S16,2026-01,difference,0.00
+S16,2026-02,beginning balance,4000.00
+S16,2026-02,ending balance (subledger),4000.00
+S16,2026-02,ending balance (GL),4000.00
+S16,2026-02,difference,0.00
+S16,2026-03,beginning balance,4000.00
+S16,2026-03,ending balance (subledger),4000.00
+S16,2026-03,ending balance (GL),4000.00
+S16,2026-03,difference,0.00
+S16,2026-04,beginning balance,4000.00
+S16,2026-04,ending balance (subledger),4000.00
+S16,2026-04,ending balance (GL),4000.00
+S16,2026-04,difference,0.00
+S16,2026-05,beginning balance,4000.00
+S16,2026-05,ending balance (subledger),4000.00
+S16,2026-05,ending balance (GL),4000.00
+S16,2026-05,difference,0.00
+S16,2026-06,beginning balance,4000.00
+S16,2026-06,written off,-4000.00
+S16,2026-06,ending balance (subledger),0.00
+S16,2026-06,ending balance (GL),0.00
+S16,2026-06,difference,0.00
+S17,2026-01,beginning balance,0.00
+S17,2026-01,invoiced,7200.00
+S17,2026-01,ending balance (subledger),7200.00
+S17,2026-01,ending balance (GL),7200.00
+S17,2026-01,difference,0.00
+S18,2026-01,beginning balance,0.00
+S18,2026-01,invoiced,6000.00
+S18,2026-01,ending balance (subledger),6000.00
+S18,2026-01,ending balance (GL),6000.00
+S18,2026-01,difference,0.00
+S18,2026-02,beginning balance,6000.00
+S18,2026-02,cash applied,-6000.00
+S18,2026-02,ending balance (subledger),0.00
+S18,2026-02,ending balance (GL),0.00
+S18,2026-02,difference,0.00
+S19,2026-01,beginning balance,0.00
+S19,2026-01,invoiced,76200.00
+S19,2026-01,ending balance (subledger),76200.00
+S19,2026-01,ending balance (GL),76200.00
+S19,2026-01,difference,0.00
+S19,2026-02,beginning balance,76200.00
+S19,2026-02,cash applied,-4200.00
+S19,2026-02,ending balance (subledger),72000.00
+S19,2026-02,ending balance (GL),72000.00
+S19,2026-02,difference,0.00
+S20,2026-01,beginning balance,0.00
+S20,2026-01,cash applied,-15000.00
+S20,2026-01,invoiced,17000.00
+S20,2026-01,ending balance (subledger),2000.00
+S20,2026-01,ending balance (GL),2000.00
+S20,2026-01,difference,0.00
+S20,2026-02,beginning balance,2000.00
+S20,2026-02,cash applied,-1800.00
+S20,2026-02,invoiced,4500.00
+S20,2026-02,moved to deductions,-200.00
+S20,2026-02,ending balance (subledger),4500.00
+S20,2026-02,ending balance (GL),4500.00
+S20,2026-02,difference,0.00
+S20,2026-03,beginning balance,4500.00
+S20,2026-03,invoiced,4000.00
+S20,2026-03,ending balance (subledger),8500.00
+S20,2026-03,ending balance (GL),8500.00
+S20,2026-03,difference,0.00

@@ -1,0 +1,34 @@
+{
+  "id": "S08",
+  "title": "Late usage dated in an already-closed period (cutoff)",
+  "description": "Usage reports at 0.10 each, billed at close. January: 10000 reports (event UE-8001, 2026-01-15) x 0.10 = 1000.00 = invoice K1-L1-2026-01. The January close runs on 2026-01-31. A second event dated 2026-01-31 (UE-8002, 5000 reports) arrives in the feed after that close (same-date ties keep file order), so it falls in a closed period. The engine flags it (control C-07 exception, control_exceptions C-07 = 1) and books it to the next open period, February: 5000 x 0.10 = 500.00 = invoice K1-L1-2026-02 at the February close. AR at 2026-02-28 = 1000.00 + 500.00 = 1500.00, both unpaid. Why it matters: usage from January must not silently move into February (or disappear). The cutoff control catches it and makes the move visible for review.",
+  "as_of": "2026-02-28",
+  "customers": [
+    { "id": "C1", "name": "Birch Hollow Analytics", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1", "kind": "usage", "metric": "reports",
+          "pricing": { "type": "flat", "unit_price": "0.10" }
+        }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-01", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-15", "type": "usage", "event_id": "UE-8001", "contract": "K1", "metric": "reports", "quantity": 10000 },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-01-31", "type": "usage", "event_id": "UE-8002", "contract": "K1", "metric": "reports", "quantity": 5000 },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "1000.00" },
+    { "check": "invoice_total", "invoice": "K1-L1-2026-02", "value": "500.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-28", "value": "1500.00" },
+    { "check": "control_exceptions", "control": "C-07", "value": 1 }
+  ]
+}

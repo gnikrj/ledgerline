@@ -1,0 +1,35 @@
+{
+  "id": "S07",
+  "title": "Duplicate usage events in the metering feed",
+  "description": "The metering feed resends two event_ids: UE-1002 and UE-1001 each arrive twice (two duplicates in total). Each event_id must count once. Unique usage: 50000 + 30000 + 20000 = 100000 transactions x 0.02 = 2000.00, which is invoice K1-L1-2026-01 at the January close. Expected: the engine ignores the 2 duplicate events and records them as control C-04 exceptions (control_exceptions C-04 = 2). Why it matters: double-counted usage overbills the customer and overstates usage revenue. The event_id is the dedupe key, so a feed replay must not change the invoice.",
+  "as_of": "2026-01-31",
+  "customers": [
+    { "id": "C1", "name": "Cedar Lane Retail", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-02", "start": "2026-01-02", "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1", "kind": "usage", "metric": "transactions",
+          "pricing": { "type": "flat", "unit_price": "0.02" }
+        }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-02", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-09", "type": "usage", "event_id": "UE-1001", "contract": "K1", "metric": "transactions", "quantity": 50000 },
+    { "date": "2026-01-16", "type": "usage", "event_id": "UE-1002", "contract": "K1", "metric": "transactions", "quantity": 30000 },
+    { "date": "2026-01-16", "type": "usage", "event_id": "UE-1002", "contract": "K1", "metric": "transactions", "quantity": 30000 },
+    { "date": "2026-01-27", "type": "usage", "event_id": "UE-1003", "contract": "K1", "metric": "transactions", "quantity": 20000 },
+    { "date": "2026-01-28", "type": "usage", "event_id": "UE-1001", "contract": "K1", "metric": "transactions", "quantity": 50000 },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "2000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-01-31", "value": "2000.00" },
+    { "check": "control_exceptions", "control": "C-04", "value": 2 }
+  ]
+}

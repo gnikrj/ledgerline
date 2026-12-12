@@ -1,0 +1,34 @@
+{
+  "id": "S17",
+  "title": "Peak-day usage pricing",
+  "description": "Coastal Bike Share pays 40.00 per active vehicle on the single highest day of the month, not on total usage. January active_vehicles readings by day: 01-05 = 120, 01-18 = 180, 01-22 = 150, 01-28 = 90. The peak day is 180, so invoice K1-L1-2026-01 = 180 x 40.00 = 7200.00. A naive sum would give (120 + 180 + 150 + 90) = 540 x 40.00 = 21600.00, which is wrong. Expected at 2026-01-31: UsageRevenue = 7200.00 and AR = 7200.00. Why it matters: peak-day pricing is common in capacity deals. The billed quantity is a maximum, not a total, so rating must take the max.",
+  "as_of": "2026-01-31",
+  "customers": [
+    { "id": "C1", "name": "Coastal Bike Share", "credit_limit": "250000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1", "kind": "usage", "metric": "active_vehicles",
+          "pricing": { "type": "peak_day", "unit_price": "40.00" }
+        }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-01", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-05", "type": "usage", "event_id": "UV-1", "contract": "K1", "metric": "active_vehicles", "quantity": 120 },
+    { "date": "2026-01-18", "type": "usage", "event_id": "UV-2", "contract": "K1", "metric": "active_vehicles", "quantity": 180 },
+    { "date": "2026-01-22", "type": "usage", "event_id": "UV-3", "contract": "K1", "metric": "active_vehicles", "quantity": 150 },
+    { "date": "2026-01-28", "type": "usage", "event_id": "UV-4", "contract": "K1", "metric": "active_vehicles", "quantity": 90 },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "7200.00" },
+    { "check": "account_balance", "account": "UsageRevenue", "as_of": "2026-01-31", "value": "7200.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-01-31", "value": "7200.00" }
+  ]
+}

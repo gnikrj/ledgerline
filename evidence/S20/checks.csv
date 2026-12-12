@@ -1,0 +1,17 @@
+check,expected,actual,status
+invoice K1-L1-2026-01 total,12000.00,12000.00,Pass
+invoice K2-L1-2026-01 total,2000.00,2000.00,Pass
+invoice K3-L1-2026-01 total,3000.00,3000.00,Pass
+invoice K2-L1-2026-03 total,1000.00,1000.00,Pass
+invoice K3-L1-2026-03 total,3000.00,3000.00,Pass
+AccountsReceivable at 2026-03-31,8500.00,8500.00,Pass
+DeductionsReceivable at 2026-03-31,200.00,200.00,Pass
+UnappliedCash at 2026-03-31,1500.00,1500.00,Pass
+Cash at 2026-03-31,18300.00,18300.00,Pass
+UnbilledReceivable at 2026-03-31,0.00,0.00,Pass
+DeferredRevenue at 2026-03-31,9041.10,9041.10,Pass
+SubscriptionRevenue at 2026-03-31,11958.90,11958.90,Pass
+UsageRevenue at 2026-03-31,4500.00,4500.00,Pass
+contract K1 status,active,active,Pass
+contract K2 status,active,active,Pass
+contract K3 status,active,active,Pass

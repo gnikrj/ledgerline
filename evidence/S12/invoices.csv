@@ -1,0 +1,2 @@
+invoice,contract,line,customer,source,invoice_date,due_date,billing_trigger,amount,prepaid_credit_applied,open_ar,open_deduction,credited,written_off
+K2-L1-2026-01,K2,L1,C2,schedule,2026-01-06,2026-02-05,2026-01-06,18000.00,0.00,18000.00,0.00,0.00,0.00

@@ -1,0 +1,3 @@
+date,kind,control,reference,detail
+2026-02-03,control exception caught,C-13,P-4001->K1-L1-2026-01,routed to review: confidence 0.72 below minimum 0.90
+2026-02-04,control exception caught,C-13,P-4002->K2-L1-2026-01,routed to review: amount 72000.00 above auto-apply limit 50000.00

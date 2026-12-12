@@ -1,0 +1,19 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-01-05,Invoice K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,4000.00,
+1,2026-01-05,Invoice K1-L1-2026-01,K1-L1-2026-01,DeferredRevenue,,4000.00
+2,2026-01-31,Recognize revenue K1-L1,K1-L1,DeferredRevenue,295.89,
+2,2026-01-31,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,295.89
+3,2026-02-28,Recognize revenue K1-L1,K1-L1,DeferredRevenue,306.85,
+3,2026-02-28,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,306.85
+4,2026-03-31,Recognize revenue K1-L1,K1-L1,DeferredRevenue,339.73,
+4,2026-03-31,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,339.73
+5,2026-04-30,Recognize revenue K1-L1,K1-L1,DeferredRevenue,328.76,
+5,2026-04-30,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,328.76
+6,2026-05-31,Recognize revenue K1-L1,K1-L1,DeferredRevenue,339.73,
+6,2026-05-31,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,339.73
+7,2026-06-01,Provision for credit losses,allowance,BadDebtExpense,4000.00,
+7,2026-06-01,Provision for credit losses,allowance,AllowanceForCreditLoss,,4000.00
+8,2026-06-16,Write off K1-L1-2026-01,K1-L1-2026-01,AllowanceForCreditLoss,4000.00,
+8,2026-06-16,Write off K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,,4000.00
+9,2026-06-30,Recognize revenue K1-L1,K1-L1,DeferredRevenue,328.77,
+9,2026-06-30,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,328.77

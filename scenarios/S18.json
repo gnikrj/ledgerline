@@ -1,0 +1,36 @@
+{
+  "id": "S18",
+  "title": "AI suggestion with high confidence and an exact tie: auto-applied",
+  "description": "Lantern Labs pays 6000.00 on 2026-02-02 with no remittance, so the cash sits in UnappliedCash. The AI match suggestion points to K1-L1-2026-01 (6000.00) with confidence 0.97. Gate per controls/ai_policy.json: confidence 0.97 >= 0.90 passes; amount 6000.00 <= 50000.00 passes; suggestion amount equals the open invoice (6000.00 = 6000.00, exact tie) passes; invoice belongs to the paying customer passes; unapplied cash 6000.00 covers the 6000.00 applied. All conditions hold, so the suggestion is auto-applied. Expected at 2026-02-28: UnappliedCash = 0.00, AR = 0.00, Cash = 6000.00. The suggestion and gate result are written to ai_log.csv. Why it matters: AI may act only inside the policy. Anything outside it goes to a human.",
+  "as_of": "2026-02-28",
+  "customers": [
+    { "id": "C1", "name": "Lantern Labs", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-05", "start": "2026-01-05", "end": "2027-01-04",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "6000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-05", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-02", "type": "payment", "payment_id": "P-9001", "customer": "C1", "amount": "6000.00", "remittance": [] },
+    {
+      "date": "2026-02-03", "type": "ai_suggestion",
+      "payment_id": "P-9001", "invoice": "K1-L1-2026-01", "amount": "6000.00",
+      "confidence": "0.97", "model": "claude-haiku-5-5", "prompt_version": "match-prompt-2026-12-01",
+      "rationale": "Payer name matches the customer, amount equals the open invoice, and the remittance memo cites the contract number."
+    },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "6000.00" },
+    { "check": "account_balance", "account": "UnappliedCash", "as_of": "2026-02-28", "value": "0.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-28", "value": "0.00" },
+    { "check": "account_balance", "account": "Cash", "as_of": "2026-02-28", "value": "6000.00" }
+  ]
+}

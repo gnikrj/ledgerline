@@ -1,0 +1,4 @@
+stage,item,start,end,days
+provisioning (signed to provisioned),K2,2026-01-06,2026-01-06,0
+billing lag (trigger to invoice),K2-L1-2026-01,2026-01-06,2026-01-06,0
+days to pay (invoice to first cash),K2-L1-2026-01,2026-01-06,,open

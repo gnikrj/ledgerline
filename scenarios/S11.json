@@ -1,0 +1,32 @@
+{
+  "id": "S11",
+  "title": "Payment with no remittance, held as unapplied cash, then matched",
+  "description": "Summit Dental Group pays 9000.00 on 2026-02-03 without citing an invoice. The cash sits in UnappliedCash and AR stays open until the cash-app analyst matches it to K1-L1-2026-01 on 2026-02-12. Balances: at 2026-02-05, UnappliedCash = 9000.00 and AR = 9000.00. At 2026-02-28, UnappliedCash = 9000.00 - 9000.00 = 0.00 and AR = 9000.00 - 9000.00 = 0.00. Why it matters: unapplied cash is a real liability that has to be cleared. Left open, it hides which customers are actually past due and overstates AR in the aging.",
+  "as_of": "2026-02-28",
+  "customers": [
+    { "id": "C1", "name": "Summit Dental Group", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-08", "start": "2026-01-08", "end": "2027-01-07",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "9000.00", "billing": "annual_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-08", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-03", "type": "payment", "payment_id": "P-300", "customer": "C1", "amount": "9000.00", "remittance": [] },
+    { "date": "2026-02-12", "type": "match", "payment_id": "P-300", "invoice": "K1-L1-2026-01" },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "9000.00" },
+    { "check": "account_balance", "account": "UnappliedCash", "as_of": "2026-02-05", "value": "9000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-05", "value": "9000.00" },
+    { "check": "account_balance", "account": "UnappliedCash", "as_of": "2026-02-28", "value": "0.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-02-28", "value": "0.00" }
+  ]
+}

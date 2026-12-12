@@ -1,0 +1,4 @@
+customer,invoice,invoice_date,due_date,days_past_due,bucket,amount,disputed,next_action
+C1,K1-L1-2026-01,2026-01-01,2026-01-31,59,31-60,90000.00,false,Call the AP contact; confirm payment date
+C1,K1-L2-2026-01,2026-01-01,2026-01-31,59,31-60,30000.00,false,Call the AP contact; confirm payment date
+TOTAL,,,,,,120000.00,,agrees to GL AccountsReceivable

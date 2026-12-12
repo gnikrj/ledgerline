@@ -1,0 +1,3 @@
+date,kind,control,reference,detail
+2026-01-16,control exception caught,C-04,UE-1002,duplicate usage event_id ignored
+2026-01-28,control exception caught,C-04,UE-1001,duplicate usage event_id ignored

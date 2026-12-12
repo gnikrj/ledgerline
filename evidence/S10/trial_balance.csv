@@ -1,0 +1,9 @@
+period,as_of,account,debit,credit
+2026-01,2026-01-31,AccountsReceivable,6000.00,
+2026-01,2026-01-31,DeferredRevenue,,5671.23
+2026-01,2026-01-31,SubscriptionRevenue,,328.77
+2026-01,2026-01-31,TOTAL (ties),6000.00,6000.00
+2026-02,2026-02-28,Cash,6000.00,
+2026-02,2026-02-28,DeferredRevenue,,5210.96
+2026-02,2026-02-28,SubscriptionRevenue,,789.04
+2026-02,2026-02-28,TOTAL (ties),6000.00,6000.00

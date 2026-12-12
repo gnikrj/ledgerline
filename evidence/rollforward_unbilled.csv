@@ -1,0 +1,235 @@
+scenario,period,line_item,amount
+S01,2026-01,beginning balance,0.00
+S01,2026-01,ending balance (subledger),0.00
+S01,2026-01,ending balance (GL),0.00
+S01,2026-01,difference,0.00
+S01,2026-02,beginning balance,0.00
+S01,2026-02,ending balance (subledger),0.00
+S01,2026-02,ending balance (GL),0.00
+S01,2026-02,difference,0.00
+S01,2026-03,beginning balance,0.00
+S01,2026-03,ending balance (subledger),0.00
+S01,2026-03,ending balance (GL),0.00
+S01,2026-03,difference,0.00
+S02,2026-01,beginning balance,0.00
+S02,2026-01,ending balance (subledger),0.00
+S02,2026-01,ending balance (GL),0.00
+S02,2026-01,difference,0.00
+S02,2026-02,beginning balance,0.00
+S02,2026-02,ending balance (subledger),0.00
+S02,2026-02,ending balance (GL),0.00
+S02,2026-02,difference,0.00
+S02,2026-03,beginning balance,0.00
+S02,2026-03,ending balance (subledger),0.00
+S02,2026-03,ending balance (GL),0.00
+S02,2026-03,difference,0.00
+S02,to 2026-04-15,beginning balance,0.00
+S02,to 2026-04-15,ending balance (subledger),0.00
+S02,to 2026-04-15,ending balance (GL),0.00
+S02,to 2026-04-15,difference,0.00
+S03,2026-01,beginning balance,0.00
+S03,2026-01,invoiced (accrual relieved),-1800.00
+S03,2026-01,usage accrued,1800.00
+S03,2026-01,ending balance (subledger),0.00
+S03,2026-01,ending balance (GL),0.00
+S03,2026-01,difference,0.00
+S03,2026-02,beginning balance,0.00
+S03,2026-02,invoiced (accrual relieved),-1160.00
+S03,2026-02,usage accrued,1160.00
+S03,2026-02,ending balance (subledger),0.00
+S03,2026-02,ending balance (GL),0.00
+S03,2026-02,difference,0.00
+S04,2026-01,beginning balance,0.00
+S04,2026-01,invoiced (accrual relieved),-7000.00
+S04,2026-01,usage accrued,7000.00
+S04,2026-01,ending balance (subledger),0.00
+S04,2026-01,ending balance (GL),0.00
+S04,2026-01,difference,0.00
+S04,2026-02,beginning balance,0.00
+S04,2026-02,invoiced (accrual relieved),-5000.00
+S04,2026-02,usage accrued,5000.00
+S04,2026-02,ending balance (subledger),0.00
+S04,2026-02,ending balance (GL),0.00
+S04,2026-02,difference,0.00
+S05,2026-01,beginning balance,0.00
+S05,2026-01,ending balance (subledger),0.00
+S05,2026-01,ending balance (GL),0.00
+S05,2026-01,difference,0.00
+S05,2026-02,beginning balance,0.00
+S05,2026-02,ending balance (subledger),0.00
+S05,2026-02,ending balance (GL),0.00
+S05,2026-02,difference,0.00
+S05,2026-03,beginning balance,0.00
+S05,2026-03,ending balance (subledger),0.00
+S05,2026-03,ending balance (GL),0.00
+S05,2026-03,difference,0.00
+S06,2026-01,beginning balance,0.00
+S06,2026-01,ending balance (subledger),0.00
+S06,2026-01,ending balance (GL),0.00
+S06,2026-01,difference,0.00
+S06,2026-02,beginning balance,0.00
+S06,2026-02,ending balance (subledger),0.00
+S06,2026-02,ending balance (GL),0.00
+S06,2026-02,difference,0.00
+S06,2026-03,beginning balance,0.00
+S06,2026-03,ending balance (subledger),0.00
+S06,2026-03,ending balance (GL),0.00
+S06,2026-03,difference,0.00
+S06,2026-04,beginning balance,0.00
+S06,2026-04,ending balance (subledger),0.00
+S06,2026-04,ending balance (GL),0.00
+S06,2026-04,difference,0.00
+S07,2026-01,beginning balance,0.00
+S07,2026-01,invoiced (accrual relieved),-2000.00
+S07,2026-01,usage accrued,2000.00
+S07,2026-01,ending balance (subledger),0.00
+S07,2026-01,ending balance (GL),0.00
+S07,2026-01,difference,0.00
+S08,2026-01,beginning balance,0.00
+S08,2026-01,invoiced (accrual relieved),-1000.00
+S08,2026-01,usage accrued,1000.00
+S08,2026-01,ending balance (subledger),0.00
+S08,2026-01,ending balance (GL),0.00
+S08,2026-01,difference,0.00
+S08,2026-02,beginning balance,0.00
+S08,2026-02,invoiced (accrual relieved),-500.00
+S08,2026-02,usage accrued,500.00
+S08,2026-02,ending balance (subledger),0.00
+S08,2026-02,ending balance (GL),0.00
+S08,2026-02,difference,0.00
+S09,2026-01,beginning balance,0.00
+S09,2026-01,ending balance (subledger),0.00
+S09,2026-01,ending balance (GL),0.00
+S09,2026-01,difference,0.00
+S09,2026-02,beginning balance,0.00
+S09,2026-02,ending balance (subledger),0.00
+S09,2026-02,ending balance (GL),0.00
+S09,2026-02,difference,0.00
+S10,2026-01,beginning balance,0.00
+S10,2026-01,ending balance (subledger),0.00
+S10,2026-01,ending balance (GL),0.00
+S10,2026-01,difference,0.00
+S10,2026-02,beginning balance,0.00
+S10,2026-02,ending balance (subledger),0.00
+S10,2026-02,ending balance (GL),0.00
+S10,2026-02,difference,0.00
+S11,2026-01,beginning balance,0.00
+S11,2026-01,ending balance (subledger),0.00
+S11,2026-01,ending balance (GL),0.00
+S11,2026-01,difference,0.00
+S11,2026-02,beginning balance,0.00
+S11,2026-02,ending balance (subledger),0.00
+S11,2026-02,ending balance (GL),0.00
+S11,2026-02,difference,0.00
+S12,2026-01,beginning balance,0.00
+S12,2026-01,ending balance (subledger),0.00
+S12,2026-01,ending balance (GL),0.00
+S12,2026-01,difference,0.00
+S13,2026-03,beginning balance,0.00
+S13,2026-03,ending balance (subledger),0.00
+S13,2026-03,ending balance (GL),0.00
+S13,2026-03,difference,0.00
+S13,2026-04,beginning balance,0.00
+S13,2026-04,ending balance (subledger),0.00
+S13,2026-04,ending balance (GL),0.00
+S13,2026-04,difference,0.00
+S14,2026-01,beginning balance,0.00
+S14,2026-01,ending balance (subledger),0.00
+S14,2026-01,ending balance (GL),0.00
+S14,2026-01,difference,0.00
+S14,2026-02,beginning balance,0.00
+S14,2026-02,ending balance (subledger),0.00
+S14,2026-02,ending balance (GL),0.00
+S14,2026-02,difference,0.00
+S14,2026-03,beginning balance,0.00
+S14,2026-03,ending balance (subledger),0.00
+S14,2026-03,ending balance (GL),0.00
+S14,2026-03,difference,0.00
+S14,2026-04,beginning balance,0.00
+S14,2026-04,ending balance (subledger),0.00
+S14,2026-04,ending balance (GL),0.00
+S14,2026-04,difference,0.00
+S14,2026-05,beginning balance,0.00
+S14,2026-05,ending balance (subledger),0.00
+S14,2026-05,ending balance (GL),0.00
+S14,2026-05,difference,0.00
+S14,2026-06,beginning balance,0.00
+S14,2026-06,ending balance (subledger),0.00
+S14,2026-06,ending balance (GL),0.00
+S14,2026-06,difference,0.00
+S15,2026-01,beginning balance,0.00
+S15,2026-01,ending balance (subledger),0.00
+S15,2026-01,ending balance (GL),0.00
+S15,2026-01,difference,0.00
+S15,2026-02,beginning balance,0.00
+S15,2026-02,ending balance (subledger),0.00
+S15,2026-02,ending balance (GL),0.00
+S15,2026-02,difference,0.00
+S15,2026-03,beginning balance,0.00
+S15,2026-03,ending balance (subledger),0.00
+S15,2026-03,ending balance (GL),0.00
+S15,2026-03,difference,0.00
+S16,2026-01,beginning balance,0.00
+S16,2026-01,ending balance (subledger),0.00
+S16,2026-01,ending balance (GL),0.00
+S16,2026-01,difference,0.00
+S16,2026-02,beginning balance,0.00
+S16,2026-02,ending balance (subledger),0.00
+S16,2026-02,ending balance (GL),0.00
+S16,2026-02,difference,0.00
+S16,2026-03,beginning balance,0.00
+S16,2026-03,ending balance (subledger),0.00
+S16,2026-03,ending balance (GL),0.00
+S16,2026-03,difference,0.00
+S16,2026-04,beginning balance,0.00
+S16,2026-04,ending balance (subledger),0.00
+S16,2026-04,ending balance (GL),0.00
+S16,2026-04,difference,0.00
+S16,2026-05,beginning balance,0.00
+S16,2026-05,ending balance (subledger),0.00
+S16,2026-05,ending balance (GL),0.00
+S16,2026-05,difference,0.00
+S16,2026-06,beginning balance,0.00
+S16,2026-06,ending balance (subledger),0.00
+S16,2026-06,ending balance (GL),0.00
+S16,2026-06,difference,0.00
+S17,2026-01,beginning balance,0.00
+S17,2026-01,invoiced (accrual relieved),-7200.00
+S17,2026-01,usage accrued,7200.00
+S17,2026-01,ending balance (subledger),0.00
+S17,2026-01,ending balance (GL),0.00
+S17,2026-01,difference,0.00
+S18,2026-01,beginning balance,0.00
+S18,2026-01,ending balance (subledger),0.00
+S18,2026-01,ending balance (GL),0.00
+S18,2026-01,difference,0.00
+S18,2026-02,beginning balance,0.00
+S18,2026-02,ending balance (subledger),0.00
+S18,2026-02,ending balance (GL),0.00
+S18,2026-02,difference,0.00
+S19,2026-01,beginning balance,0.00
+S19,2026-01,ending balance (subledger),0.00
+S19,2026-01,ending balance (GL),0.00
+S19,2026-01,difference,0.00
+S19,2026-02,beginning balance,0.00
+S19,2026-02,ending balance (subledger),0.00
+S19,2026-02,ending balance (GL),0.00
+S19,2026-02,difference,0.00
+S20,2026-01,beginning balance,0.00
+S20,2026-01,invoiced (accrual relieved),-2000.00
+S20,2026-01,usage accrued,2000.00
+S20,2026-01,ending balance (subledger),0.00
+S20,2026-01,ending balance (GL),0.00
+S20,2026-01,difference,0.00
+S20,2026-02,beginning balance,0.00
+S20,2026-02,invoiced (accrual relieved),-1500.00
+S20,2026-02,usage accrued,1500.00
+S20,2026-02,ending balance (subledger),0.00
+S20,2026-02,ending balance (GL),0.00
+S20,2026-02,difference,0.00
+S20,2026-03,beginning balance,0.00
+S20,2026-03,invoiced (accrual relieved),-1000.00
+S20,2026-03,usage accrued,1000.00
+S20,2026-03,ending balance (subledger),0.00
+S20,2026-03,ending balance (GL),0.00
+S20,2026-03,difference,0.00

@@ -1,0 +1,19 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-01-05,Invoice K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,4200.00,
+1,2026-01-05,Invoice K1-L1-2026-01,K1-L1-2026-01,DeferredRevenue,,4200.00
+2,2026-01-06,Invoice K2-L1-2026-01,K2-L1-2026-01,AccountsReceivable,72000.00,
+2,2026-01-06,Invoice K2-L1-2026-01,K2-L1-2026-01,DeferredRevenue,,72000.00
+3,2026-01-31,Recognize revenue K1-L1,K1-L1,DeferredRevenue,310.68,
+3,2026-01-31,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,310.68
+4,2026-01-31,Recognize revenue K2-L1,K2-L1,DeferredRevenue,5128.77,
+4,2026-01-31,Recognize revenue K2-L1,K2-L1,SubscriptionRevenue,,5128.77
+5,2026-02-02,Cash received P-4001,P-4001,Cash,4200.00,
+5,2026-02-02,Cash received P-4001,P-4001,UnappliedCash,,4200.00
+6,2026-02-03,Cash received P-4002,P-4002,Cash,72000.00,
+6,2026-02-03,Cash received P-4002,P-4002,UnappliedCash,,72000.00
+7,2026-02-06,Match P-4001 to K1-L1-2026-01,P-4001,UnappliedCash,4200.00,
+7,2026-02-06,Match P-4001 to K1-L1-2026-01,P-4001,AccountsReceivable,,4200.00
+8,2026-02-28,Recognize revenue K1-L1,K1-L1,DeferredRevenue,322.20,
+8,2026-02-28,Recognize revenue K1-L1,K1-L1,SubscriptionRevenue,,322.20
+9,2026-02-28,Recognize revenue K2-L1,K2-L1,DeferredRevenue,5523.28,
+9,2026-02-28,Recognize revenue K2-L1,K2-L1,SubscriptionRevenue,,5523.28

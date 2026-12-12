@@ -1,0 +1,70 @@
+{
+  "id": "S20",
+  "title": "Month in the life: subscription, usage, short-pay and unapplied cash across three customers",
+  "description": "Three customers over January to March 2026, with every flow type in one run. Alder Creek Dental: annual subscription 12000.00, invoiced 2026-01-01 and paid 2026-01-28. Revenue to 2026-03-31 = 12000.00 x 90 / 365 = 2958.90, so DeferredRevenue = 12000.00 - 2958.90 = 9041.10. Blue Mesa Analytics: usage at 0.05 per query, invoiced at each close. Jan 40000 x 0.05 = 2000.00; Feb 30000 x 0.05 = 1500.00; Mar 20000 x 0.05 = 1000.00; UsageRevenue = 4500.00. The January payment of 1800.00 (reason rate_dispute, 2026-02-20) leaves a 200.00 short-pay in DeductionsReceivable. February and March are open, so AR = 1500.00 + 1000.00 = 2500.00. Cobalt Ridge Logistics: 9000.00 monthly in advance for 2026-01-01 to 2026-03-31 (90 days), 3000.00 per invoice. Revenue is 100.00 per day: Jan 3100.00, Feb 2800.00, Mar 3100.00, total 9000.00. January is paid 2026-01-30. February and March are open, so AR = 6000.00. A 1500.00 payment on 2026-03-05 arrives with no remittance and stays in UnappliedCash. Totals at 2026-03-31: AR = 2500.00 + 6000.00 = 8500.00; DeductionsReceivable = 200.00; UnappliedCash = 1500.00; Cash = 12000.00 + 1800.00 + 3000.00 + 1500.00 = 18300.00; DeferredRevenue = 9041.10; SubscriptionRevenue = 2958.90 + 9000.00 = 11958.90; UsageRevenue = 4500.00. Check: assets 18300.00 + 8500.00 + 200.00 = 27000.00; liabilities and revenue 9041.10 + 1500.00 + 11958.90 + 4500.00 = 27000.00. Why it matters: in a normal month every flow runs at once. The balances must tie together, and each exception (short-pay, unapplied cash) must sit in the right account.",
+  "as_of": "2026-03-31",
+  "customers": [
+    { "id": "C1", "name": "Alder Creek Dental", "credit_limit": "100000.00", "terms": "net 30" },
+    { "id": "C2", "name": "Blue Mesa Analytics", "credit_limit": "100000.00", "terms": "net 30" },
+    { "id": "C3", "name": "Cobalt Ridge Logistics", "credit_limit": "100000.00", "terms": "net 30" }
+  ],
+  "contracts": [
+    {
+      "id": "K1", "customer": "C1",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "12000.00", "billing": "annual_in_advance" }
+      ]
+    },
+    {
+      "id": "K2", "customer": "C2",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1", "kind": "usage", "metric": "queries",
+          "pricing": { "type": "flat", "unit_price": "0.05" }
+        }
+      ]
+    },
+    {
+      "id": "K3", "customer": "C3",
+      "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-03-31",
+      "lines": [
+        { "id": "L1", "kind": "subscription", "amount": "9000.00", "billing": "monthly_in_advance" }
+      ]
+    }
+  ],
+  "events": [
+    { "date": "2026-01-01", "type": "provision", "contract": "K1" },
+    { "date": "2026-01-01", "type": "provision", "contract": "K2" },
+    { "date": "2026-01-01", "type": "provision", "contract": "K3" },
+    { "date": "2026-01-15", "type": "usage", "event_id": "BM-0101", "contract": "K2", "metric": "queries", "quantity": 40000 },
+    { "date": "2026-01-28", "type": "payment", "payment_id": "P-101", "customer": "C1", "amount": "12000.00", "remittance": ["K1-L1-2026-01"] },
+    { "date": "2026-01-30", "type": "payment", "payment_id": "P-301", "customer": "C3", "amount": "3000.00", "remittance": ["K3-L1-2026-01"] },
+    { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+    { "date": "2026-02-14", "type": "usage", "event_id": "BM-0201", "contract": "K2", "metric": "queries", "quantity": 30000 },
+    { "date": "2026-02-20", "type": "payment", "payment_id": "P-201", "customer": "C2", "amount": "1800.00", "remittance": ["K2-L1-2026-01"], "reason": "rate_dispute" },
+    { "date": "2026-02-28", "type": "close_period", "period": "2026-02" },
+    { "date": "2026-03-05", "type": "payment", "payment_id": "P-302", "customer": "C3", "amount": "1500.00", "remittance": [] },
+    { "date": "2026-03-16", "type": "usage", "event_id": "BM-0301", "contract": "K2", "metric": "queries", "quantity": 20000 },
+    { "date": "2026-03-31", "type": "close_period", "period": "2026-03" }
+  ],
+  "expected": [
+    { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "12000.00" },
+    { "check": "invoice_total", "invoice": "K2-L1-2026-01", "value": "2000.00" },
+    { "check": "invoice_total", "invoice": "K3-L1-2026-01", "value": "3000.00" },
+    { "check": "invoice_total", "invoice": "K2-L1-2026-03", "value": "1000.00" },
+    { "check": "invoice_total", "invoice": "K3-L1-2026-03", "value": "3000.00" },
+    { "check": "account_balance", "account": "AccountsReceivable", "as_of": "2026-03-31", "value": "8500.00" },
+    { "check": "account_balance", "account": "DeductionsReceivable", "as_of": "2026-03-31", "value": "200.00" },
+    { "check": "account_balance", "account": "UnappliedCash", "as_of": "2026-03-31", "value": "1500.00" },
+    { "check": "account_balance", "account": "Cash", "as_of": "2026-03-31", "value": "18300.00" },
+    { "check": "account_balance", "account": "UnbilledReceivable", "as_of": "2026-03-31", "value": "0.00" },
+    { "check": "account_balance", "account": "DeferredRevenue", "as_of": "2026-03-31", "value": "9041.10" },
+    { "check": "account_balance", "account": "SubscriptionRevenue", "as_of": "2026-03-31", "value": "11958.90" },
+    { "check": "account_balance", "account": "UsageRevenue", "as_of": "2026-03-31", "value": "4500.00" },
+    { "check": "contract_status", "contract": "K1", "value": "active" },
+    { "check": "contract_status", "contract": "K2", "value": "active" },
+    { "check": "contract_status", "contract": "K3", "value": "active" }
+  ]
+}

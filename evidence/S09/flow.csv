@@ -1,0 +1,6 @@
+stage,started,completed,still_open,avg_wip,throughput_per_day,implied_cycle_days,measured_cycle_days
+provisioning (signed to provisioned),1,1,0,0.00,0.02,0.00,0.00
+billing lag (trigger to invoice),1,1,0,0.00,0.02,0.00,0.00
+days to pay (invoice to first cash),1,1,0,0.51,0.02,28.00,28.00
+days to apply (cash received to applied),1,1,0,0.00,0.04,0.00,0.00
+dispute cycle (opened to resolved),1,1,0,0.53,0.05,10.00,10.00

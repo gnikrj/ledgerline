@@ -1,0 +1,5 @@
+check,expected,actual,status
+invoice K1-L1-2026-01 total,10000.00,10000.00,Pass
+UsageRevenue at 2026-03-31,5000.00,5000.00,Pass
+BreakageRevenue at 2026-03-31,5000.00,5000.00,Pass
+DeferredRevenue at 2026-03-31,0.00,0.00,Pass

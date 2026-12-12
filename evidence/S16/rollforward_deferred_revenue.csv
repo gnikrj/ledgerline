@@ -1,0 +1,32 @@
+period,line_item,amount
+2026-01,beginning balance,0.00
+2026-01,billed in advance,4000.00
+2026-01,released to revenue (ratable),-295.89
+2026-01,ending balance (subledger),3704.11
+2026-01,ending balance (GL),3704.11
+2026-01,difference,0.00
+2026-02,beginning balance,3704.11
+2026-02,released to revenue (ratable),-306.85
+2026-02,ending balance (subledger),3397.26
+2026-02,ending balance (GL),3397.26
+2026-02,difference,0.00
+2026-03,beginning balance,3397.26
+2026-03,released to revenue (ratable),-339.73
+2026-03,ending balance (subledger),3057.53
+2026-03,ending balance (GL),3057.53
+2026-03,difference,0.00
+2026-04,beginning balance,3057.53
+2026-04,released to revenue (ratable),-328.76
+2026-04,ending balance (subledger),2728.77
+2026-04,ending balance (GL),2728.77
+2026-04,difference,0.00
+2026-05,beginning balance,2728.77
+2026-05,released to revenue (ratable),-339.73
+2026-05,ending balance (subledger),2389.04
+2026-05,ending balance (GL),2389.04
+2026-05,difference,0.00
+2026-06,beginning balance,2389.04
+2026-06,released to revenue (ratable),-328.77
+2026-06,ending balance (subledger),2060.27
+2026-06,ending balance (GL),2060.27
+2026-06,difference,0.00
