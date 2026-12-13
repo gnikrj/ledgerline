@@ -1,0 +1,2 @@
+payment_id,customer,date,amount,applied,unapplied,status,remittance,short_pay_reason
+P-9001,C1,2026-02-02,6000.00,6000.00,0.00,applied,,

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerline: an order-to-cash engine where the compiler enforces the controls</title>
+<meta name="description" content="A Rust order-to-cash engine for SaaS and DaaS: ASC 606 revenue, SOX-style controls tested on every run, an AI cash-application gate, and an audit evidence pack. Synthetic data.">
+<style>
+  /* Midnight: the same palette as the console (docs/app). Dark is the signature look. */
+  :root {
+    --ink:#e9edf8; --muted:#a4adca; --faint:#8b95b8; --line:#262f57; --bg:#0d1430; --card:#151d3d;
+    --accent:#f0a866; --accent-soft:#2a2840; --good:#7cc4a0; --code:#10183a; --data:#8fb4f0;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+  header.top { border-bottom:1px solid var(--line); }
+  header.top .wrap { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  header.top a { color:var(--ink); text-decoration:none; font-weight:600; }
+  header.top nav a { font-weight:400; color:var(--muted); margin-left:20px; font-size:15px; }
+  header.top nav a:hover { color:var(--ink); }
+  .hero { padding: 72px 0 40px; }
+  .eyebrow { color:var(--accent); font-weight:600; font-size:14px; letter-spacing:.04em; text-transform:uppercase; margin:0 0 12px; }
+  h1 { font-size: clamp(32px, 5vw, 46px); line-height:1.12; letter-spacing:-.02em; margin:0 0 18px; max-width: 18ch; }
+  .lede { font-size: 20px; color:var(--muted); max-width: 62ch; margin:0 0 28px; }
+  .btns a { display:inline-block; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:600; font-size:15px; margin:0 10px 10px 0; }
+  .btn-primary { background:var(--ink); color:var(--bg); }
+  .btn-ghost { border:1px solid var(--line); color:var(--ink); }
+  .stats { display:grid; grid-template-columns: repeat(4, 1fr); gap:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin: 28px 0 0; }
+  .stat { padding: 20px 16px 18px 0; }
+  .stat b { display:block; font-size: 34px; letter-spacing:-.02em; line-height:1.1; font-variant-numeric: tabular-nums; }
+  .stat span { color:var(--muted); font-size:14px; }
+  section { padding: 56px 0 8px; }
+  h2 { font-size: 28px; letter-spacing:-.01em; margin:0 0 10px; }
+  .sub { color:var(--muted); margin:0 0 26px; max-width:64ch; }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  p { margin: 0 0 14px; }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 14px; }
+  code { background:var(--code); padding:1px 5px; border-radius:4px; }
+  pre { background:var(--code); padding:14px 16px; border-radius:8px; overflow-x:auto; line-height:1.5; margin: 10px 0 0; }
+  pre .err { color:var(--accent); }
+  pre .c { color:var(--faint); }
+
+  /* the flow */
+  .flow { display:grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px; }
+  .stage { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 14px 12px; position:relative; }
+  .stage .n { color:var(--faint); font-size:13px; }
+  .stage h3 { font-size:16px; margin:2px 0 6px; }
+  .stage p { font-size:14px; color:var(--muted); margin:0; }
+  .stage:not(:last-child)::after { content:"→"; position:absolute; right:-10px; top:16px; color:var(--faint); background:var(--bg); font-size:14px; }
+  .ledgerbar { margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14px; color:var(--muted); background:
+               repeating-linear-gradient(90deg, transparent 0 18px, var(--line) 18px 19px) bottom/100% 3px no-repeat, var(--bg); }
+  .ledgerbar b { color:var(--ink); }
+
+  /* controls */
+  .controls { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ctl { border:1px solid var(--line); border-radius:10px; padding:18px; }
+  .ctl .tag { font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:2px 9px; display:inline-block; margin-bottom:8px; }
+  .ctl p { color:var(--muted); font-size:15px; margin:0; }
+
+  /* clocks */
+  .clocks { display:grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+  .clock { display:grid; grid-template-columns: 210px 1fr; align-items:center; gap:14px; font-size:15px; }
+  .clock .lab { color:var(--muted); }
+  .bar { height: 10px; border-radius: 5px; background: var(--line); position: relative; }
+  .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background: var(--faint); }
+  .bar i.hot { background: var(--accent); }
+  .note { font-size: 14px; color: var(--muted); margin-top: 12px; }
+
+  /* gate */
+  .gate { display:grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items:start; }
+  .checks li { margin: 0 0 8px; }
+  .checks { padding-left: 20px; margin: 0; }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 15px; }
+
+  /* tables */
+  table { border-collapse: collapse; width:100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align:left; padding: 8px 10px 8px 0; border-bottom:1px solid var(--line); vertical-align: top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  td.num, th.num { text-align:right; padding-right: 0; padding-left: 10px; }
+  .tablewrap { overflow-x:auto; }
+
+  .next { columns: 2; column-gap: 32px; padding-left: 20px; }
+  .next li { margin: 0 0 10px; break-inside: avoid; }
+  footer { border-top:1px solid var(--line); margin-top: 64px; padding: 28px 0 48px; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--ink); }
+  a { color: var(--ink); }
+
+
+  /* playground */
+  .pg { border:1px solid var(--line); border-radius:12px; padding:20px; background:var(--card); }
+  .pg-row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px; }
+  .pg select { font:inherit; font-size:15px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); max-width:100%; flex:1; min-width:260px; }
+  .pg-desc { font-size:14px; color:var(--muted); margin:0 0 16px; }
+  .pg-breaks { display:flex; flex-wrap:wrap; gap:8px; margin: 4px 0 8px; }
+  .pg-break, .pg-reset { font:inherit; font-size:14px; padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; }
+  .pg-break:hover:not(:disabled) { border-color:var(--accent); }
+  .pg-break.on { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+  .pg-break:disabled { opacity:.38; cursor:not-allowed; }
+  .pg-reset { color:var(--muted); }
+  .pg-expect { font-size:14px; color:var(--muted); margin:0 0 14px; min-height:1.6em; }
+  .pg-time { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; font-size:14px; color:var(--muted); margin-bottom:16px; }
+  .pg-time input { width:100%; accent-color: var(--accent); }
+  .pg-time span#pg-asof-label { grid-column: 2; color: var(--ink); }
+  .pg-banner { padding:12px 14px; border-radius:8px; font-size:15px; border-left:4px solid var(--good); background:var(--bg); }
+  .pg-banner.bad { border-left-color:var(--accent); }
+  .pg-sub { font-size:13px; color:var(--muted); margin:8px 0 0; }
+  .pg-tabs { display:flex; flex-wrap:wrap; gap:4px; margin:18px 0 0; border-bottom:1px solid var(--line); }
+  .pg-tabs button { font:inherit; font-size:14px; background:none; border:none; border-bottom:2px solid transparent; color:var(--muted); padding:8px 10px; cursor:pointer; }
+  .pg-tabs button.on { color:var(--ink); border-bottom-color:var(--ink); font-weight:600; }
+  .pg-body { background:var(--bg); border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; padding: 4px 12px 10px; }
+  .pg-scroll { max-height: 380px; overflow:auto; }
+  .pg-scroll table { font-size:13px; }
+  .pg-scroll th { position: sticky; top: 0; background: var(--bg); }
+  .pg tr.hot td { background: var(--accent-soft); }
+  .pg-empty { color:var(--muted); font-size:14px; padding: 12px 0; margin:0; }
+  .pg details { margin-top:16px; font-size:14px; }
+  .pg details.pg-math { margin-top:6px; font-size:13px; }
+  .pg details.pg-math[open] { color:var(--muted); }
+  .pg details summary { cursor:pointer; color:var(--muted); }
+  .pg textarea { width:100%; height:260px; margin-top:10px; font: 12.5px/1.45 ui-monospace, Consolas, monospace; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .pg details button { font:inherit; font-size:14px; margin-top:8px; padding:7px 14px; border-radius:8px; border:1px solid var(--ink); background:var(--ink); color:var(--bg); cursor:pointer; }
+
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .flow { grid-template-columns: 1fr; }
+    .stage:not(:last-child)::after { content:"↓"; right:auto; left:50%; top:auto; bottom:-14px; }
+    .controls, .gate { grid-template-columns: 1fr; }
+    .clock { grid-template-columns: 1fr; gap:4px; }
+    .next { columns: 1; }
+    header.top nav { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#">Ledgerline</a>
+    <nav>
+      <a href="app/">Console</a>
+      <a href="#try">Try it</a>
+      <a href="#how">How it works</a>
+      <a href="#controls">Controls</a>
+      <a href="#ai">AI</a>
+      <a href="#trail">One invoice</a>
+      <a href="https://github.com/gnikrj/ledgerline">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="eyebrow">Order-to-cash for SaaS &amp; DaaS · written in Rust</p>
+    <h1>The accounting controls are enforced by the compiler.</h1>
+    <p class="lede">Ledgerline replays contracts, usage, invoices and payments as one append-only event log. It bills, recognizes revenue under ASC 606, applies cash, ages receivables, tests its own SOX-style controls, and writes an audit evidence pack. All in one command.</p>
+    <div class="btns">
+      <a class="btn-primary" href="#try">Try to break it</a>
+      <a class="btn-ghost" href="app/">Open the console</a>
+      <a class="btn-ghost" href="https://github.com/gnikrj/ledgerline">View the code ↗</a>
+      <a class="btn-ghost" href="https://github.com/gnikrj/ledgerline/blob/main/evidence/EVIDENCE.md">Read the evidence pack ↗</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>20</b><span>SaaS &amp; DaaS scenarios, all passing</span></div>
+      <div class="stat"><b>103/103</b><span>expected results matched to the cent</span></div>
+      <div class="stat"><b>17</b><span>controls tested on every run</span></div>
+      <div class="stat"><b>4</b><span>controls the compiler won't let you break</span></div>
+    </div>
+  </div>
+
+
+  <section id="try">
+    <h2>Try to break it</h2>
+    <p class="sub">This is the real engine, compiled to WebAssembly and running in your browser. Nothing is sent anywhere. Pick a scenario, break something, and see whether the controls catch it and the books still balance.</p>
+    <div class="pg">
+      <div class="pg-row"><select id="pg-scenario" aria-label="Scenario"></select></div>
+      <div class="pg-desc" id="pg-desc"></div>
+      <div class="pg-breaks" id="pg-breaks"></div>
+      <p class="pg-expect" id="pg-expect"></p>
+      <div class="pg-time">
+        <label for="pg-asof">Time travel</label>
+        <input type="range" id="pg-asof" min="0" max="1" value="1">
+        <span id="pg-asof-label"></span>
+      </div>
+      <div id="pg-status"><div class="pg-banner">Loading the engine…</div></div>
+      <div class="pg-tabs" id="pg-tabs"></div>
+      <div class="pg-body" id="pg-body"></div>
+      <details>
+        <summary>Advanced: edit the scenario itself</summary>
+        <textarea id="pg-json" spellcheck="false" aria-label="Scenario JSON"></textarea>
+        <button type="button" id="pg-run-json">Run my edits</button>
+      </details>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>Where cash actually gets lost</h2>
+    <p class="sub">Most order-to-cash problems live in the hand-offs: usage that never got billed, an invoice that went out late, cash that arrived but was never applied. Ledgerline models the whole path, and every step posts to the same ledger, so everything ties by construction.</p>
+    <div class="flow">
+      <div class="stage"><span class="n">1</span><h3>Contract</h3><p>Credit check before it can go active. Subscriptions, usage, commits, prepaid credits, data license or access.</p></div>
+      <div class="stage"><span class="n">2</span><h3>Deliver</h3><p>Provisioning starts the clock. Usage is metered and each event counted once.</p></div>
+      <div class="stage"><span class="n">3</span><h3>Invoice</h3><p>Only from a billing schedule or a closed usage period. Net 30 sets the due date.</p></div>
+      <div class="stage"><span class="n">4</span><h3>Cash</h3><p>Exact matches apply by rule; AI suggests the rest behind a gate. Short-pays become deductions.</p></div>
+      <div class="stage"><span class="n">5</span><h3>Collect</h3><p>Aging, DSO, disputes, credit memos, write-offs with segregation of duties.</p></div>
+    </div>
+    <div class="ledgerbar"><b>One append-only ledger underneath.</b> No edits, no deletes; corrections are new entries. Revenue posts daily under ASC 606, separate from billing, so a $120,000 annual prepay billed on day one is earned at about $329 a day. Replay any past date with <code>--as-of</code>.</div>
+  </section>
+
+  <section id="controls">
+    <h2>Four controls you can't bypass</h2>
+    <p class="sub">In most systems a control is a policy and a periodic test. Here the most important ones are part of the type system: code that tries to break them doesn't compile. Each is proven by a test that attempts the forbidden thing and must fail, for the right reason.</p>
+    <div class="controls">
+      <div class="ctl">
+        <span class="tag">C-03 · Entries balance</span>
+        <p>A journal entry can only be created through a constructor that rejects unequal debits and credits.</p>
+<pre>BalancedEntry { lines, .. }
+<span class="err">error[E0451]: fields ... are private</span></pre>
+      </div>
+      <div class="ctl">
+        <span class="tag">C-01 · Credit check first</span>
+        <p>A contract is a draft until it passes the credit check. Billing only accepts an active contract.</p>
+<pre>schedule(&amp;draft)
+<span class="err">error: expected `&amp;Contract&lt;Active&gt;`,
+       found `&amp;Contract&lt;Draft&gt;`</span></pre>
+      </div>
+      <div class="ctl">
+        <span class="tag">C-02 · Bill only what the contract allows</span>
+        <p>Invoices come only from a billing schedule or a closed usage period. Closing consumes the open period.</p>
+<pre>BillingSource::Usage(open_period)
+<span class="err">error: expected `ClosedUsagePeriod`,
+       found `UsagePeriod`</span></pre>
+      </div>
+      <div class="ctl">
+        <span class="tag">C-05 · Apply a payment once</span>
+        <p>Applying a payment consumes it, so the same payment can't be applied twice. Duplicate bank lines are rejected too.</p>
+<pre>apply(payment, ..); apply(payment, ..);
+<span class="err">error[E0382]: use of moved value: `payment`</span></pre>
+      </div>
+    </div>
+    <p class="note">The other 13 controls (deduplication, cutoff, roll-forwards, report tie-outs, segregation of duties, AI controls) run on every replay. A control that correctly catches a potential defect counts as a pass, and the exception is listed. In the current run they caught 8: two duplicate usage events, a duplicate bank line, late usage, a credit hold, a same-person write-off, and two AI suggestions outside policy.</p>
+  </section>
+
+  <section id="ai">
+    <h2>Rules first, AI for what's left, controls on both</h2>
+    <p class="sub">AI is used only where rules run out, like matching a payment with a messy remittance. It only ever proposes. The engine decides.</p>
+    <div class="gate">
+      <div>
+        <h3>A suggestion is applied automatically only if:</h3>
+        <ul class="checks">
+          <li>confidence is at least <b>90%</b>,</li>
+          <li>the amount is <b>$50,000 or less</b>,</li>
+          <li>it <b>ties exactly</b> to an open invoice, and</li>
+          <li>the payer is <b>that invoice's customer</b>.</li>
+        </ul>
+        <p style="margin-top:14px">Everything else goes to a person. Every suggestion is logged with its model, prompt version, confidence, rationale, decision and reviewer, and the policy file's fingerprint is recorded on each run. A reviewer can't be the person who changed the policy.</p>
+      </div>
+      <div class="callout">
+        In the test run, one suggestion cleared the gate and was applied. Two were routed to review, one at 72% confidence and one for $72,000, and a reviewer approved one and rejected the other.
+        <br><br>
+        The approach follows the five COSO internal control components as applied to generative AI in COSO (2026), <i>Achieving Effective Internal Control Over Generative AI</i>.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>DSO only sees the end of the clock</h2>
+    <p class="sub">DSO starts counting when an invoice exists. Ledgerline time-stamps every hand-off, so it can show where days go before and after billing, and uses Little's Law to spot a queue building at any stage.</p>
+    <div class="clocks" aria-label="Stage clocks for one scenario, in days">
+      <div class="clock"><span class="lab">Signed → access live</span><div class="bar"><i style="width:1%"></i></div></div>
+      <div class="clock"><span class="lab">Billing date → invoice sent</span><div class="bar"><i style="width:1%"></i></div></div>
+      <div class="clock"><span class="lab">Invoice → cash received</span><div class="bar"><i class="hot" style="width:90%"></i></div></div>
+      <div class="clock"><span class="lab">Cash received → applied</span><div class="bar"><i style="width:1%"></i></div></div>
+    </div>
+    <p class="note">Stage clocks from the "month in the life" scenario: invoices took 20 to 29 days to be paid, and every other hand-off was same-day. In real operations, the other bars are where the surprises are, which is why each one is measured.</p>
+  </section>
+
+  <section id="trail">
+    <h2>Follow one invoice, end to end</h2>
+    <p class="sub">Every run ends with a worked example built from that run's own journal: one invoice from contract to trial balance, with the real entry numbers.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Entry</th><th>Date</th><th>What happened</th><th>Debit</th><th>Credit</th><th class="num">Amount</th></tr></thead>
+        <tbody>
+          <tr><td>#1</td><td>Jan 1</td><td>Invoice K1-L1-2026-01 (annual, in advance)</td><td>Accounts receivable</td><td>Deferred revenue</td><td class="num">12,000.00</td></tr>
+          <tr><td>#3</td><td>Jan 28</td><td>Payment P-101 received</td><td>Cash</td><td>Unapplied cash</td><td class="num">12,000.00</td></tr>
+          <tr><td>#4</td><td>Jan 28</td><td>Applied: the remittance named the invoice</td><td>Unapplied cash</td><td>Accounts receivable</td><td class="num">12,000.00</td></tr>
+          <tr><td>#7</td><td>Jan 31</td><td>Revenue earned in January (31 of 365 days)</td><td>Deferred revenue</td><td>Subscription revenue</td><td class="num">1,019.18</td></tr>
+          <tr><td>#15</td><td>Feb 28</td><td>Revenue earned in February</td><td>Deferred revenue</td><td>Subscription revenue</td><td class="num">920.55</td></tr>
+          <tr><td>#21</td><td>Mar 31</td><td>Revenue earned in March</td><td>Deferred revenue</td><td>Subscription revenue</td><td class="num">1,019.17</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">January and March both have 31 days but earn 1,019.18 and 1,019.17. Revenue is computed as a rounded running total, so the schedule always adds up to exactly $12,000.00 with no stray pennies. The trial balance at March 31: debits $27,000.00 = credits $27,000.00.</p>
+  </section>
+
+  <section>
+    <h2>What it covers</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Contract line</th><th>Billing</th><th>Revenue (ASC 606)</th></tr></thead>
+        <tbody>
+          <tr><td>Subscription</td><td>Annual or monthly, in advance</td><td>Daily over the term</td></tr>
+          <tr><td>Usage</td><td>Monthly in arrears; flat, tiered or peak-day pricing</td><td>As used</td></tr>
+          <tr><td>Minimum commit</td><td>Greater of the minimum and actual usage</td><td>Greater of the minimum and actual usage</td></tr>
+          <tr><td>Prepaid credits</td><td>Upfront</td><td>As used; unused credits recognized when they expire</td></tr>
+          <tr><td>Implementation services</td><td>Upfront</td><td>When complete</td></tr>
+          <tr><td>Data license</td><td>On delivery</td><td>At delivery</td></tr>
+          <tr><td>Data access feed</td><td>Annual, in advance</td><td>Daily over the term</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Plus bundle prices split by standalone selling price, mid-term upgrades, usage cutoff, short-pays and deductions, unapplied cash, disputes, credit memos and write-offs.</p>
+  </section>
+
+  <section>
+    <h2>What's next</h2>
+    <ul class="next">
+      <li><b>Terms &amp; billing simulator.</b> The same contract billed upfront, annually, quarterly or monthly, on net 0 to 90 or custom terms, with the cash effect valued at your cost of capital. Revenue must not change.</li>
+      <li><b>Credit-tiered terms.</b> A customer's credit rating sets the terms it can get; weaker credit means prepay or short terms, and exceptions need an approver who isn't the seller.</li>
+      <li><b>AI that can only advise.</b> For credit and collections, the AI component has no way to change a limit, rating or due date, enforced by the compiler.</li>
+      <li><b>Quote-to-cash.</b> Discount authority, non-standard clause routing, and a three-way match between quote, signed order form and contract.</li>
+      <li><b>Close.</b> Expected-credit-loss allowance by rule, remaining performance obligation disclosures, and AI commentary in which every number must trace to the ledger.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Built by Jeff King, with AI pair-programming (Claude Code). Code, scenarios, controls and the full design spec: <a href="https://github.com/gnikrj/ledgerline">github.com/gnikrj/ledgerline</a>.</p>
+    <p>All data is synthetic and the accounting policies are illustrative. This is a portfolio project, not accounting advice or production software.</p>
+  </div>
+</footer>
+
+<script src="playground/data.js"></script>
+<script src="playground/playground.js"></script>
+</body>
+</html>

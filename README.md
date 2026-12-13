@@ -19,7 +19,7 @@ S10   Duplicate bank line (same payment_id twice)                  4/4     17/17
 S15   Subscription plus implementation services bundle with...     4/4     17/17     yes   PASS
 S19   AI suggestions that fail the gate go to human review         4/4     17/17     yes   PASS
 ...
-Checks passed: 103/103. Bad inputs caught by controls: 8. Scenarios failed: 0.
+Checks passed: 103/103. Potential defects caught by controls: 8. Scenarios failed: 0.
 Overall: PASS
 ```
 
@@ -105,7 +105,7 @@ The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 17 contro
 | C-16 | AI accuracy monitored against known answers | IT-dependent manual |
 | C-17 | A reviewer can't be the person who changed the AI policy | automated |
 
-A control that correctly stops bad input (a duplicate bank line, a same-person write-off) counts as a pass, and the exception is listed in the evidence pack. A control *fails* only if something bad got through, which fails the test suite.
+A control that correctly catches a potential defect (a duplicate bank line, a same-person write-off) counts as a pass, and the exception is listed in the evidence pack. A control *fails* only if something bad got through, which fails the test suite.
 
 ## AI: rules first, AI for what's left, controls on both
 
@@ -121,7 +121,13 @@ DSO is a lagging, partial measure: it only sees time after an invoice exists. Le
 
 ## The evidence pack
 
-`ledgerline run` writes `evidence/EVIDENCE.md`, a one-page summary of scenarios, checks, controls, the exceptions caught, trial balance tie-outs, AI activity, and a worked example that traces one invoice from contract to trial balance using the real journal entry numbers. Alongside it, per scenario and combined: journal, trial balance, roll-forwards, aging, invoices, obligations, clocks, flow, checks, control results, exceptions and the AI log, all as CSV.
+`ledgerline run` writes `evidence/EVIDENCE.md`, a one-page summary of scenarios, checks, controls, the exceptions caught, trial balance tie-outs, AI activity, and a worked example that traces one invoice from contract to trial balance using the real journal entry numbers. Alongside it, per scenario and combined: journal, trial balance, roll-forwards, aging, invoices, obligations, payments, contracts, clocks, flow, checks, control results, exceptions and the AI log, all as CSV.
+
+## Try it in the browser
+
+The landing page (`docs/index.html`, published with GitHub Pages) includes a playground: the same engine compiled to WebAssembly, running entirely in the browser. Pick a scenario, break something (send a bank line twice, book usage into a closed month, cut credit limits, let one person approve their own write-off, lower the AI's confidence), and watch which control catches it while the books still balance. A time-travel slider replays the ledger to any past date. Rebuild it with `playground/build.sh`. A demo script is in `DEMO.md`.
+
+There is also an operator console at `docs/app/` (open `/app/` on the published site): a demo company, Northbeam Data, run on the same WebAssembly engine, with screens for AR, cash application, collections, revenue, close and controls. Every action appends an event and replays the engine; nothing leaves the browser. `node playground/test_console.mjs` smoke-tests every action type.
 
 ## Run it
 
@@ -162,7 +168,8 @@ src/        money, ledger, scenario, contract, usage, billing, revenue, cash,
 tests/      compile_fail/ (the compiler-enforced controls), scenarios.rs
 scenarios/  S01–S20 scenario files
 controls/   rcm.csv, ai_policy.json
-docs/       JUDGMENTS.md, SCENARIO_FIXES.md
+docs/       landing page + playground (GitHub Pages), JUDGMENTS.md, SCENARIO_FIXES.md
+playground/ the engine compiled to WebAssembly for the browser
 DESIGN.md   the full specification
 ```
 

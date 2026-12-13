@@ -1,0 +1,3 @@
+payment_id,customer,date,amount,applied,unapplied,status,remittance,short_pay_reason
+P-4001,C1,2026-02-02,4200.00,4200.00,0.00,applied,,
+P-4002,C1,2026-02-03,72000.00,0.00,72000.00,unapplied,,

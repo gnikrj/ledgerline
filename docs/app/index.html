@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerline console: Northbeam Data (demo, synthetic)</title>
+<meta name="description" content="An operator console for an order-to-cash engine. Every number comes from the real Ledgerline engine running in your browser. Synthetic data.">
+<link rel="stylesheet" href="app.css?v=14">
+</head>
+<body>
+<header class="topbar" id="topbar" role="banner"></header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Sections"></aside>
+  <main class="page" id="main" tabindex="-1" aria-live="polite"></main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div id="overlays"></div>
+<noscript><p class="page">This console needs JavaScript. It runs the engine in your browser and sends nothing anywhere.</p></noscript>
+<script src="../playground/data.js?v=14"></script>
+<script src="actions.js?v=14"></script>
+<script src="app.js?v=14"></script>
+<script src="charts.js?v=14"></script>
+<script src="views/overview.js?v=14"></script>
+<script src="views/customers.js?v=14"></script>
+<script src="views/invoices.js?v=14"></script>
+<script src="views/cash.js?v=14"></script>
+<script src="views/collections.js?v=14"></script>
+<script src="views/revenue.js?v=14"></script>
+<script src="views/analytics.js?v=14"></script>
+<script src="views/controls.js?v=14"></script>
+<script src="boot.js?v=14"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+payment_id,customer,date,amount,applied,unapplied,status,remittance,short_pay_reason
+P-7741,C1,2026-02-06,6000.00,6000.00,0.00,applied,K1-L1-2026-01,
+P-7741,C1,2026-02-06,6000.00,0.00,0.00,rejected-duplicate,K1-L1-2026-01,

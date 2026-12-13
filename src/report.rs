@@ -4,6 +4,7 @@ use crate::collections;
 use crate::controls::{self, CheckRow, ControlDef, ControlResult};
 use crate::engine::{self, Pool, Run, RunOptions};
 use crate::ledger::{Account, Side};
+use crate::money::Money;
 use crate::metrics;
 use crate::scenario::{EventKind, Scenario};
 use std::collections::BTreeMap;
@@ -219,6 +220,60 @@ fn t_obligations(run: &Run) -> Table {
     tbl(&["contract", "line", "kind", "start", "end", "allocated_price", "recognized", "remaining"], rows)
 }
 
+fn t_payments(a: &Assessment) -> Table {
+    let run = &a.run;
+    let mut seen = std::collections::BTreeSet::new();
+    let mut rows = vec![];
+    for ev in a.scenario.events.iter().filter(|e| e.date <= run.as_of) {
+        let EventKind::Payment { payment_id, customer, amount, remittance, reason } = &ev.kind else { continue };
+        let first = seen.insert(payment_id.clone());
+        let (applied, unapplied, status) = if !first {
+            (Money::ZERO, Money::ZERO, "rejected-duplicate")
+        } else {
+            let applied = run.applied_by_payment.get(payment_id).copied().unwrap_or(Money::ZERO);
+            let unapplied = run.unapplied.get(payment_id).map(|u| u.remaining).unwrap_or(Money::ZERO);
+            let status = if unapplied.is_zero() {
+                "applied"
+            } else if applied.is_zero() {
+                "unapplied"
+            } else {
+                "partially applied"
+            };
+            (applied, unapplied, status)
+        };
+        rows.push(vec![payment_id.clone(), customer.clone(), s(ev.date), amount.to_string(), applied.to_string(), unapplied.to_string(), status.into(), remittance.join(" "), reason.clone().unwrap_or_default()]);
+    }
+    tbl(&["payment_id", "customer", "date", "amount", "applied", "unapplied", "status", "remittance", "short_pay_reason"], rows)
+}
+
+fn t_contracts(a: &Assessment) -> Table {
+    let rows = a
+        .scenario
+        .contracts
+        .iter()
+        .map(|k| {
+            let fixed: Money = k.lines.iter().filter(|l| l.kind.is_fixed_fee()).filter_map(|l| l.amount).sum();
+            let lines = k
+                .lines
+                .iter()
+                .map(|l| {
+                    let mut p = format!("{} {}", l.id, l.kind);
+                    if let Some(m) = &l.metric {
+                        p.push_str(&format!(" {m}"));
+                    }
+                    if let Some(x) = l.amount {
+                        p.push_str(&format!(" {x}"));
+                    }
+                    p
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            vec![k.id.clone(), k.customer.clone(), a.run.status.get(&k.id).copied().unwrap_or("draft").into(), s(k.signed), s(k.start), s(k.end), fixed.to_string(), lines]
+        })
+        .collect();
+    tbl(&["contract", "customer", "status", "signed", "start", "end", "fixed_value", "lines"], rows)
+}
+
 fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
     let r = &a.run;
     vec![
@@ -236,6 +291,8 @@ fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
         ("exceptions.csv", t_exceptions(r)),
         ("ai_log.csv", t_ai_log(r)),
         ("obligations.csv", t_obligations(r)),
+        ("payments.csv", t_payments(a)),
+        ("contracts.csv", t_contracts(a)),
     ]
 }
 
@@ -396,7 +453,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
     let _ = writeln!(o, "## Result: **{}**\n", status_word(failed > 0));
     let _ = writeln!(o, "- Scenarios replayed: {} ({} failed). Basis: {basis}.", items.len(), failed);
     let _ = writeln!(o, "- Expected checks passed: {passed_checks} of {total_checks}.");
-    let _ = writeln!(o, "- Control tests passed: {ctrl_ok} of {ctrl_total}. A control that correctly caught bad input counts as a pass; {caught} such exceptions were caught across the run.");
+    let _ = writeln!(o, "- Control tests passed: {ctrl_ok} of {ctrl_total}. A control that correctly caught a potential defect counts as a pass; {caught} potential defects were caught across the run.");
     let ties = items.iter().filter(|a| a.tb_ties()).count();
     let _ = writeln!(o, "- Trial balance (C-12): debits equal credits at every period end in {ties} of {} scenarios.", items.len());
     let _ = writeln!(o, "- AI policy: {} (version {}), SHA-256 `{}`.\n", items.first().map(|a| a.run.policy_source.as_str()).unwrap_or("none"), items.first().map(|a| a.run.policy.policy_version.as_str()).unwrap_or(""), items.first().map(|a| a.run.policy_hash.as_str()).unwrap_or(""));
@@ -431,7 +488,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
             if bad == 0 { format!("Pass ({}/{} scenarios)", rs.len(), rs.len()) } else { format!("EXCEPTION in {bad} scenario(s)") },
         ]);
     }
-    o.push_str(&md_table(&["Control", "What it does", "Nature / type", "Items tested", "Bad input caught", "Result"], &crow));
+    o.push_str(&md_table(&["Control", "What it does", "Nature / type", "Items tested", "Potential defects caught", "Result"], &crow));
     let _ = writeln!(o, "\nC-02 and C-03 are also enforced by the compiler; see tests/compile_fail. C-01 is enforced by the `Contract<Draft>` to `Contract<Active>` type change, and C-05 by taking `Payment` by value.");
 
     let _ = writeln!(o, "\n## Exceptions the controls caught\n");
@@ -445,7 +502,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
         let _ = writeln!(o, "None.");
     } else {
         o.push_str(&md_table(&["Scenario", "Control", "Date", "Reference", "What happened"], &erows));
-        let _ = writeln!(o, "\nEach row is bad input the engine stopped, so none of it reached the ledger.");
+        let _ = writeln!(o, "\nEach row is a potential defect the engine stopped, so none of it reached the ledger.");
     }
     let flags: Vec<Vec<String>> = items
         .iter()
@@ -498,7 +555,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
     o.push_str(&format!("\n{}", walkthrough(items)));
 
     let _ = writeln!(o, "## Files\n");
-    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
+    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
     o
 }
 
@@ -528,7 +585,18 @@ pub fn console_summary(items: &[Assessment], as_of_override: Option<chrono::Naiv
     let caught: usize = items.iter().flat_map(|a| &a.controls).map(|c| c.caught).sum();
     let checks: usize = items.iter().map(|a| a.checks_passed()).sum();
     let counted: usize = items.iter().map(|a| a.checks_counted()).sum();
-    let _ = writeln!(o, "\nChecks passed: {checks}/{counted}. Bad inputs caught by controls: {caught}. Scenarios failed: {failed}.");
+    let _ = writeln!(o, "\nChecks passed: {checks}/{counted}. Potential defects caught by controls: {caught}. Scenarios failed: {failed}.");
     let _ = writeln!(o, "Overall: {}", status_word(failed > 0));
     o
+}
+
+/// Every evidence table for one assessed scenario, as JSON: `{ "journal": { "header": [...], "rows": [[...]] }, ... }`.
+/// Used by the browser playground so it shows exactly what the evidence pack would contain.
+pub fn tables_json(a: &Assessment) -> serde_json::Value {
+    let mut map = serde_json::Map::new();
+    for (name, t) in tables(a) {
+        let key = name.trim_end_matches(".csv").to_string();
+        map.insert(key, serde_json::json!({ "header": t.header, "rows": t.rows }));
+    }
+    serde_json::Value::Object(map)
 }

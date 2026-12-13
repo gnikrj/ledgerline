@@ -1,0 +1,200 @@
+// Ledgerline playground: runs the real engine (compiled to WebAssembly) in the browser.
+// Nothing is sent anywhere. Pick a scenario, break something, and watch the controls respond.
+(function () {
+  "use strict";
+  const DATA = window.LEDGERLINE_DATA;
+  const $ = (id) => document.getElementById(id);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  let w = null;                 // wasm exports
+  let base = null;              // scenario as loaded
+  let current = null;           // scenario with breaks applied
+  let applied = new Set();
+  let lastCaught = new Set();   // exception keys from the unbroken run, to highlight what's new
+  let activeTab = "caught";
+
+  const CONTROL_NAMES = {
+    "C-01": "Credit check before a contract goes active", "C-02": "Invoices only from a schedule or closed usage period",
+    "C-03": "Every journal entry balances", "C-04": "Usage events deduplicated", "C-05": "Bank lines deduplicated; payment applied once",
+    "C-06": "Usage rating recomputed", "C-07": "Usage cutoff", "C-08": "Roll-forwards tie to the GL",
+    "C-09": "Write-off poster ≠ approver", "C-10": "Reports tie to the GL (IPE)", "C-11": "Ratable schedules sum exactly",
+    "C-12": "Trial balance ties at period end", "C-13": "AI auto-apply gate", "C-14": "AI audit trail",
+    "C-15": "AI policy change approved", "C-16": "AI accuracy monitored", "C-17": "AI reviewer ≠ policy changer",
+  };
+
+  // ---- the "break something" moves ------------------------------------------------------
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const evs = (s) => s.events || [];
+  const lastDay = (period) => { const [y, m] = period.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+
+  const BREAKS = [
+    { id: "dupPayment", label: "Send a bank line twice", expect: "C-05 should reject the duplicate.",
+      can: (s) => evs(s).some((e) => e.type === "payment"),
+      apply: (s) => { const i = s.events.findIndex((e) => e.type === "payment"); s.events.splice(i + 1, 0, clone(s.events[i])); } },
+    { id: "dupUsage", label: "Send a usage event twice", expect: "C-04 should ignore the duplicate.",
+      can: (s) => evs(s).some((e) => e.type === "usage"),
+      apply: (s) => { const i = s.events.findIndex((e) => e.type === "usage"); s.events.splice(i + 1, 0, clone(s.events[i])); } },
+    { id: "lateUsage", label: "Book usage into a closed month", expect: "C-07 should move it to the next open month and flag it.",
+      can: (s) => evs(s).some((e) => e.type === "usage") && evs(s).some((e) => e.type === "close_period" && e.date === lastDay(e.period)),
+      apply: (s) => {
+        const ci = s.events.findIndex((e) => e.type === "close_period" && e.date === lastDay(e.period));
+        const u = s.events.find((e) => e.type === "usage");
+        s.events.splice(ci + 1, 0, { date: s.events[ci].date, type: "usage", event_id: "LATE-PLAYGROUND", contract: u.contract, metric: u.metric, quantity: u.quantity });
+      } },
+    { id: "creditLimit", label: "Cut every credit limit to $1,000", expect: "C-01 should hold contracts on credit review; nothing gets billed.",
+      can: (s) => (s.customers || []).length > 0,
+      apply: (s) => s.customers.forEach((c) => (c.credit_limit = "1000.00")) },
+    { id: "sameApprover", label: "Let one person post and approve a write-off", expect: "C-09 should reject it.",
+      can: (s) => evs(s).some((e) => e.type === "write_off"),
+      apply: (s) => s.events.filter((e) => e.type === "write_off").forEach((e) => (e.approved_by = e.posted_by)) },
+    { id: "lowConfidence", label: "Drop the AI's confidence to 60%", expect: "C-13 should send its suggestions to a person.",
+      can: (s) => evs(s).some((e) => e.type === "ai_suggestion"),
+      apply: (s) => s.events.filter((e) => e.type === "ai_suggestion").forEach((e) => (e.confidence = "0.60")) },
+  ];
+
+  // ---- engine -----------------------------------------------------------------------------
+  function runEngine(scenario, asOf) {
+    const req = enc.encode(JSON.stringify({ scenario, policy: DATA.policy, as_of: asOf || null }));
+    const p = w.alloc(req.length);
+    new Uint8Array(w.memory.buffer, p, req.length).set(req);
+    const n = w.run(p, req.length);
+    w.dealloc(p, req.length);
+    return JSON.parse(dec.decode(new Uint8Array(w.memory.buffer, w.out_ptr(), n)));
+  }
+
+  // ---- rendering --------------------------------------------------------------------------
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const isNum = (s) => /^-?\d[\d,]*(\.\d+)?$/.test(String(s));
+  const money = (s) => Number(s).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function table(header, rows, opts = {}) {
+    if (!rows.length) return `<p class="pg-empty">${opts.empty || "Nothing here."}</p>`;
+    const th = header.map((h) => `<th${opts.numCols && opts.numCols.includes(h) ? ' class="num"' : ""}>${esc(h.replace(/_/g, " "))}</th>`).join("");
+    const tr = rows.map((r, i) => `<tr${opts.hot && opts.hot(r, i) ? ' class="hot"' : ""}>${r.map((c, j) => {
+      const num = opts.numCols && opts.numCols.includes(header[j]) && isNum(c);
+      return `<td${num ? ' class="num"' : ""}>${esc(num ? money(c) : c)}</td>`;
+    }).join("")}</tr>`).join("");
+    return `<div class="pg-scroll"><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
+  }
+
+  const excKey = (r) => r.join("|");
+
+  function render(out) {
+    if (!out.ok) { $("pg-status").innerHTML = `<div class="pg-banner bad">The engine refused this input: ${esc(out.error)}</div>`; $("pg-body").innerHTML = ""; return; }
+    const s = out.summary, t = out.tables;
+    const held = s.controls_total - s.controls_failed;
+    const caughtRows = t.exceptions.rows.filter((r) => r[1] !== "note");
+    const notes = t.exceptions.rows.filter((r) => r[1] === "note");
+    const ties = s.tb_ties ? `ties: debits $${money(s.tb_debits)} = credits $${money(s.tb_credits)}` : "does NOT tie";
+    $("pg-status").innerHTML = `
+      <div class="pg-banner ${s.controls_failed ? "bad" : "good"}">
+        <b>${held} of ${s.controls_total} controls held.</b>
+        ${caughtRows.length ? `${caughtRows.length} potential defect${caughtRows.length > 1 ? "s" : ""} caught.` : "No potential defects in this run."}
+        Trial balance ${ties} as of ${s.as_of}.
+      </div>
+      <p class="pg-sub">${s.entries} journal entries. Expected results in the scenario file: ${s.checks_passed}/${s.checks_counted}${applied.size ? " (your changes can make some of these differ; the point is that the controls still hold)" : ""}.</p>`;
+
+    const tabs = {
+      caught: { label: `Caught (${caughtRows.length})`, html: () =>
+        table(["date", "kind", "control", "reference", "detail"], caughtRows, { empty: "Nothing caught. Try breaking something above.", hot: (r) => !lastCaught.has(excKey(r)) && applied.size > 0 })
+        + (notes.length ? `<p class="pg-sub" style="margin-top:12px">Engine notes:</p>` + table(["date", "kind", "control", "reference", "detail"], notes) : "") },
+      journal: { label: "Journal", html: () => table(t.journal.header, t.journal.rows, { numCols: ["debit", "credit"] }) },
+      tb: { label: "Trial balance", html: () => table(t.trial_balance.header, t.trial_balance.rows, { numCols: ["debit", "credit"] }) },
+      invoices: { label: "Invoices", html: () => table(t.invoices.header, t.invoices.rows, { numCols: ["amount", "prepaid_credit_applied", "open_ar", "open_deduction", "credited", "written_off"] }) },
+      controls: { label: "Controls", html: () => table(["control", "what it checks", "items tested", "potential defects caught", "result"],
+        t.control_results.rows.map((r) => [r[0], CONTROL_NAMES[r[0]] || "", r[2], r[3], r[4]]), { hot: (r) => r[3] !== "0" }) },
+      ai: { label: "AI log", html: () => table(["date", "payment", "invoice", "amount", "confidence", "gate", "why", "outcome"],
+        t.ai_log.rows.map((r) => [r[0], r[1], r[2], r[3], r[4], r[8], r[9], r[11]]), { empty: "No AI suggestions in this scenario. Try S18 or S19." }) },
+      checks: { label: "Expected results", html: () => table(t.checks.header, t.checks.rows, { hot: (r) => r[3] === "Fail" }) },
+    };
+    $("pg-tabs").innerHTML = Object.entries(tabs).map(([k, v]) => `<button type="button" data-tab="${k}" class="${k === activeTab ? "on" : ""}">${esc(v.label)}</button>`).join("");
+    $("pg-body").innerHTML = tabs[activeTab].html();
+    $("pg-tabs").onclick = (e) => { const k = e.target.dataset.tab; if (k) { activeTab = k; render(out); } };
+  }
+
+  // ---- controls ---------------------------------------------------------------------------
+  function datesOf(s) {
+    const ds = evs(s).map((e) => e.date).concat((s.contracts || []).map((c) => c.signed)).filter(Boolean).sort();
+    return { first: ds[0] || s.as_of, last: s.as_of };
+  }
+  const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+
+  function asOfValue() {
+    const { first, last } = datesOf(current);
+    const v = Number($("pg-asof").value), max = Number($("pg-asof").max);
+    return v >= max ? null : addDays(first, v);
+  }
+
+  function rerun() {
+    const asOf = asOfValue();
+    $("pg-asof-label").textContent = asOf ? `${asOf} (replaying history up to this date)` : `${current.as_of} (the scenario's end)`;
+    $("pg-json").value = JSON.stringify(current, null, 2);
+    render(runEngine(current, asOf));
+  }
+
+  function renderBreaks() {
+    $("pg-breaks").innerHTML = BREAKS.map((b) => {
+      const ok = b.can(base);
+      return `<button type="button" class="pg-break${applied.has(b.id) ? " on" : ""}" data-b="${b.id}" ${ok ? "" : "disabled"} title="${ok ? esc(b.expect) : "Not applicable to this scenario"}">${esc(b.label)}</button>`;
+    }).join("") + `<button type="button" class="pg-reset" data-b="reset">Reset</button>`;
+    const last = [...applied].pop();
+    const b = BREAKS.find((x) => x.id === last);
+    $("pg-expect").textContent = b ? `What should happen: ${b.expect}` : "Pick something to break. The controls should catch it, and the books should still balance.";
+  }
+
+  function load(idx) {
+    base = clone(DATA.scenarios[idx]);
+    current = clone(base);
+    applied = new Set();
+    const d = base.description || "";
+    const why = d.indexOf("Why it matters");
+    const firstSentence = d.split(/(?<=\.)\s/)[0];
+    const short = why >= 0 ? d.slice(why) : firstSentence;
+    $("pg-desc").innerHTML = `${esc(short)} <details class="pg-math"><summary>Show the arithmetic</summary>${esc(d)}</details>`;
+    const { first, last } = datesOf(base);
+    const span = Math.max(1, dayDiff(first, last));
+    $("pg-asof").max = span; $("pg-asof").value = span;
+    const out = runEngine(base, null);
+    lastCaught = new Set(out.ok ? out.tables.exceptions.rows.map(excKey) : []);
+    renderBreaks();
+    rerun();
+  }
+
+  function applyBreaks() {
+    current = clone(base);
+    for (const b of BREAKS) if (applied.has(b.id)) b.apply(current);
+    renderBreaks();
+    rerun();
+  }
+
+  async function init() {
+    const sel = $("pg-scenario");
+    sel.innerHTML = DATA.scenarios.map((s, i) => `<option value="${i}">${esc(s.id)} · ${esc(s.title)}</option>`).join("");
+    try {
+      const resp = await fetch("playground/ledgerline.wasm");
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const { instance } = await WebAssembly.instantiate(await resp.arrayBuffer(), {});
+      w = instance.exports;
+    } catch (e) {
+      $("pg-status").innerHTML = `<div class="pg-banner bad">Couldn't load the engine (${esc(e.message)}). If you opened this file directly, serve the folder over http instead.</div>`;
+      return;
+    }
+    sel.onchange = () => load(Number(sel.value));
+    $("pg-breaks").onclick = (e) => {
+      const id = e.target.dataset && e.target.dataset.b;
+      if (!id) return;
+      if (id === "reset") applied.clear(); else if (applied.has(id)) applied.delete(id); else applied.add(id);
+      applyBreaks();
+    };
+    $("pg-asof").oninput = rerun;
+    $("pg-run-json").onclick = () => {
+      try { current = JSON.parse($("pg-json").value); } catch (e) { $("pg-status").innerHTML = `<div class="pg-banner bad">That isn't valid JSON: ${esc(e.message)}</div>`; return; }
+      render(runEngine(current, asOfValue()));
+    };
+    const start = DATA.scenarios.findIndex((s) => s.id === "S20");
+    sel.value = String(Math.max(0, start));
+    load(Number(sel.value));
+  }
+
+  init();
+})();

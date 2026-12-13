@@ -64,9 +64,9 @@ pub struct ControlResult {
     pub control_id: &'static str,
     pub scenario: String,
     pub population: usize,
-    /// Bad input the control caught (or, for tie-out controls, the number of differences found).
+    /// Potential defects the control caught (or, for tie-out controls, the number of differences found).
     pub caught: usize,
-    /// Cases where bad input got through. Any entry here makes the result `Exception`.
+    /// Cases where a defect got through. Any entry here makes the result `Exception`.
     pub failures: Vec<String>,
     pub evidence_file: &'static str,
     pub note: String,

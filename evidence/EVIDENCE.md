@@ -6,7 +6,7 @@ All data is synthetic and the accounting policies are illustrative. This pack is
 
 - Scenarios replayed: 20 (0 failed). Basis: each scenario replayed through its own as_of date.
 - Expected checks passed: 103 of 103.
-- Control tests passed: 340 of 340. A control that correctly caught bad input counts as a pass; 8 such exceptions were caught across the run.
+- Control tests passed: 340 of 340. A control that correctly caught a potential defect counts as a pass; 8 potential defects were caught across the run.
 - Trial balance (C-12): debits equal credits at every period end in 20 of 20 scenarios.
 - AI policy: controls/ai_policy.json (version 2026-12-01), SHA-256 `a76189ddb50e5a89fc3b0124ec4e44d428dd5f291f04b207caec8bdfe73be66b`.
 
@@ -39,7 +39,7 @@ All data is synthetic and the accounting policies are illustrative. This pack is
 
 Nature and type come from controls/rcm.csv.
 
-| Control | What it does | Nature / type | Items tested | Bad input caught | Result |
+| Control | What it does | Nature / type | Items tested | Potential defects caught | Result |
 |---|---|---|---|---|---|
 | C-01 | Credit check before activation | Preventive / Automated | 24 | 1 | Pass (20/20 scenarios) |
 | C-02 | Invoices only from schedule or closed usage | Preventive / Compile-time | 35 | 0 | Pass (20/20 scenarios) |
@@ -74,7 +74,7 @@ C-02 and C-03 are also enforced by the compiler; see tests/compile_fail. C-01 is
 | S19 | C-13 | 2026-02-03 | P-4001->K1-L1-2026-01 | routed to review: confidence 0.72 below minimum 0.90 |
 | S19 | C-13 | 2026-02-04 | P-4002->K2-L1-2026-01 | routed to review: amount 72000.00 above auto-apply limit 50000.00 |
 
-Each row is bad input the engine stopped, so none of it reached the ledger.
+Each row is a potential defect the engine stopped, so none of it reached the ledger.
 
 ## Trial balance and roll-forward tie-out
 
@@ -133,4 +133,4 @@ Trial balance at 2026-03-31: debits 27000.00 = credits 27000.00.
 
 ## Files
 
-Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.
+Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.

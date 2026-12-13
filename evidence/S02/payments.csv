@@ -1,0 +1,4 @@
+payment_id,customer,date,amount,applied,unapplied,status,remittance,short_pay_reason
+P1,C1,2026-01-29,10000.00,10000.00,0.00,applied,K1-L1-2026-01,
+P2,C1,2026-02-27,10000.00,10000.00,0.00,applied,K1-L1-2026-02,
+P3,C1,2026-03-30,10000.00,10000.00,0.00,applied,K1-L1-2026-03,

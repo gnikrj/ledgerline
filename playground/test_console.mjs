@@ -1,0 +1,245 @@
+// Smoke test for the operator console (docs/app). Loads the same wasm, data.js and actions.js the
+// browser uses, replays the demo company, then appends the same events each UI action appends.
+// Run: node playground/test_console.mjs   (after playground/build.sh)
+import fs from "node:fs";
+import vm from "node:vm";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const docs = path.join(here, "..", "docs");
+const ctx = { window: {}, console, TextEncoder, TextDecoder };
+ctx.globalThis = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(docs, "playground", "data.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(docs, "app", "actions.js"), "utf8"), ctx);
+const D = ctx.window.LEDGERLINE_DATA, A = ctx.window.LLActions;
+const { instance } = await WebAssembly.instantiate(fs.readFileSync(path.join(docs, "playground", "ledgerline.wasm")), {});
+const run = A.runner(instance.exports, D.policy);
+
+let passed = 0, failed = 0;
+const check = (name, cond, extra) => { if (cond) { passed++; console.log("  ok   " + name); } else { failed++; console.log("  FAIL " + name + (extra ? "  -> " + extra : "")); } };
+
+// The seed is stable from the 1st of the open month; run the baseline at mid-month, like a real visit.
+const TODAY = A.addDays(D.company.as_of, 13);
+function play(label, events, today = TODAY) {
+  const user = events.map((ev) => ({ ev }));
+  const sc = A.buildScenario(D.company, user, today);
+  const out = run(sc, today);
+  console.log(label);
+  check("engine ok", out.ok, out.error);
+  if (!out.ok) return null;
+  check("0 controls failed", out.summary.controls_failed === 0, String(out.summary.controls_failed));
+  check("trial balance ties", out.summary.tb_ties === true);
+  return { out, M: A.model(out, sc, today) };
+}
+const caught = (r, control) => r.M.caught.filter((e) => e.control === control);
+// The baseline catches: one C-01 credit hold (K8) and one C-13 per suggestion the gate routed to review.
+// History has a few routed suggestions that people already decided; nothing else may be caught.
+const onlyBaselineCatches = (M) => M.caught.length === 1 + M.ai.filter((r) => r.gate_decision === "review").length &&
+  M.caught.filter((e) => e.control === "C-01").length === 1 && M.caught.filter((e) => e.control === "C-13").length === M.caught.length - 1;
+
+// ---- baseline: the seeded company ----
+const base = play("Baseline: Northbeam Data on " + TODAY, []);
+{
+  const { M, out } = base;
+  check("17 controls, all held", out.summary.controls_total === 17 && out.summary.controls_failed === 0);
+  check("a year of history: 12 closed months (Mar 2025 to Feb 2026), March 2026 open", M.months.length === 13 && M.months[0].month === "2025-03" && M.months.slice(0, 12).every((m) => m.status === "closed") && M.months[12].status === "open", M.months.map((m) => m.status).join());
+  check("an invoice is more than 30 days past due", M.pastDue.some((r) => Number(r.days_past_due) > 30), JSON.stringify(M.pastDue.map((r) => r.days_past_due)));
+  check("a short-pay with a reason sits in deductions", M.T.invoices.some((i) => A.cents(i.open_deduction) > 0) && M.T.exceptions.some((e) => /short-pay/.test(e.detail) && /Credit for the Feb 12 outage/.test(e.detail)));
+  check("an unapplied payment with no remittance", M.unappliedPayments.some((p) => p.remittance === "" && p.status === "unapplied"));
+  check("an AI suggestion is pending review", M.aiPending.length === 1 && M.aiPending[0].gate_decision === "review", String(M.aiPending.length));
+  check("an AI suggestion was auto-applied", M.ai.some((r) => r.gate_decision === "auto"));
+  check("a contract is on credit hold (C-01 caught it)", M.holds.length === 1 && caught(base, "C-01").length === 1);
+  check("a Feb usage invoice is open and current", M.aging.some((r) => r.invoice.endsWith("-2026-02") && r.bucket === "Current" && r.invoice.startsWith("K3")));
+  check("all customers use net 30", D.company.customers.every((c) => c.terms === "net 30"));
+  check("DSO from the invoices table matches the engine's own DSO", Math.abs(M.dso - Number(out.summary.dso)) < 0.051, `${M.dso} vs ${out.summary.dso}`);
+  check("open AR equals the ledger's AccountsReceivable", M.openAR === M.gl("AccountsReceivable"), `${M.openAR} vs ${M.gl("AccountsReceivable")}`);
+  check("unapplied cash equals the ledger's UnappliedCash", M.unapplied === -M.gl("UnappliedCash"));
+  check("bad inputs caught = the C-01 hold plus one C-13 route per AI review", onlyBaselineCatches(M), M.caught.map((e) => e.control).join());
+  check("payments table has a row for every payment", M.payments.length === D.company.events.filter((e) => e.type === "payment").length, String(M.payments.length));
+  check("contracts table has a row for every contract (12)", M.T.contracts.length === 12 && D.company.contracts.length === 12);
+  check("history: every AI review decision was made by a named reviewer", M.ai.filter((r) => r.gate_decision === "review").every((r) => /pending/.test(r.outcome) || r.reviewer !== ""));
+}
+
+// ---- record a payment ----
+{
+  const r = play("Record a payment (P-1012, no remittance)", [A.ev.payment(TODAY, { payment_id: "P-1012", customer: "CU-01", amount: "5000.00", remittance: [] })]);
+  const p = r.M.payments.find((x) => x.payment_id === "P-1012");
+  check("payment is unapplied", p && p.status === "unapplied" && p.unapplied === "5000.00");
+  check("no new control exception", r.M.caught.length === base.M.caught.length);
+}
+{
+  const r = play("Record a payment against an invoice (K4-L1-2026-02, 14,000)", [A.ev.payment(TODAY, { payment_id: "P-1012", customer: "CU-04", amount: "14000.00", remittance: ["K4-L1-2026-02"] })]);
+  check("invoice is paid", A.cents(r.M.invById["K4-L1-2026-02"].open_ar) === 0);
+}
+{
+  const r = play("Short-pay with a reason", [A.ev.payment(TODAY, { payment_id: "P-1012", customer: "CU-04", amount: "13000.00", remittance: ["K4-L1-2026-02"], reason: "Disputed rate" })]);
+  check("1,000 moved to deductions", A.cents(r.M.invById["K4-L1-2026-02"].open_deduction) === 100000);
+}
+{
+  const r = play("Duplicate payment ID (P-1008 again)", [A.ev.payment(TODAY, { payment_id: "P-1008", customer: "CU-04", amount: "12000.00", remittance: [] })]);
+  check("C-05 caught the duplicate", caught(r, "C-05").length === 1);
+  check("cash not double-counted", r.M.payments.filter((p) => p.payment_id === "P-1008" && p.status === "rejected-duplicate").length === 1);
+  const t = A.exceptionToast(A.newExceptions(base.M.T.exceptions, r.M.T.exceptions)[0]);
+  check("toast says what was caught", /^C-05 caught it:/.test(t.text), t.text);
+}
+
+// ---- match ----
+{
+  const r = play("Match P-1010 to K4-L1-2026-02", [A.ev.match(TODAY, { payment_id: "P-1010", invoice: "K4-L1-2026-02" })]);
+  check("unapplied cash cleared", r.M.unappliedPayments.every((p) => p.payment_id !== "P-1010"));
+  check("invoice paid", A.cents(r.M.invById["K4-L1-2026-02"].open_ar) === 0);
+}
+
+// ---- AI review ----
+{
+  const r = play("Review: approve P-1011", [A.ev.review(TODAY, { payment_id: "P-1011", invoice: "K2-L1-2026-03", decision: "approve", reviewer: "Pat Morgan" })]);
+  check("queue empty and invoice applied", r.M.aiPending.length === 0 && A.cents(r.M.invById["K2-L1-2026-03"].open_ar) === 0);
+}
+{
+  const r = play("Review: reject P-1011", [A.ev.review(TODAY, { payment_id: "P-1011", invoice: "K2-L1-2026-03", decision: "reject", reviewer: "Pat Morgan" })]);
+  check("cash stays unapplied", r.M.unappliedPayments.some((p) => p.payment_id === "P-1011") && r.M.aiPending.length === 0);
+}
+{
+  const r = play("Review by the policy author", [A.ev.review(TODAY, { payment_id: "P-1011", invoice: "K2-L1-2026-03", decision: "approve", reviewer: "FP&A analyst (synthetic)" })]);
+  check("C-17 refused it, still pending", caught(r, "C-17").length === 1 && r.M.aiPending.length === 1);
+}
+
+// ---- usage ----
+const u1 = A.ev.usage(TODAY, { event_id: "UI-0001", contract: "K3", metric: "api_calls", quantity: 100000 });
+{
+  const r = play("Record usage", [u1]);
+  check("no exception", r.M.caught.length === base.M.caught.length);
+}
+{
+  const r = play("Send the same usage event again", [u1, JSON.parse(JSON.stringify(u1))]);
+  check("C-04 ignored the duplicate", caught(r, "C-04").length === 1);
+}
+{
+  const r = play("Usage dated in a closed month (end of February)", [A.ev.usage("2026-02-28", { event_id: "UI-0002", contract: "K3", metric: "api_calls", quantity: 5000 })]);
+  check("C-07 caught the cutoff", caught(r, "C-07").length === 1);
+}
+
+// ---- disputes and write-offs ----
+{
+  const r = play("Open a dispute on K7-L2-2026-01", [A.ev.dispute(TODAY, { invoice: "K7-L2-2026-01", reason: "Pricing differs from the quote" })]);
+  check("invoice shows as disputed", r.M.aging.find((a) => a.invoice === "K7-L2-2026-01").disputed === "true");
+}
+{
+  const r = play("Resolve a dispute as a credit of 2,000", [
+    A.ev.dispute(TODAY, { invoice: "K7-L2-2026-01", reason: "Pricing differs from the quote" }),
+    A.ev.resolve(TODAY, { invoice: "K7-L2-2026-01", outcome: "credit", amount: "2000.00" })]);
+  check("2,000 credited", A.cents(r.M.invById["K7-L2-2026-01"].credited) === 200000);
+}
+{
+  const r = play("Resolve the deduction as collect", [A.ev.resolve(TODAY, { invoice: "K2-L1-2026-02", outcome: "collect", amount: "" })]);
+  check("deduction back in AR", A.cents(r.M.invById["K2-L1-2026-02"].open_ar) === 15000 && A.cents(r.M.invById["K2-L1-2026-02"].open_deduction) === 0);
+}
+{
+  const r = play("Write-off, same person posts and approves", [A.ev.writeOff(TODAY, { invoice: "K7-L2-2026-01", amount: "12000.00", posted_by: "Sam", approved_by: "sam" })]);
+  check("C-09 rejected it", caught(r, "C-09").length === 1);
+  check("invoice still open", A.cents(r.M.invById["K7-L2-2026-01"].open_ar) === 1200000);
+}
+{
+  const r = play("Write-off with two people", [A.ev.writeOff(TODAY, { invoice: "K7-L2-2026-01", amount: "12000.00", posted_by: "Sam", approved_by: "Robin" })]);
+  check("written off", A.cents(r.M.invById["K7-L2-2026-01"].written_off) === 1200000 && caught(r, "C-09").length === 0);
+}
+
+// ---- credit hold release ----
+{
+  const r = play("Release the credit hold on K8", [A.ev.creditApprove(TODAY, { contract: "K8", approved_by: "Jordan Lee" })]);
+  check("K8 active and invoiced", r.M.contractRows.K8.status === "active" && !!r.M.invById["K8-L1-2026-03"]);
+}
+
+// ---- time and close ----
+{
+  const r = play("Move today to month end (March 31)", [], "2026-03-31");
+  const m = r.M.months.find((x) => x.month === "2026-03");
+  check("March is ready to close", m.status === "ready");
+}
+{
+  const before = play("Close March: before", [], "2026-03-31");
+  const r = play("Close March", [A.ev.close("2026-03-31", { period: "2026-03" })], "2026-03-31");
+  const s = A.closeSummary(before.M, r.M, "2026-03");
+  console.log("  toast: " + s.text);
+  check("usage invoices issued", s.usageInvoices.length >= 3, String(s.usageInvoices.length));
+  check("revenue recognized", s.revenue > 0);
+  check("prepaid-credit overage billed (K5-L2-2026-03)", !!r.M.invById["K5-L2-2026-03"]);
+  check("March closed", r.M.months.find((x) => x.month === "2026-03").status === "closed");
+}
+{
+  const r = play("Month passes without a close (April 5)", [], "2026-04-05");
+  check("March flagged as past its end and not closed", r.M.months.find((x) => x.month === "2026-03").pastEnd);
+}
+
+
+// ---- calendar shift: the browser slides the company to the visitor's current month ----
+check("shiftDate keeps month-ends", A.shiftDate("2026-02-28", 1) === "2026-03-31" && A.shiftDate("2026-01-31", 1) === "2026-02-28");
+check("shiftDate clamps days", A.shiftDate("2026-01-30", 1) === "2026-02-28" && A.shiftDate("2026-03-14", 9) === "2026-12-14");
+const SAMPLES = [];
+for (const n of [0, 1, 5, 9, 10, 21]) for (const k of [0, 7, 14, 21, 30]) SAMPLES.push([n, k]);
+for (const [n, k] of SAMPLES) {
+  // the browser pins today to the real date: the 1st of the open month, up to 30 days later
+  const sc0 = A.shiftScenario(D.company, n), first = sc0.as_of, today = A.addDays(first, k);
+  const lastSeed = sc0.events.map((e) => e.date).sort().pop();
+  const sc = A.buildScenario(sc0, [], today);
+  const out = run(sc, today);
+  const tag = `shift +${n}m, today ${today} (day ${k})`;
+  check(tag + ": every seeded event is on or before the 1st", lastSeed <= first, lastSeed);
+  check(tag + ": engine ok", out.ok, out.error);
+  if (!out.ok) continue;
+  const M = A.model(out, sc, today), dso = Number(out.summary.dso);
+  check(tag + ": 0 controls failed, TB ties", out.summary.controls_failed === 0 && out.summary.tb_ties);
+  const old = M.pastDue.filter((r) => Number(r.days_past_due) > 30).length;
+  check(tag + ": seeded state visible (2 unapplied, 1 pending AI, 1 auto AI, short-pay, K8 hold, aged invoice, open usage invoice)",
+    M.unappliedPayments.length === 2 && M.unappliedPayments.some((p) => p.remittance === "") &&
+    M.aiPending.length === 1 && Number(M.aiPending[0].confidence) < 0.9 &&
+    M.ai.some((r) => r.gate_decision === "auto" && Number(r.confidence) >= 0.9) &&
+    M.T.invoices.some((i) => A.cents(i.open_deduction) > 0) &&
+    out.tables.contracts.rows.filter((r) => r[2] === "credit_hold").length === 1 &&
+    (old >= 1 || (k < 3 && M.pastDue.some((r) => Number(r.days_past_due) >= 28))) &&
+    A.cents((M.invById["K3-L1-" + A.shiftMonth("2026-02", n)] || {}).open_ar) > 0,
+    `unapplied ${M.unappliedPayments.length}, pending ${M.aiPending.length}, pastDue>30 ${old}`);
+  check(tag + ": DSO in [30, 55]", dso >= 30 && dso <= 55, String(dso));
+  check(tag + ": no new bad inputs (C-01 and the routed C-13 only)", onlyBaselineCatches(M), String(M.caught.length));
+}
+
+// ---- a year of trends: replay every month-end, the way the Analytics charts do ----
+{
+  const first = D.company.events.map((e) => e.date).sort()[0];
+  const ends = [];
+  for (let m = A.monthOf(first); m <= "2026-02"; m = A.nextMonth(m)) ends.push(A.monthEnd(m));
+  console.log("Trends: replay " + ends.length + " month-ends, " + ends[0] + " to " + ends[ends.length - 1]);
+  const pts = [];
+  let allOk = true, allHeld = true, allTie = true;
+  for (const d of ends) {
+    const sc = A.buildScenario(D.company, [], d), out = run(sc, d);
+    if (!out.ok) { allOk = false; continue; }
+    const M = A.model(out, sc, d);
+    if (out.summary.controls_failed !== 0) allHeld = false;
+    if (!out.summary.tb_ties) allTie = false;
+    const over30 = M.pastDue.filter((r) => Number(r.days_past_due) > 30).length;
+    pts.push({ d, dso: M.dso, over30 });
+    console.log(`  ${d}  DSO ${M.dso}  invoices >30 days past due ${over30}  open AR ${A.money0(M.openAR)}`);
+  }
+  check("every month-end replay is ok", allOk && pts.length === ends.length, `${pts.length}/${ends.length}`);
+  check("every month-end replay: 0 controls failed", allHeld);
+  check("every month-end replay: trial balance ties", allTie);
+  const dsos = pts.map((p) => p.dso);
+  check("DSO varies over the year (max - min >= 8 days)", Math.max(...dsos) - Math.min(...dsos) >= 8, `${Math.min(...dsos)} to ${Math.max(...dsos)}`);
+  check("invoices >30 days past due at 2 or more month-ends", pts.filter((p) => p.over30 > 0).length >= 2, pts.map((p) => p.over30).join());
+  check("no invoice >30 days past due at 2 or more month-ends", pts.filter((p) => p.over30 === 0).length >= 2, pts.map((p) => p.over30).join());
+  // revenue by month from the last replay's journal
+  const dLast = ends[ends.length - 1], scL = A.buildScenario(D.company, [], dLast), ML = A.model(run(scL, dLast), scL, dLast);
+  const byMonth = ends.map((d) => { const m = A.monthOf(d); return A.sum(Object.values(ML.revByStream), (s) => s[m] || 0); });
+  const q = (i) => A.sum(byMonth.slice(i, i + 3), (x) => x);
+  check("revenue grows: last quarter above first quarter", q(byMonth.length - 3) > q(0) && byMonth.every((x) => x > 0), byMonth.map((x) => Math.round(x / 100)).join());
+  check("DSO has come back down from its peak by the last month-end (collections improved)", dsos[dsos.length - 1] < Math.max(...dsos) - 15, String(dsos[dsos.length - 1]));
+}
+
+// ---- money validation helper ----
+check("parseMoney accepts $5,000.50", A.parseMoney("$5,000.50").value === "5000.50");
+check("parseMoney rejects words", !A.parseMoney("abc").ok && !A.parseMoney("").ok && !A.parseMoney("0").ok);
+
+console.log(`\n${passed} checks passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
