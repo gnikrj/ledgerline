@@ -40,7 +40,8 @@
           { label: "Past due ($)", num: true, html: (r) => (r.s.pd ? `<span class="is-attention">${A.money(r.s.pd).slice(1)}</span>` : "0.00") },
           { label: "Contracts", num: true, html: (r) => r.s.ks.length },
           { label: "Status", html: (r) => statusPill(r.s.status) },
-        ], rows, { emptyTitle: "No customers match", emptyBody: "Clear the filter to see everyone." })}</div>`;
+        ], rows, { emptyTitle: "No customers match", emptyBody: "Clear the filter to see everyone." })}</div>
+        ${LL.anBlocks ? LL.anBlocks.behavior(M) : ""}`;
       return { title: "Customers", work: true, sub: `${M.customers.length} customers. ${top ? `${top.c.name} has the most open AR, ${A.money(top.s.ar)} of ${A.money(total)}.` : ""}`, body };
     },
   };

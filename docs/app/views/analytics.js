@@ -180,36 +180,11 @@
       last.dso == null ? "" : C.bullet({ label: "DSO", value: last.dso, target: tg.dso_days || 45, max: (tg.dso_days || 45) * 2, fmt: (v) => d1(v) + " days", goodWhen: "low", bands: [0.5, 0.75, 1] }),
       cl == null ? "" : C.bullet({ label: "Collection effectiveness", value: cl, target: ceiTarget, max: 100, fmt: (v) => v.toFixed(0) + "%", goodWhen: "high", bands: [0.6, 0.8, 1], note: lastCei ? "month ended " + dayLabel(lastCei.d) : "" }),
     ].join("");
-    const html = `<section class="section grid"><div class="col-8"><div class="surface">${chartHead(title, "Month-ends and today, same dates on every panel. Dark line: DSO. Gray line: DSO if every open invoice were current.", chips())}
+    const html = `<section class="section grid"><div class="col-8"><div class="surface">${chartHead(title, "Month-ends and today, same dates on every panel. Dark line: DSO. Gray line: DSO if every open invoice were current.")}
       <div class="an-panels" role="img" aria-label="${esc(text)}">${panels.join("")}${xAxis(px)}</div>
       <p class="an-foot">Best possible DSO = current AR / credit sales x days. CEI = (begin AR + sales - end AR) / (begin AR + sales - end current AR). Credit sales are invoices dated in the 90 days to each date, with days = 90, the same window as DSO. CEI is shown for completed months only. Month-end replays of the engine.</p></div></div>
       <div class="col-4"><div class="surface"><h2 class="chart-title">Against targets</h2><p class="chart-sub">Illustrative targets, not engine output.</p>${bullets}</div></div></section>`;
     return { html };
-  }
-
-  // ---- 3. flow table (Little's Law) -----------------------------------------------------------------------------
-  function flow(M) {
-    const rows = M.T.flow;
-    if (!rows.length) return "";
-    const num = (x) => (x === "" || x == null ? null : Number(x));
-    const pay = rows.find((r) => isStage(r.stage, "days to pay"));
-    let sentence = "Little's Law: average work in progress (WIP) = throughput x time in the stage. A stage that finishes fewer items per day, or holds each one longer, piles up more work.";
-    let title = "Work waits longest between invoice and cash";
-    if (pay && num(pay.implied_cycle_days) != null && num(pay.measured_cycle_days) != null) {
-      const imp = num(pay.implied_cycle_days), mea = num(pay.measured_cycle_days);
-      title = imp - mea > 1 ? `Counting unpaid invoices, the wait for cash is ${d1(imp)} days, not the ${d1(mea)} the paid ones suggest` : `Invoices wait ${d1(mea)} days for cash on average`;
-      sentence = `Little's Law: WIP = throughput x time. At days to pay, ${d1(num(pay.avg_wip))} invoices are waiting on average = ${num(pay.throughput_per_day).toFixed(2)} paid per day x ${d1(imp)} days. The measured time (${d1(mea)}) only counts invoices that were paid; ${plural(Number(pay.still_open), "unpaid invoice")} still ${Number(pay.still_open) === 1 ? "sits" : "sit"} in the stage, which is why the implied time is higher.`;
-    }
-    const gapRow = rows.reduce((b, r) => { const g = (num(r.implied_cycle_days) || 0) - (num(r.measured_cycle_days) || 0); return g > (b.g || 0) ? { r, g } : b; }, { g: 1 }).r;
-    const cols = [
-      { label: "Stage", cls: "wrap", html: (r) => `<b>${esc(stageName(r.stage))}</b><br><span class="muted">${esc(stageSub(r.stage))}</span>` },
-      { label: "Started", num: true, html: (r) => esc(r.started) }, { label: "Done", num: true, html: (r) => esc(r.completed) }, { label: "Still open", num: true, html: (r) => esc(r.still_open) },
-      { label: "Average WIP (items)", num: true, html: (r) => esc(r.avg_wip) }, { label: "Throughput (per day)", num: true, html: (r) => esc(r.throughput_per_day) },
-      { label: "Implied time (days)", num: true, html: (r) => (r === gapRow ? `<span class="is-attention">${esc(r.implied_cycle_days)}</span>` : esc(r.implied_cycle_days)) },
-      { label: "Measured time (days)", num: true, html: (r) => esc(r.measured_cycle_days) },
-    ];
-    return `<section class="section"><div class="surface"><div class="section__head"><h2 class="chart-title">${esc(title)}</h2></div><p class="chart-sub">${esc(sentence)}</p></div>
-      <div class="surface surface--flush an-attach">${LL.ui.table(cols, rows)}</div></section>`;
   }
 
   // ---- 4. payment behavior by customer (dot plot) --------------------------------------------------------------------
@@ -312,7 +287,7 @@
         <div class="sm__total${hot ? " is-attention" : ""}">${A.money0(v)}<span> now</span></div></figure>`;
     }).join("");
     const text = `Past-due amounts by bucket from ${A.longDate(first.d)} to ${A.longDate(last.d)}, same scale. ${bks.map((b) => `${b} days: ${A.money(first.buckets[b])} to ${A.money(last.buckets[b])}`).join("; ")}.`;
-    return `<section class="section"><div class="surface">${chartHead(title, `Open AR by days past due, weekly points and today, all four on one scale. Highlighted dots mark buckets older than 30 days that are not empty.`, chips())}
+    return `<section class="section"><div class="surface">${chartHead(title, `Open AR by days past due, weekly points and today, all four on one scale. Highlighted dots mark buckets older than 30 days that are not empty.`)}
       <div class="an-smgrid" role="img" aria-label="${esc(text)}">${tiles}</div></div></section>`;
   }
 
@@ -386,7 +361,7 @@
       C.ban({ label: "Cash to applied, average days", value: cur.aMean == null ? "n/a" : cur.aMean.toFixed(1), cmp: cmpT(cur.aMean, pri.aMean, (v) => v.toFixed(1) + " days", "up"), spark: sub(cur.aMean == null ? "No payments applied in the period" : `Median ${fd(cur.aMed)} days, ${plural(cur.an, "payment")} applied`) + sp("aMean", "Average cash-to-applied days by month", (v) => v.toFixed(1), false) }),
       C.ban({ label: "Invoices paid per week", value: fd(Math.round(cur.perWk * 10) / 10), cmp: cmpT(cur.perWk, pri.perWk, (v) => fd(v), "down"), spark: sub(`${C.short(Math.round(cur.cashWk))} collected per week`) + sp("perWk", "Invoices paid per week by month", (v) => fd(Math.round(v * 10) / 10), cur.perWk < pri.perWk) }),
       C.ban({ label: "Work in process now", value: `${openInv}`, cmp: (() => { const c = cmpT(openInv, openAt(start), (v) => plural(v, "invoice"), "up"); return { text: c.text.replace(/vs .*/, `vs ${dayLabel(start)}`), bad: c.bad }; })(), spark: sub(`invoices awaiting cash. ${plural(unapp, "payment")} unapplied${implied == null ? "" : `. Little's Law wait ${fd(Math.round(implied))} days`}`) + sp("wip", "Invoices awaiting cash at each month-end", (v) => String(v), false) }),
-    ].map((x) => `<div class="col-3">${x}</div>`).join("");
+    ];
 
     // months shown in the trend charts
     let tm = rows12.filter((r) => r.m >= A.monthOf(start)); if (tm.length < 3) tm = rows12.slice(-3);
@@ -408,21 +383,6 @@
     ], String) + linePanel("Dollars collected per month", from("cash", (v) => C.short(v)), [{ pts: line("cash"), cls: "an-ln__line--data", label: "Collected" }], (v) => C.short(v));
     const throughput = `<div class="surface">${chartHead(tTitle, `Invoices issued and invoices paid by calendar month, then cash received. Complete months only; ${esc(A.monthName(A.monthOf(today)))} is still in progress.`)}
       <div class="an-panels" role="img" aria-label="${esc(tText)}">${tPanels}${xAxis(axisPts, (p) => p.lab)}</div></div>`;
-
-    // 3. cycle time trend
-    const cm = tm.filter((r) => r.med != null);
-    let cTitle = "No invoice was paid in this period", cyc = "";
-    if (cm.length) {
-      const a = cm[0], b = cm[cm.length - 1], p9 = Math.floor(b.p90);
-      const mv = Math.abs(b.med - a.med) < 0.5 ? `held near ${fd(b.med)} days since ${monthWord(a)}` : `${b.med > a.med ? "rose" : "fell"} from ${fd(a.med)} to ${fd(b.med)} days since ${monthWord(a)}`;
-      cTitle = `Median invoice-to-cash ${mv}; ${b.p90 > 30 ? `the slowest 10% still take ${p9}+ days` : "even the slowest 10% pay within 30 days"}`;
-      const cText = `Median and 90th percentile days from invoice to first cash by month paid, ${monthWord(a)} to ${monthWord(b)}, with a reference line at 30 days of terms. ${cm.map((r) => `${monthWord(r)}: median ${fd(r.med)}, p90 ${fd(r.p90)}`).join("; ")}.`;
-      cyc = `<div class="surface">${chartHead(cTitle, `Days from invoice to first cash, by the month the invoice was paid. Dark line: median. Light line: 90th percentile. Dashed line: 30-day terms.`)}
-        <div class="an-panels" role="img" aria-label="${esc(cText)}">${linePanel("Invoice to cash (days)", from("med", fd), [
-          { pts: line("p90"), cls: "an-ln__line--ctx", dotCls: "is-ctx", label: "p90", labelCls: "is-ctx" },
-          { pts: line("med"), cls: "an-ln__line--data", label: "Median" },
-        ], fd, { y: 30, label: "30-day terms" })}${xAxis(axisPts, (p) => p.lab)}</div></div>`;
-    } else cyc = `<div class="surface"><h2 class="chart-title">${esc(cTitle)}</h2><p class="chart-sub">The trend appears once an invoice is paid in the period.</p></div>`;
 
     // 4. distribution (unit histogram, 5-day bins)
     let dist;
@@ -470,10 +430,10 @@
     const stages = `<div class="surface"><h2 class="chart-title">${esc(sTitle)}</h2><p class="chart-sub">Every clock the engine runs, completed between ${esc(A.longDate(start))} and ${esc(A.longDate(today))}. WIP now and implied wait (Little's Law) are as of today, not limited to the period.</p></div>
       <div class="surface surface--flush an-attach an-dense" role="group" aria-label="${esc(sText)}">${LL.ui.table(cols5, srows)}</div>`;
 
-    return `<section class="section" id="cycle-throughput" aria-labelledby="ct-h"><div class="section__head"><h2 class="section__title" id="ct-h">Cycle time and throughput</h2>${chips()}</div>
-      <div class="grid" aria-label="Cycle time and throughput numbers">${bans}</div>
-      <div class="section">${throughput}</div><div class="section">${cyc}</div><div class="section">${dist}</div><div class="section">${stages}</div></section>`;
+    return { medBan: bans[0], throughput, dist, stages };
   }
+
+  LL.anBlocks = { behavior, application };
 
   // ---- page --------------------------------------------------------------------------------------------------------------------------
   LL.views.analytics = {
@@ -491,17 +451,23 @@
         C.ban({ label: "DSO (days)", value: cur.dso == null ? "n/a" : d1(cur.dso), cmp: cmp("dso", (v) => d1(v) + " days", "up"), spark: ser("dso").length ? C.spark(ser("dso"), { name: "DSO in days", fmt: d1, short: d1 }) : "" }),
         C.ban({ label: "Collection effectiveness", value: ceiNow ? ceiNow.cei.toFixed(0) + "%" : "n/a", cmp: ceiNow && ceiPrev ? C.compare(ceiNow.cei, ceiPrev.cei, ceiPrev.d, (v) => v.toFixed(0) + " points", "down") : { text: ceiNow ? "Month ended " + dayLabel(ceiNow.d) : "No earlier month to compare", bad: false }, spark: ser("cei").length ? C.spark(ser("cei"), { name: "Collection effectiveness, percent", fmt: (v) => v.toFixed(0) + "%", short: (v) => v.toFixed(0) + "%" }) : "" }),
         C.ban({ label: "More than 30 days past due", value: A.money0(cur.over30), href: "#/collections", cmp: cmp("over30", (v) => C.short(v), "up"), spark: C.spark(ser("over30"), { name: "More than 30 days past due", fmt: A.money, short: C.short, bad: cur.over30 > 0 }) }),
-      ].map((x) => `<div class="col-3">${x}</div>`).join("") : "";
+      ] : [];
+      const cs = cycleSection(M);
+      // One period control, one row of numbers, four stories. Detail tables sit behind a toggle.
+      const four = bans.length ? [bans[1], cs.medBan, bans[2], bans[3]].map((x) => `<div class="col-3">${x}</div>`).join("") : "";
       const body = `
-        <section class="grid" aria-label="Key numbers">${bans}</section>
-        ${cycleSection(M)}
+        <div class="section__head an-period"><span class="section__note">Trend period</span>${chips()}</div>
+        <section class="grid" aria-label="Key numbers">${four}</section>
         ${cy.html}
         ${trends(M, monthly).html}
-        ${flow(M)}
-        ${behavior(M)}
-        ${application(M)}
-        ${collections(M)}
-        ${tables(M, monthly)}`;
+        <section class="section" id="cycle-throughput">${cs.dist}</section>
+        <section class="section">${cs.throughput}</section>
+        <details class="an-detail"><summary>Show the detail tables</summary>
+          <p class="chart-sub">Stage clocks, past-due buckets, month-end metrics and open work, straight from the engine's tables.</p>
+          <div class="section">${cs.stages}</div>
+          ${collections(M)}
+          ${tables(M, monthly)}
+        </details>`;
       return { title: "Analytics", work: false, sub: "Where cash time goes: the days between billing and applied cash, beyond a single DSO number. Every figure comes from the engine's tables.", body };
     },
   };

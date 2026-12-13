@@ -14,7 +14,7 @@
       let body;
       if (tab === "review") body = reviewTab(M);
       else if (tab === "record") body = recordTab(M);
-      else body = unappliedTab(M);
+      else body = unappliedTab(M) + (LL.anBlocks ? LL.anBlocks.application(M) : "");
       return { title: "Cash application", crumbs: [["Cash application", "#/cash"], [tabs.find((t) => t[0] === tab)[1]]], work: true, sub: "Get every dollar received onto the invoice it pays.", body: nav + body,
         bind(root) { if (tab === "record") bindRecord(root); } };
     },

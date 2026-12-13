@@ -61,13 +61,6 @@
   .ctl .tag { font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:2px 9px; display:inline-block; margin-bottom:8px; }
   .ctl p { color:var(--muted); font-size:15px; margin:0; }
 
-  /* clocks */
-  .clocks { display:grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
-  .clock { display:grid; grid-template-columns: 210px 1fr; align-items:center; gap:14px; font-size:15px; }
-  .clock .lab { color:var(--muted); }
-  .bar { height: 10px; border-radius: 5px; background: var(--line); position: relative; }
-  .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background: var(--faint); }
-  .bar i.hot { background: var(--accent); }
   .note { font-size: 14px; color: var(--muted); margin-top: 12px; }
 
   /* gate */
@@ -129,7 +122,6 @@
     .flow { grid-template-columns: 1fr; }
     .stage:not(:last-child)::after { content:"↓"; right:auto; left:50%; top:auto; bottom:-14px; }
     .controls, .gate { grid-template-columns: 1fr; }
-    .clock { grid-template-columns: 1fr; gap:4px; }
     .next { columns: 1; }
     header.top nav { display:none; }
   }
@@ -209,6 +201,7 @@
       <div class="stage"><span class="n">5</span><h3>Collect</h3><p>Aging, DSO, disputes, credit memos, write-offs with segregation of duties.</p></div>
     </div>
     <div class="ledgerbar"><b>One append-only ledger underneath.</b> No edits, no deletes; corrections are new entries. Revenue posts daily under ASC 606, separate from billing, so a $120,000 annual prepay billed on day one is earned at about $329 a day. Replay any past date with <code>--as-of</code>.</div>
+    <p class="note">DSO only sees the end of the clock. Ledgerline times every hand-off, so the console's <a href="app/#/analytics">Analytics</a> can show where the days actually go.</p>
   </section>
 
   <section id="controls">
@@ -267,18 +260,6 @@
     </div>
   </section>
 
-  <section>
-    <h2>DSO only sees the end of the clock</h2>
-    <p class="sub">DSO starts counting when an invoice exists. Ledgerline time-stamps every hand-off, so it can show where days go before and after billing, and uses Little's Law to spot a queue building at any stage.</p>
-    <div class="clocks" aria-label="Stage clocks for one scenario, in days">
-      <div class="clock"><span class="lab">Signed → access live</span><div class="bar"><i style="width:1%"></i></div></div>
-      <div class="clock"><span class="lab">Billing date → invoice sent</span><div class="bar"><i style="width:1%"></i></div></div>
-      <div class="clock"><span class="lab">Invoice → cash received</span><div class="bar"><i class="hot" style="width:90%"></i></div></div>
-      <div class="clock"><span class="lab">Cash received → applied</span><div class="bar"><i style="width:1%"></i></div></div>
-    </div>
-    <p class="note">Stage clocks from the "month in the life" scenario: invoices took 20 to 29 days to be paid, and every other hand-off was same-day. In real operations, the other bars are where the surprises are, which is why each one is measured.</p>
-  </section>
-
   <section id="trail">
     <h2>Follow one invoice, end to end</h2>
     <p class="sub">Every run ends with a worked example built from that run's own journal: one invoice from contract to trial balance, with the real entry numbers.</p>
@@ -296,25 +277,6 @@
       </table>
     </div>
     <p class="note">January and March both have 31 days but earn 1,019.18 and 1,019.17. Revenue is computed as a rounded running total, so the schedule always adds up to exactly $12,000.00 with no stray pennies. The trial balance at March 31: debits $27,000.00 = credits $27,000.00.</p>
-  </section>
-
-  <section>
-    <h2>What it covers</h2>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Contract line</th><th>Billing</th><th>Revenue (ASC 606)</th></tr></thead>
-        <tbody>
-          <tr><td>Subscription</td><td>Annual or monthly, in advance</td><td>Daily over the term</td></tr>
-          <tr><td>Usage</td><td>Monthly in arrears; flat, tiered or peak-day pricing</td><td>As used</td></tr>
-          <tr><td>Minimum commit</td><td>Greater of the minimum and actual usage</td><td>Greater of the minimum and actual usage</td></tr>
-          <tr><td>Prepaid credits</td><td>Upfront</td><td>As used; unused credits recognized when they expire</td></tr>
-          <tr><td>Implementation services</td><td>Upfront</td><td>When complete</td></tr>
-          <tr><td>Data license</td><td>On delivery</td><td>At delivery</td></tr>
-          <tr><td>Data access feed</td><td>Annual, in advance</td><td>Daily over the term</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Plus bundle prices split by standalone selling price, mid-term upgrades, usage cutoff, short-pays and deductions, unapplied cash, disputes, credit memos and write-offs.</p>
   </section>
 
   <section>

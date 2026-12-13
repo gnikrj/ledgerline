@@ -627,3 +627,10 @@ a.an-dots__row:hover { background: var(--color-tint); }
 .an-dist__mark.is-terms { border-left: 1px dashed var(--color-hairline-strong); }
 .an-dist__axis { margin-top: 0; }
 .an-ctlink { font-size: var(--text-sm); color: var(--color-secondary); }
+
+/* Analytics, stripped back: one period control, detail tables behind a toggle */
+.an-period { justify-content: flex-end; gap: var(--space-3); margin-bottom: var(--space-4); }
+.an-detail { margin-top: var(--space-6); border-top: 1px solid var(--color-hairline); padding-top: var(--space-4); }
+.an-detail > summary { cursor: pointer; color: var(--color-secondary); font-weight: 600; list-style-position: inside; }
+.an-detail > summary:hover { color: var(--color-ink); }
+.an-detail[open] > summary { margin-bottom: var(--space-3); }

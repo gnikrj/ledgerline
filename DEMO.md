@@ -1,12 +1,12 @@
 # Demoing Ledgerline
 
-Three versions: a **3-minute console demo** (the best first impression), a **3-minute playground demo** (break things fast), and a **10-minute technical demo** for people who want to see the code. All tell the same story:
+Two versions: a **3-minute browser demo** in the console, and a **10-minute technical demo** for people who want to see the code. Both tell the same story:
 
 > Order-to-cash breaks at the hand-offs. Ledgerline models the whole path on one ledger, makes the key controls impossible to bypass, and proves it every run.
 
 ---
 
-## A. Three minutes, in the console
+## A. Three minutes, in the browser
 
 Open the console (`/app/` on the site, or the "Open the console" button on the landing page). It's a synthetic company, Northbeam Data, running on the real engine in the browser. The calendar is always the current month, and today is the real date.
 
@@ -22,44 +22,19 @@ Then **Record a payment**, and reuse an existing payment ID.
 > "Same bank line twice. C-05 catches it. The toast says so, the cash isn't double-counted, and the books still tie."
 
 **3. Analytics (60 seconds).** Open **Analytics**.
-> "DSO is one number. This is where the time actually goes: payment terms take most of it, and late payers add the rest. Median invoice-to-cash fell from the mid-60s to the high 20s since September. The slowest 10% still take 48 days, so that's where collections should focus."
+> "DSO is one number. This is where the time actually goes: payment terms take most of it, and late payers add the rest. And the distribution shows it isn't everyone: most invoices pay near terms, and a handful of late payers drag the tail out past 70 days. That's where collections should focus."
 
-Switch the chips to **Year to date** to show the fall DSO spike and the recovery.
+Switch **Trend period** to **Year to date** to show the fall DSO spike and the recovery. The detail tables are one click away under **Show the detail tables** if someone asks.
 
 **4. Close (15 seconds).** Click **Go to month end**, then **Close** the month.
 > "The close issues the usage invoices and posts the month's revenue under ASC 606. Billing isn't revenue, and the roll-forwards prove it."
 
 Use **Reset demo** when you're done.
 
----
+**If you have one more minute: break it.** Open the landing page's **Try to break it** section, pick **S20**, and click **Cut every credit limit to $1,000**.
+> "Two of the three contracts can't go active now, so they never get billed. That's C-01, and in the code, billing won't accept a contract that hasn't passed the check. The usage-only customer still bills, because there's no fixed value to hold against the limit. That's a documented judgment."
 
-## A2. Three minutes, in the playground
-
-Open the landing page and scroll to **Try to break it**. Everything runs locally in the browser.
-
-**1. Set the scene (30 seconds).** Scenario **S20, month in the life**, is selected.
-> "Three customers, three months: an annual subscription, usage billing, a short-pay and a payment with no remittance. This is the real engine compiled to WebAssembly, so nothing is going to a server."
-
-Point at the green banner: *17 of 17 controls held; the trial balance ties at $27,000.00.*
-
-**2. Break it (90 seconds).** Click, one at a time:
-- **Send a bank line twice.** The same payment arrives twice, which happens with bank file re-sends.
-  > "C-05 rejected the duplicate. Cash isn't double-counted, and the books still tie."
-  Open the **Caught** tab: the new row is highlighted.
-- **Cut every credit limit to $1,000.**
-  > "Two of the three contracts can't go active now. They're on credit hold, so they never get billed. That's C-01. In the code, billing literally won't accept a contract that hasn't passed the check."
-  Open **Invoices**: only the usage-only customer's invoices remain.
-  > "That one passes because usage is variable. There's no fixed contract value to hold against the limit. That's a documented judgment, and in real life you'd add a usage cap."
-  Open **Expected results**: numbers differ from the file, because the scenario changed, but every control still held.
-- Click **Reset**.
-
-**3. Time travel (30 seconds).** Drag the **Time travel** slider back to mid-February.
-> "Every number is replayed from the event log, so I can see the books exactly as they stood on any past day: what was open, what was deferred."
-
-**4. The AI gate (30 seconds).** Switch to **S19** and open the **AI log** tab.
-> "AI only proposes cash matches. This one was 72% confident and this one was $72,000, so both went to a person. The policy is 90% confidence, $50K or less, an exact tie, and the right customer. Then switch to S18 and click **Drop the AI's confidence to 60%**: the same match now goes to review."
-
-**Close:**
+**Wrap up:**
 > "Every run writes an audit evidence pack: each control, what it tested, what it caught, and one invoice traced from contract to trial balance."
 Link: `evidence/EVIDENCE.md` on GitHub.
 

@@ -6,6 +6,13 @@ Ledgerline replays a company's contracts, usage, invoices and payments as one ap
 
 > **Disclaimer.** All data is synthetic, and the accounting policies are illustrative. This is a portfolio project, not accounting advice or production software.
 
+## See it
+
+- **Console:** https://gnikrj.github.io/ledgerline/app/ is a demo company, Northbeam Data, run on the real engine compiled to WebAssembly. It has screens for AR, cash application, collections, revenue, analytics, close and controls, and today is always the real date. Every action appends an event and replays the engine. Nothing leaves the browser.
+- **Try to break it:** https://gnikrj.github.io/ledgerline/#try lets you send a bank line twice, book usage into a closed month or let one person approve their own write-off, then watch which control catches it while the books still balance.
+
+A demo script is in `DEMO.md`.
+
 ```
 $ ledgerline run scenarios --out evidence
 
@@ -117,19 +124,15 @@ v1 tests this offline with recorded suggestions, so it runs without an API key. 
 
 ## Measuring flow, not just DSO
 
-DSO is a lagging, partial measure: it only sees time after an invoice exists. Ledgerline time-stamps each hand-off and reports, per item, provisioning lag, billing lag, days to pay, days to apply and dispute cycle time (`clocks.csv`). `flow.csv` applies Little's Law to each stage (cycle time = items in progress ÷ items completed per day), so a queue building up at one stage shows up before it reaches DSO. A usage month more than 3× the trailing average is flagged for review before it's billed.
+DSO only sees time after an invoice exists. Ledgerline times every hand-off (`clocks.csv`) and applies Little's Law per stage (`flow.csv`), so a queue building at one stage shows up before it reaches DSO.
 
 ## The evidence pack
 
 `ledgerline run` writes `evidence/EVIDENCE.md`, a one-page summary of scenarios, checks, controls, the exceptions caught, trial balance tie-outs, AI activity, and a worked example that traces one invoice from contract to trial balance using the real journal entry numbers. Alongside it, per scenario and combined: journal, trial balance, roll-forwards, aging, invoices, obligations, payments, contracts, clocks, flow, checks, control results, exceptions and the AI log, all as CSV.
 
-## Try it in the browser
-
-The landing page (`docs/index.html`, published with GitHub Pages) includes a playground: the same engine compiled to WebAssembly, running entirely in the browser. Pick a scenario, break something (send a bank line twice, book usage into a closed month, cut credit limits, let one person approve their own write-off, lower the AI's confidence), and watch which control catches it while the books still balance. A time-travel slider replays the ledger to any past date. Rebuild it with `playground/build.sh`. A demo script is in `DEMO.md`.
-
-There is also an operator console at `docs/app/` (open `/app/` on the published site): a demo company, Northbeam Data, run on the same WebAssembly engine, with screens for AR, cash application, collections, revenue, close and controls. Every action appends an event and replays the engine; nothing leaves the browser. `node playground/test_console.mjs` smoke-tests every action type.
-
 ## Run it
+
+The browser build is `playground/build.sh`; `node playground/test_console.mjs` smoke-tests the console.
 
 Requires Rust (stable).
 
