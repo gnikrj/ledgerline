@@ -8,8 +8,8 @@ Ledgerline replays a company's contracts, usage, invoices and payments as one ap
 
 ## See it
 
-- **Console:** https://gnikrj.github.io/ledgerline/app/ is a demo company, Northbeam Data, run on the real engine compiled to WebAssembly. It has screens for AR, cash application, collections, revenue, analytics, close and controls, and today is always the real date. Every action appends an event and replays the engine. Nothing leaves the browser.
-- **Try to break it:** https://gnikrj.github.io/ledgerline/#try lets you send a bank line twice, book usage into a closed month or let one person approve their own write-off, then watch which control catches it while the books still balance.
+- **Console:** https://jeffreyrking.com/ledgerline/app/ is a demo company, Northbeam Data, run on the real engine compiled to WebAssembly. It has screens for AR, cash application, collections, revenue, analytics, close and controls, and today is always the real date. Every action appends an event and replays the engine. Nothing leaves the browser.
+- **Try to break it:** https://jeffreyrking.com/ledgerline/#try lets you send a bank line twice, book usage into a closed month or let one person approve their own write-off, then watch which control catches it while the books still balance.
 
 A demo script is in `DEMO.md`.
 
