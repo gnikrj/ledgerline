@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ledgerline: an order-to-cash engine where the compiler enforces the controls</title>
 <meta name="description" content="A Rust order-to-cash engine for SaaS and DaaS: ASC 606 revenue, SOX-style controls tested on every run, an AI cash-application gate, and an audit evidence pack. Synthetic data.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jeffreyrking.com/ledgerline/">
+<meta property="og:title" content="Ledgerline: order-to-cash with the controls built in">
+<meta property="og:description" content="Bills customers, books revenue, applies cash and tests 17 controls on every run. Try it in your browser.">
+<meta property="og:image" content="https://jeffreyrking.com/ledgerline/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ledgerline: order-to-cash with the controls built in">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   /* Midnight: the same palette as the console (docs/app). Dark is the signature look. */
   :root {
@@ -57,7 +68,7 @@
 
   /* controls */
   .controls { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .ctl { border:1px solid var(--line); border-radius:10px; padding:18px; }
+  .ctl { border:1px solid var(--line); border-radius:10px; padding:18px; min-width:0; }
   .ctl .tag { font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:2px 9px; display:inline-block; margin-bottom:8px; }
   .ctl p { color:var(--muted); font-size:15px; margin:0; }
 
