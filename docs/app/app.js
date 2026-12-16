@@ -37,11 +37,16 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ } }
 
-  let prefs = { theme: "dark", density: "comfortable" }; // midnight is the signature look; System and Light stay in Preferences
-  try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS) || "{}")); } catch (e) { /* ignore */ }
+  let prefs = { theme: "light", density: "comfortable", v: 2 }; // paper is the brand look; Dark and System stay in Preferences
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFS) || "{}");
+    if (saved.v !== 2) delete saved.theme; // visitors from the midnight era start on paper
+    prefs = Object.assign(prefs, saved, { v: 2 });
+  } catch (e) { /* ignore */ }
   function applyPrefs() {
     const d = document.documentElement;
-    if (prefs.theme === "system") d.removeAttribute("data-theme"); else d.setAttribute("data-theme", prefs.theme);
+    const sys = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.setAttribute("data-theme", prefs.theme === "system" ? sys : prefs.theme);
     d.setAttribute("data-density", prefs.density);
     try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
   }

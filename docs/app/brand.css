@@ -1,0 +1,51 @@
+/* Jeff King brand on the console: maps the console's own tokens onto tokens.css.
+   Loaded after app.css. No hex values here; light and dark both come from tokens.css. */
+:root, :root[data-theme="light"], :root[data-theme="dark"], :root:not([data-theme="light"]) {
+  --color-canvas: var(--paper);
+  --color-surface: var(--paper);
+  --color-sidebar: var(--plaster);
+  --color-topbar: var(--paper);
+  --color-tint: color-mix(in srgb, var(--ink) 6%, transparent);
+  --color-ink: var(--ink);
+  --color-ink-inverse: var(--paper);
+  --color-secondary: var(--weimaraner);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: color-mix(in srgb, var(--ink) 30%, transparent);
+  --color-control-border: color-mix(in srgb, var(--ink) 55%, transparent);
+  --color-accent: var(--muralla);
+  --color-accent-tint: color-mix(in srgb, var(--muralla) 12%, transparent);
+  --color-good: var(--seed);
+  --color-good-tint: color-mix(in srgb, var(--seed) 14%, transparent);
+  --color-bad: var(--muralla);
+  --color-bad-tint: color-mix(in srgb, var(--muralla) 12%, transparent);
+  --color-scrim: color-mix(in srgb, var(--ink) 35%, transparent);
+  --color-bar: var(--ink);
+  --color-bar-track: color-mix(in srgb, var(--ink) 8%, transparent);
+  --color-focus: var(--ultramarine);
+  --color-data: var(--ink);
+  --color-data-2: var(--weimaraner);
+
+  --font-sans: "Schibsted Grotesk", Arial, Helvetica, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+
+  /* flat planes and hairlines: square corners, no shadows, no blur */
+  --radius-surface: 0px;
+  --radius-control: 0px;
+  --shadow-soft: none;
+  --blur-bar: none;
+  --focus-ring: 0 0 0 2px var(--ultramarine);
+}
+
+/* surfaces get a hairline instead of a shadow */
+.surface, .kpi, .drawer, .popover, .palette { border: 1px solid var(--hairline); }
+.topbar { border-bottom: 1px solid var(--hairline); }
+
+/* titles in the exhibition-catalogue face; figures in Plex Mono */
+.page__title, .section__title, .drawer__title {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif; font-weight: 450; letter-spacing: -.01em;
+}
+.kpi__value { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.02em; }
+
+/* Red never touches a number: attention figures stay ink and get weight instead.
+   Red stays on marks (bars, dots, the row edge) and on words like "Overdue". */
+.nav__count, .is-attention, .an-sm .sm__total.is-attention { color: var(--ink); font-weight: 600; }

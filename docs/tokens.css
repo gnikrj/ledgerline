@@ -1,0 +1,51 @@
+/* Jeff King brand tokens: generated from tokens.json */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Schibsted+Grotesk:wght@400..700&display=swap");
+
+:root, [data-theme="light"] {
+  --paper: #f6f2ea;
+  --plaster: #ece5d8;
+  --hairline: #d9d0c0;
+  --ink: #141a2a;
+  --weimaraner: #66625b;
+  --muralla: #b93a2f;
+  --ultramarine: #2340c8;
+  --backdrop: #f2c230;
+  --seed: #2f6b55;
+  --on-accent: #f6f2ea;
+  --focus-ring: var(--ultramarine);
+}
+
+[data-theme="dark"] {
+  --paper: #0f1422;
+  --plaster: #181e30;
+  --hairline: #2a3149;
+  --ink: #eee8dc;
+  --weimaraner: #a8a297;
+  --muralla: #f07a68;
+  --ultramarine: #8ea0ff;
+  --backdrop: #f2c230;
+  --seed: #6fc3a0;
+  --on-accent: #0f1422;
+  --focus-ring: var(--ultramarine);
+}
+
+:root {
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Schibsted Grotesk", Arial, Helvetica, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-full: 999px;
+  --ease-viola: cubic-bezier(.2,.6,.2,1);
+  --dur-viola: 700ms;
+}

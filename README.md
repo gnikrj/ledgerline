@@ -1,6 +1,22 @@
 # Ledgerline
 
-**An order-to-cash engine for SaaS and DaaS companies, written in Rust, where the key accounting controls are enforced by the compiler and every run produces SOX-style audit evidence.**
+Order-to-cash with the controls built in: a Rust engine for SaaS and DaaS companies where the key accounting controls are enforced by the compiler and every run produces SOX-style audit evidence.
+
+**Proof:** 20 scenarios · 103/103 matched to the cent · 17 controls per run
+
+## Quick start
+
+Requires Rust (stable).
+
+```
+cargo test                                   # unit, scenario and compile-fail tests
+cargo run --release -- run scenarios --out evidence
+cargo run --release -- run scenarios --out evidence --as-of 2026-02-15   # replay to a past date
+```
+
+Scenarios are JSON files in `scenarios/` (format in `DESIGN.md` section 3). Each one carries its expected results with the arithmetic shown, so any number can be checked by hand. The browser build is `playground/build.sh`; `node playground/test_console.mjs` smoke-tests the console.
+
+## Usage
 
 Ledgerline replays a company's contracts, usage, invoices and payments as one append-only event log. From that log it bills, recognizes revenue under ASC 606, applies cash, ages receivables, and tests its own controls. One command runs 20 scenarios end to end and writes an evidence pack that an auditor or controller could walk through.
 
@@ -129,20 +145,6 @@ DSO only sees time after an invoice exists. Ledgerline times every hand-off (`cl
 ## The evidence pack
 
 `ledgerline run` writes `evidence/EVIDENCE.md`, a one-page summary of scenarios, checks, controls, the exceptions caught, trial balance tie-outs, AI activity, and a worked example that traces one invoice from contract to trial balance using the real journal entry numbers. Alongside it, per scenario and combined: journal, trial balance, roll-forwards, aging, invoices, obligations, payments, contracts, clocks, flow, checks, control results, exceptions and the AI log, all as CSV.
-
-## Run it
-
-The browser build is `playground/build.sh`; `node playground/test_console.mjs` smoke-tests the console.
-
-Requires Rust (stable).
-
-```
-cargo test                                   # unit, scenario and compile-fail tests
-cargo run --release -- run scenarios --out evidence
-cargo run --release -- run scenarios --out evidence --as-of 2026-02-15   # replay to a past date
-```
-
-Scenarios are JSON files in `scenarios/` (format in `DESIGN.md` section 3). Each one carries its expected results with the arithmetic shown, so any number can be checked by hand.
 
 ## Accounting judgments and known limits
 
