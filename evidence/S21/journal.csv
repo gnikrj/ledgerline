@@ -1,0 +1,33 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-04-08,Accrue usage K1-L2-2026-04-S1,K1-L2-2026-04-S1,UnbilledReceivable,38.52,
+1,2026-04-08,Accrue usage K1-L2-2026-04-S1,K1-L2-2026-04-S1,UsageRevenue,,38.52
+2,2026-04-09,Invoice K1-L2-2026-04-S1,K1-L2-2026-04-S1,AccountsReceivable,38.52,
+2,2026-04-09,Invoice K1-L2-2026-04-S1,K1-L2-2026-04-S1,UnbilledReceivable,,38.52
+3,2026-04-08,Accrue usage K1-L3-2026-04-S1,K1-L3-2026-04-S1,UnbilledReceivable,3.20,
+3,2026-04-08,Accrue usage K1-L3-2026-04-S1,K1-L3-2026-04-S1,UsageRevenue,,3.20
+4,2026-04-09,Invoice K1-L3-2026-04-S1,K1-L3-2026-04-S1,AccountsReceivable,3.20,
+4,2026-04-09,Invoice K1-L3-2026-04-S1,K1-L3-2026-04-S1,UnbilledReceivable,,3.20
+5,2026-04-09,Cash received CARD-K1-L2-2026-04-S1,CARD-K1-L2-2026-04-S1,Cash,38.52,
+5,2026-04-09,Cash received CARD-K1-L2-2026-04-S1,CARD-K1-L2-2026-04-S1,UnappliedCash,,38.52
+6,2026-04-09,Apply CARD-K1-L2-2026-04-S1,CARD-K1-L2-2026-04-S1,UnappliedCash,38.52,
+6,2026-04-09,Apply CARD-K1-L2-2026-04-S1,CARD-K1-L2-2026-04-S1,AccountsReceivable,,38.52
+7,2026-04-09,Cash received CARD-K1-L3-2026-04-S1,CARD-K1-L3-2026-04-S1,Cash,3.20,
+7,2026-04-09,Cash received CARD-K1-L3-2026-04-S1,CARD-K1-L3-2026-04-S1,UnappliedCash,,3.20
+8,2026-04-09,Apply CARD-K1-L3-2026-04-S1,CARD-K1-L3-2026-04-S1,UnappliedCash,3.20,
+8,2026-04-09,Apply CARD-K1-L3-2026-04-S1,CARD-K1-L3-2026-04-S1,AccountsReceivable,,3.20
+9,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,242.00,
+9,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UsageRevenue,,242.00
+10,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,AccountsReceivable,242.00,
+10,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,,242.00
+11,2026-04-30,Accrue usage K1-L3-2026-04,K1-L3-2026-04,UnbilledReceivable,8.80,
+11,2026-04-30,Accrue usage K1-L3-2026-04,K1-L3-2026-04,UsageRevenue,,8.80
+12,2026-05-01,Invoice K1-L3-2026-04,K1-L3-2026-04,AccountsReceivable,8.80,
+12,2026-05-01,Invoice K1-L3-2026-04,K1-L3-2026-04,UnbilledReceivable,,8.80
+13,2026-05-01,Cash received CARD-K1-L2-2026-04,CARD-K1-L2-2026-04,Cash,242.00,
+13,2026-05-01,Cash received CARD-K1-L2-2026-04,CARD-K1-L2-2026-04,UnappliedCash,,242.00
+14,2026-05-01,Apply CARD-K1-L2-2026-04,CARD-K1-L2-2026-04,UnappliedCash,242.00,
+14,2026-05-01,Apply CARD-K1-L2-2026-04,CARD-K1-L2-2026-04,AccountsReceivable,,242.00
+15,2026-05-01,Cash received CARD-K1-L3-2026-04,CARD-K1-L3-2026-04,Cash,8.80,
+15,2026-05-01,Cash received CARD-K1-L3-2026-04,CARD-K1-L3-2026-04,UnappliedCash,,8.80
+16,2026-05-01,Apply CARD-K1-L3-2026-04,CARD-K1-L3-2026-04,UnappliedCash,8.80,
+16,2026-05-01,Apply CARD-K1-L3-2026-04,CARD-K1-L3-2026-04,AccountsReceivable,,8.80

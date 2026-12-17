@@ -1,0 +1,32 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-07-19,Accrue usage K1-L1-2026-07-S1,K1-L1-2026-07-S1,UnbilledReceivable,836.00,
+1,2026-07-19,Accrue usage K1-L1-2026-07-S1,K1-L1-2026-07-S1,UsageRevenue,,836.00
+2,2026-07-20,Invoice K1-L1-2026-07-S1,K1-L1-2026-07-S1,AccountsReceivable,836.00,
+2,2026-07-20,Invoice K1-L1-2026-07-S1,K1-L1-2026-07-S1,UnbilledReceivable,,836.00
+3,2026-07-20,Marketplace fee accrued K1-L1-2026-07-S1,K1-L1-2026-07-S1,MarketplaceFees,25.08,
+3,2026-07-20,Marketplace fee accrued K1-L1-2026-07-S1,K1-L1-2026-07-S1,AccruedMarketplaceFees,,25.08
+4,2026-07-19,Accrue usage K1-L2-2026-07-S1,K1-L2-2026-07-S1,UnbilledReceivable,14.71,
+4,2026-07-19,Accrue usage K1-L2-2026-07-S1,K1-L2-2026-07-S1,UsageRevenue,,14.71
+5,2026-07-20,Invoice K1-L2-2026-07-S1,K1-L2-2026-07-S1,AccountsReceivable,14.71,
+5,2026-07-20,Invoice K1-L2-2026-07-S1,K1-L2-2026-07-S1,UnbilledReceivable,,14.71
+6,2026-07-20,Marketplace fee accrued K1-L2-2026-07-S1,K1-L2-2026-07-S1,MarketplaceFees,0.44,
+6,2026-07-20,Marketplace fee accrued K1-L2-2026-07-S1,K1-L2-2026-07-S1,AccruedMarketplaceFees,,0.44
+7,2026-07-31,Accrue usage K1-L1-2026-07,K1-L1-2026-07,UnbilledReceivable,528.00,
+7,2026-07-31,Accrue usage K1-L1-2026-07,K1-L1-2026-07,UsageRevenue,,528.00
+8,2026-08-01,Invoice K1-L1-2026-07,K1-L1-2026-07,AccountsReceivable,528.00,
+8,2026-08-01,Invoice K1-L1-2026-07,K1-L1-2026-07,UnbilledReceivable,,528.00
+9,2026-07-31,Accrue usage K1-L2-2026-07,K1-L2-2026-07,UnbilledReceivable,9.29,
+9,2026-07-31,Accrue usage K1-L2-2026-07,K1-L2-2026-07,UsageRevenue,,9.29
+10,2026-08-01,Invoice K1-L2-2026-07,K1-L2-2026-07,AccountsReceivable,9.29,
+10,2026-08-01,Invoice K1-L2-2026-07,K1-L2-2026-07,UnbilledReceivable,,9.29
+11,2026-08-01,Cash received CARD-K1-L1-2026-07,CARD-K1-L1-2026-07,Cash,528.00,
+11,2026-08-01,Cash received CARD-K1-L1-2026-07,CARD-K1-L1-2026-07,UnappliedCash,,528.00
+12,2026-08-01,Apply CARD-K1-L1-2026-07,CARD-K1-L1-2026-07,UnappliedCash,528.00,
+12,2026-08-01,Apply CARD-K1-L1-2026-07,CARD-K1-L1-2026-07,AccountsReceivable,,528.00
+13,2026-08-01,Cash received CARD-K1-L2-2026-07,CARD-K1-L2-2026-07,Cash,9.29,
+13,2026-08-01,Cash received CARD-K1-L2-2026-07,CARD-K1-L2-2026-07,UnappliedCash,,9.29
+14,2026-08-01,Apply CARD-K1-L2-2026-07,CARD-K1-L2-2026-07,UnappliedCash,9.29,
+14,2026-08-01,Apply CARD-K1-L2-2026-07,CARD-K1-L2-2026-07,AccountsReceivable,,9.29
+15,2026-08-05,Marketplace disbursement GCP-2026-08,GCP-2026-08,Cash,825.19,
+15,2026-08-05,Marketplace disbursement GCP-2026-08,GCP-2026-08,AccruedMarketplaceFees,25.52,
+15,2026-08-05,Marketplace disbursement GCP-2026-08,GCP-2026-08,AccountsReceivable,,850.71

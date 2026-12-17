@@ -1,0 +1,45 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-01-01,Invoice K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,24000.00,
+1,2026-01-01,Invoice K1-L1-2026-01,K1-L1-2026-01,DeferredRevenue,,24000.00
+2,2026-01-01,Marketplace fee accrued K1-L1-2026-01,K1-L1-2026-01,MarketplaceFees,720.00,
+2,2026-01-01,Marketplace fee accrued K1-L1-2026-01,K1-L1-2026-01,AccruedMarketplaceFees,,720.00
+3,2026-01-31,Prepaid credits drawn by K1-L2-2026-01,K1-L2-2026-01,DeferredRevenue,9114.00,
+3,2026-01-31,Prepaid credits drawn by K1-L2-2026-01,K1-L2-2026-01,UsageRevenue,,9114.00
+4,2026-01-31,Prepaid credits drawn by K1-L3-2026-01,K1-L3-2026-01,DeferredRevenue,480.00,
+4,2026-01-31,Prepaid credits drawn by K1-L3-2026-01,K1-L3-2026-01,UsageRevenue,,480.00
+5,2026-02-05,Marketplace disbursement AWS-2026-02,AWS-2026-02,Cash,23280.00,
+5,2026-02-05,Marketplace disbursement AWS-2026-02,AWS-2026-02,AccruedMarketplaceFees,720.00,
+5,2026-02-05,Marketplace disbursement AWS-2026-02,AWS-2026-02,AccountsReceivable,,24000.00
+6,2026-02-28,Prepaid credits drawn by K1-L2-2026-02,K1-L2-2026-02,DeferredRevenue,8232.00,
+6,2026-02-28,Prepaid credits drawn by K1-L2-2026-02,K1-L2-2026-02,UsageRevenue,,8232.00
+7,2026-02-28,Prepaid credits drawn by K1-L3-2026-02,K1-L3-2026-02,DeferredRevenue,480.00,
+7,2026-02-28,Prepaid credits drawn by K1-L3-2026-02,K1-L3-2026-02,UsageRevenue,,480.00
+8,2026-03-31,Prepaid credits drawn by K1-L2-2026-03,K1-L2-2026-03,DeferredRevenue,5694.00,
+8,2026-03-31,Prepaid credits drawn by K1-L2-2026-03,K1-L2-2026-03,UsageRevenue,,5694.00
+9,2026-03-31,Accrue usage K1-L2-2026-03,K1-L2-2026-03,UnbilledReceivable,3420.00,
+9,2026-03-31,Accrue usage K1-L2-2026-03,K1-L2-2026-03,UsageRevenue,,3420.00
+10,2026-04-01,Invoice K1-L2-2026-03,K1-L2-2026-03,AccountsReceivable,3420.00,
+10,2026-04-01,Invoice K1-L2-2026-03,K1-L2-2026-03,UnbilledReceivable,,3420.00
+11,2026-04-01,Marketplace fee accrued K1-L2-2026-03,K1-L2-2026-03,MarketplaceFees,102.60,
+11,2026-04-01,Marketplace fee accrued K1-L2-2026-03,K1-L2-2026-03,AccruedMarketplaceFees,,102.60
+12,2026-03-31,Accrue usage K1-L3-2026-03,K1-L3-2026-03,UnbilledReceivable,480.00,
+12,2026-03-31,Accrue usage K1-L3-2026-03,K1-L3-2026-03,UsageRevenue,,480.00
+13,2026-04-01,Invoice K1-L3-2026-03,K1-L3-2026-03,AccountsReceivable,480.00,
+13,2026-04-01,Invoice K1-L3-2026-03,K1-L3-2026-03,UnbilledReceivable,,480.00
+14,2026-04-01,Marketplace fee accrued K1-L3-2026-03,K1-L3-2026-03,MarketplaceFees,14.40,
+14,2026-04-01,Marketplace fee accrued K1-L3-2026-03,K1-L3-2026-03,AccruedMarketplaceFees,,14.40
+15,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,8820.00,
+15,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UsageRevenue,,8820.00
+16,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,AccountsReceivable,8820.00,
+16,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,,8820.00
+17,2026-05-01,Marketplace fee accrued K1-L2-2026-04,K1-L2-2026-04,MarketplaceFees,264.60,
+17,2026-05-01,Marketplace fee accrued K1-L2-2026-04,K1-L2-2026-04,AccruedMarketplaceFees,,264.60
+18,2026-04-30,Accrue usage K1-L3-2026-04,K1-L3-2026-04,UnbilledReceivable,480.00,
+18,2026-04-30,Accrue usage K1-L3-2026-04,K1-L3-2026-04,UsageRevenue,,480.00
+19,2026-05-01,Invoice K1-L3-2026-04,K1-L3-2026-04,AccountsReceivable,480.00,
+19,2026-05-01,Invoice K1-L3-2026-04,K1-L3-2026-04,UnbilledReceivable,,480.00
+20,2026-05-01,Marketplace fee accrued K1-L3-2026-04,K1-L3-2026-04,MarketplaceFees,14.40,
+20,2026-05-01,Marketplace fee accrued K1-L3-2026-04,K1-L3-2026-04,AccruedMarketplaceFees,,14.40
+21,2026-05-05,Marketplace disbursement AWS-2026-05,AWS-2026-05,Cash,3700.00,
+21,2026-05-05,Marketplace disbursement AWS-2026-05,AWS-2026-05,AccruedMarketplaceFees,102.60,
+21,2026-05-05,Marketplace disbursement AWS-2026-05,AWS-2026-05,AccountsReceivable,,3802.60

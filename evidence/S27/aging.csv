@@ -1,0 +1,4 @@
+customer,invoice,invoice_date,due_date,days_past_due,bucket,amount,disputed,next_action
+C1,K1-L2-2026-11,2026-12-01,2026-12-31,-30,Current,1135.00,false,None; not yet due
+C1,K1-L3-2026-11,2026-12-01,2026-12-31,-30,Current,120.00,false,None; not yet due
+TOTAL,,,,,,1255.00,,agrees to GL AccountsReceivable

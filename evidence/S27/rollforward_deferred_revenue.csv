@@ -1,0 +1,16 @@
+period,line_item,amount
+2026-10,beginning balance,0.00
+2026-10,billed in advance,3000.00
+2026-10,prepaid credits drawn down,-1825.00
+2026-10,ending balance (subledger),1175.00
+2026-10,ending balance (GL),1175.00
+2026-10,difference,0.00
+2026-11,beginning balance,1175.00
+2026-11,prepaid credits drawn down,-1175.00
+2026-11,ending balance (subledger),0.00
+2026-11,ending balance (GL),0.00
+2026-11,difference,0.00
+to 2026-12-01,beginning balance,0.00
+to 2026-12-01,ending balance (subledger),0.00
+to 2026-12-01,ending balance (GL),0.00
+to 2026-12-01,difference,0.00

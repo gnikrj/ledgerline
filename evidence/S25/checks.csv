@@ -1,0 +1,13 @@
+check,expected,actual,status
+invoice K1-L1-2026-01 total,24000.00,24000.00,Pass
+DeferredRevenue at 2026-02-28,5694.00,5694.00,Pass
+invoice K1-L2-2026-03 total,3420.00,3420.00,Pass
+invoice K1-L3-2026-03 total,480.00,480.00,Pass
+invoice K1-L2-2026-04 total,8820.00,8820.00,Pass
+UsageRevenue at 2026-05-05,37200.00,37200.00,Pass
+MarketplaceFees at 2026-05-05,1116.00,1116.00,Pass
+AccruedMarketplaceFees at 2026-05-05,293.40,293.40,Pass
+Cash at 2026-05-05,26980.00,26980.00,Pass
+AccountsReceivable at 2026-05-05,9397.40,9397.40,Pass
+C-38 exceptions,1,1,Pass
+contract K1 status,active,active,Pass

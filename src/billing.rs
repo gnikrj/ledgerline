@@ -45,7 +45,7 @@ pub fn add_months(d: NaiveDate, n: u32) -> NaiveDate {
 pub fn stream_for(kind: LineKind) -> Account {
     match kind {
         LineKind::Subscription => Account::SubscriptionRevenue,
-        LineKind::Usage | LineKind::Commit | LineKind::PrepaidCredits => Account::UsageRevenue,
+        LineKind::Usage | LineKind::Commit | LineKind::PrepaidCredits | LineKind::PromoCredits => Account::UsageRevenue,
         LineKind::Services => Account::ServicesRevenue,
         LineKind::DataLicense => Account::DataLicenseRevenue,
         LineKind::DataAccess => Account::DataAccessRevenue,
@@ -155,7 +155,8 @@ pub fn schedule(contract: &Contract<Active>) -> Vec<ScheduleLine> {
             LineKind::Services | LineKind::PrepaidCredits => {
                 out.push(mk(base(contract.start()), contract.start(), l.amount));
             }
-            LineKind::Usage | LineKind::Commit | LineKind::DataLicense => {}
+            // trial credits are never invoiced (section 14.3)
+            LineKind::Usage | LineKind::Commit | LineKind::DataLicense | LineKind::PromoCredits => {}
         }
     }
     out
@@ -281,7 +282,10 @@ impl Invoice {
                 let credit = if u.kind == LineKind::Usage { u.credit_available.min(gross) } else { Money::ZERO };
                 let period_end = crate::usage::period_bounds(closed.period()).map(|b| b.1).unwrap_or(ctx.date);
                 Ok(Invoice {
-                    id: format!("{}-{}-{}", closed.contract(), u.line_id, closed.period()),
+                    id: match closed.segment() {
+                        Some(n) => format!("{}-{}-{}-S{n}", closed.contract(), u.line_id, closed.period()),
+                        None => format!("{}-{}-{}", closed.contract(), u.line_id, closed.period()),
+                    },
                     contract: closed.contract().to_string(),
                     line: u.line_id.to_string(),
                     customer: ctx.customer.to_string(),

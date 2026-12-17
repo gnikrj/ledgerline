@@ -1,0 +1,1132 @@
+{
+  "id": "S22",
+  "title": "Plan upgrade mid-month: Basic to Scale, then a back-dated request",
+  "description": "An invoiced customer (net 30) runs 5,000 compute-unit-minutes and keeps 2,000 GB every day. On 2026-06-15 they upgrade compute from Basic (0.0040) to Scale (0.0055). The engine cuts June at the change: 2026-06-01 to 06-14 is segment S1, invoiced 2026-06-15: compute 70,000 x 0.0040 = 280.00; storage 28,000 GB-days / 30 x 0.024 = 22.40. The rest of June bills at month end at Scale: compute 80,000 x 0.0055 = 440.00; storage 32,000 / 30 x 0.024 = 25.60. Storage is daily-average, so the cut does not change it: 22.40 + 25.60 = 48.00 = 2,000 GB x 0.024. On 2026-07-10 the customer asks for Enterprise (0.0070) back-dated to 07-01. Plan changes are prospective (C-41 logs the request), so it applies from 07-10: July 1-9 at Scale is S1: compute 45,000 x 0.0055 = 247.50; storage 18,000 / 31 x 0.024 = 13.94. July 10-31 at Enterprise: compute 110,000 x 0.0070 = 770.00; storage 44,000 / 31 x 0.024 = 34.06. The June S1 invoices (302.40) are paid 07-15. Usage revenue to 06-30 = 768.00; to 08-01 = 768.00 + 247.50 + 13.94 + 770.00 + 34.06 = 1,833.50. Open AR = 440.00 + 25.60 + 247.50 + 13.94 + 770.00 + 34.06 = 1,531.10. Why it matters: a customer is billed the old rate for the days before an upgrade and the new rate after, never a new rate on old days.",
+  "as_of": "2026-08-01",
+  "customers": [
+    {
+      "id": "C1",
+      "name": "Larkspur Retail",
+      "credit_limit": "50000.00",
+      "terms": "net 30"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "K1",
+      "customer": "C1",
+      "signed": "2026-06-01",
+      "start": "2026-06-01",
+      "end": "2027-05-31",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "usage",
+          "metric": "compute_minutes",
+          "plan": "Basic",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.0040"
+          }
+        },
+        {
+          "id": "L2",
+          "kind": "usage",
+          "metric": "storage_gb",
+          "pricing": {
+            "type": "daily_average",
+            "unit_price": "0.024"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "date": "2026-06-01",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-01",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-01",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-01",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-02",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-02",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-02",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-02",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-03",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-03",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-03",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-03",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-04",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-04",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-04",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-04",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-05",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-05",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-05",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-05",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-06",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-06",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-06",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-06",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-07",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-07",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-07",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-07",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-08",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-08",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-08",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-08",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-09",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-09",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-09",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-09",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-10",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-10",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-10",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-10",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-11",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-11",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-11",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-11",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-12",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-12",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-12",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-12",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-13",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-13",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-13",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-13",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-14",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-14",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-14",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-14",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-15",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-15",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-15",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-15",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-15",
+      "type": "change_plan",
+      "contract": "K1",
+      "line": "L1",
+      "effective": "2026-06-15",
+      "plan": "Scale",
+      "pricing": {
+        "type": "flat",
+        "unit_price": "0.0055"
+      }
+    },
+    {
+      "date": "2026-06-16",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-16",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-16",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-16",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-17",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-17",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-17",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-17",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-18",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-18",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-18",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-18",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-19",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-19",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-19",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-19",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-20",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-20",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-20",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-20",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-21",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-21",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-21",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-21",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-22",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-22",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-22",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-22",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-23",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-23",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-23",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-23",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-24",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-24",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-24",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-24",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-25",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-25",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-25",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-25",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-26",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-26",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-26",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-26",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-27",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-27",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-27",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-27",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-28",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-28",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-28",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-28",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-29",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-29",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-29",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-29",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-06-30",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-06-30",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-06-30",
+      "type": "usage",
+      "event_id": "K1-gb-2026-06-30",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-01",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-01",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-01",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-01",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-01",
+      "type": "close_period",
+      "period": "2026-06"
+    },
+    {
+      "date": "2026-07-02",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-02",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-02",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-02",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-03",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-03",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-03",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-03",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-04",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-04",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-04",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-04",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-05",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-05",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-05",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-05",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-06",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-06",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-06",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-06",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-07",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-07",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-07",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-07",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-08",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-08",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-08",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-08",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-09",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-09",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-09",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-09",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-10",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-10",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-10",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-10",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-10",
+      "type": "change_plan",
+      "contract": "K1",
+      "line": "L1",
+      "effective": "2026-07-01",
+      "plan": "Enterprise",
+      "pricing": {
+        "type": "flat",
+        "unit_price": "0.0070"
+      }
+    },
+    {
+      "date": "2026-07-11",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-11",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-11",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-11",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-12",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-12",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-12",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-12",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-13",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-13",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-13",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-13",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-14",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-14",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-14",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-14",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-15",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-15",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-15",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-15",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-15",
+      "type": "payment",
+      "payment_id": "P1",
+      "customer": "C1",
+      "amount": "302.40",
+      "remittance": [
+        "K1-L1-2026-06-S1",
+        "K1-L2-2026-06-S1"
+      ]
+    },
+    {
+      "date": "2026-07-16",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-16",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-16",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-16",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-17",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-17",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-17",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-17",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-18",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-18",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-18",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-18",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-19",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-19",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-19",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-19",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-20",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-20",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-20",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-20",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-21",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-21",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-21",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-21",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-22",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-22",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-22",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-22",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-23",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-23",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-23",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-23",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-24",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-24",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-24",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-24",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-25",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-25",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-25",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-25",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-26",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-26",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-26",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-26",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-27",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-27",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-27",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-27",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-28",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-28",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-28",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-28",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-29",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-29",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-29",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-29",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-30",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-30",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-30",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-30",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-07-31",
+      "type": "usage",
+      "event_id": "K1-cpu-2026-07-31",
+      "contract": "K1",
+      "metric": "compute_minutes",
+      "quantity": 5000
+    },
+    {
+      "date": "2026-07-31",
+      "type": "usage",
+      "event_id": "K1-gb-2026-07-31",
+      "contract": "K1",
+      "metric": "storage_gb",
+      "quantity": 2000
+    },
+    {
+      "date": "2026-08-01",
+      "type": "close_period",
+      "period": "2026-07"
+    }
+  ],
+  "expected": [
+    {
+      "check": "invoice_total",
+      "invoice": "K1-L1-2026-06-S1",
+      "value": "280.00"
+    },
+    {
+      "check": "invoice_total",
+      "invoice": "K1-L2-2026-06-S1",
+      "value": "22.40"
+    },
+    {
+      "check": "invoice_total",
+      "invoice": "K1-L1-2026-06",
+      "value": "440.00"
+    },
+    {
+      "check": "invoice_total",
+      "invoice": "K1-L2-2026-06",
+      "value": "25.60"
+    },
+    {
+      "check": "account_balance",
+      "account": "UsageRevenue",
+      "as_of": "2026-06-30",
+      "value": "768.00"
+    },
+    {
+      "check": "invoice_total",
+      "invoice": "K1-L1-2026-07-S1",
+      "value": "247.50"
+    },
+    {
+      "check": "invoice_total",
+      "invoice": "K1-L2-2026-07-S1",
+      "value": "13.94"
+    },
+    {
+      "check": "invoice_total",
+      "invoice": "K1-L1-2026-07",
+      "value": "770.00"
+    },
+    {
+      "check": "invoice_total",
+      "invoice": "K1-L2-2026-07",
+      "value": "34.06"
+    },
+    {
+      "check": "account_balance",
+      "account": "UsageRevenue",
+      "as_of": "2026-08-01",
+      "value": "1833.50"
+    },
+    {
+      "check": "account_balance",
+      "account": "AccountsReceivable",
+      "as_of": "2026-08-01",
+      "value": "1531.10"
+    },
+    {
+      "check": "control_exceptions",
+      "control": "C-41",
+      "value": 1
+    }
+  ]
+}

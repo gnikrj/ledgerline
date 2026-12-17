@@ -6,7 +6,8 @@
 //! something bad through, and that fails the run.
 
 use crate::collections;
-use crate::engine::{Pool, Run};
+use crate::engine::{self, Pool, Run};
+use rust_decimal::Decimal;
 use crate::ledger::{Account, Side};
 use crate::money::Money;
 use crate::scenario::{Expected, Scenario};
@@ -55,6 +56,11 @@ pub fn control_name(id: &str) -> &'static str {
         "C-15" => "AI policy change management",
         "C-16" => "AI accuracy monitoring",
         "C-17" => "AI policy segregation of duties",
+        "C-37" => "Threshold invoicing completeness",
+        "C-38" => "Marketplace disbursement reconciliation",
+        "C-39" => "Trial credits: no invoice, revenue or breakage",
+        "C-40" => "Card dunning within the grace period",
+        "C-41" => "Plan changes are prospective",
         _ => "Control",
     }
 }
@@ -120,6 +126,11 @@ pub fn evaluate(run: &Run) -> Vec<ControlResult> {
         c15(run),
         c16(run),
         c17(run),
+        c37(run),
+        c38(run),
+        c39(run),
+        c40(run),
+        c41(run),
     ]
 }
 
@@ -200,7 +211,7 @@ fn c05(run: &Run) -> ControlResult {
 fn c06(run: &Run) -> ControlResult {
     let mut f = vec![];
     for u in &run.usage_facts {
-        let rated = usage::rate_quantities(&u.pricing, u.quantity, u.peak_day);
+        let rated = usage::rate_quantities(&u.pricing, u.quantity, u.peak_day, u.month_days);
         let gross = u.commit_minimum.map_or(rated, |m| rated.max(m));
         let expect = gross - u.credit_applied;
         if expect != u.invoice_amount {
@@ -428,4 +439,124 @@ pub fn check_expected(run: &Run, sc: &Scenario, results: &[ControlResult]) -> Ve
         out.push(CheckRow { scenario: run.id.clone(), check, expected, actual, status });
     }
     out
+}
+
+// ---- consumption billing (DESIGN section 14) ----
+
+fn c37(run: &Run) -> ControlResult {
+    let mut f = vec![];
+    for t in &run.thresholds {
+        if t.invoices.is_empty() {
+            f.push(format!("{} reached the {} threshold on {} but no invoice was issued", t.customer, t.threshold, t.date));
+        }
+        if t.left_after >= t.threshold {
+            f.push(format!("{} still had {} uninvoiced after the threshold invoice on {}", t.customer, t.left_after, t.date));
+        }
+    }
+    let n = run.thresholds.len();
+    let note = if n == 0 { "no pay-as-you-go card customer reached a payment threshold".to_string() } else { format!("{n} threshold crossing(s), each invoiced the same day and due on receipt") };
+    mk("C-37", run, n, n, f, "billing_events.csv", note)
+}
+
+fn c38(run: &Run) -> ControlResult {
+    let mut f = vec![];
+    for m in &run.marketplace_fees {
+        let expect = m.amount.times(m.fee_pct / Decimal::from(100)).round_cents();
+        if expect != m.fee {
+            f.push(format!("fee on {} is {} but {}% of {} is {}", m.invoice, m.fee, m.fee_pct, m.amount, expect));
+        }
+    }
+    for d in &run.disbursements {
+        if d.ar_relieved != d.cash_applied + d.fees_relieved {
+            f.push(format!("{} relieved {} of AR but applied {} cash and {} fees", d.payment_id, d.ar_relieved, d.cash_applied, d.fees_relieved));
+        }
+    }
+    let caught = run.exceptions_for("C-38");
+    let n = run.disbursements.len();
+    let note = if caught > 0 { format!("{caught} disbursement(s) did not equal invoices less fees; difference left open and listed") } else if n == 0 { "no marketplace disbursements".into() } else { format!("{n} disbursement(s) equal invoices less marketplace fees") };
+    mk("C-38", run, n, caught, f, "billing_events.csv", note)
+}
+
+fn c39(run: &Run) -> ControlResult {
+    let mut f = vec![];
+    let promo: Vec<(String, String)> = {
+        let mut v: Vec<(String, String)> = run.promo_ledger.iter().filter(|r| r.event == "funded").map(|r| (r.contract.clone(), r.line.clone())).collect();
+        v.dedup();
+        v
+    };
+    for (k, l) in &promo {
+        let src = format!("{k}-{l}");
+        if run.ar.items().iter().any(|i| i.invoice.contract() == k && i.invoice.line() == l) {
+            f.push(format!("trial credits {src} were invoiced"));
+        }
+        if run.ledger.entries().iter().any(|e| e.entry.source() == src) {
+            f.push(format!("a journal entry posted for trial credits {src}"));
+        }
+        let sum = |ev: &str| -> Money { run.promo_ledger.iter().filter(|r| r.contract == *k && r.line == *l && r.event == ev).map(|r| r.amount).sum() };
+        let (funded, drawn, expired) = (sum("funded"), sum("drawn"), sum("expired"));
+        if drawn + expired > funded {
+            f.push(format!("trial credits {src}: drawn {drawn} plus expired {expired} exceed funded {funded}"));
+        }
+    }
+    // revenue on usage invoices = amount billed + paid credits drawn; trial draws add nothing
+    for u in &run.usage_facts {
+        let promo_drawn: Money = run.promo_ledger.iter().filter(|r| r.event == "drawn" && r.reference == u.invoice).map(|r| r.amount).sum();
+        if promo_drawn > u.credit_applied {
+            f.push(format!("{} drew {} of trial credits but only {} credit applied", u.invoice, promo_drawn, u.credit_applied));
+        }
+    }
+    let n = promo.len();
+    let note = if n == 0 { "no trial credits".to_string() } else { format!("{n} trial credit pool(s): never invoiced, no revenue on covered usage, no breakage") };
+    mk("C-39", run, n, 0, f, "promo_ledger.csv", note)
+}
+
+fn c40(run: &Run) -> ControlResult {
+    let mut f = vec![];
+    for c in &run.failed_charges {
+        let limit = c.failed + chrono::Duration::days(engine::CARD_GRACE_DAYS + 1);
+        match (c.collected, c.suspended) {
+            (Some(_), _) => {}
+            (None, Some(s)) if s > limit => f.push(format!("{} suspended {s}, after the grace period ended", c.invoice)),
+            (None, Some(_)) => {}
+            (None, None) if run.as_of >= limit => f.push(format!("{} failed {} and is neither collected nor suspended", c.invoice, c.failed)),
+            (None, None) => {}
+        }
+        if let (Some(s), Some(_)) = (c.suspended, c.collected)
+            && s < c.failed + chrono::Duration::days(engine::CARD_GRACE_DAYS)
+        {
+            f.push(format!("{} suspended {s} before the grace period ended", c.invoice));
+        }
+    }
+    let caught = run.exceptions_for("C-40");
+    let n = run.failed_charges.len();
+    let collected = run.failed_charges.iter().filter(|c| c.collected.is_some()).count();
+    let note = if n == 0 { "no failed card charges".to_string() } else { format!("{n} failed charge(s): {collected} collected on retry, {caught} suspended after {} days", engine::CARD_GRACE_DAYS) };
+    mk("C-40", run, n, caught, f, "billing_events.csv", note)
+}
+
+fn c41(run: &Run) -> ControlResult {
+    let mut f = vec![];
+    let mut n = 0;
+    for u in &run.usage_facts {
+        let changes: Vec<_> = run.plan_changes.iter().filter(|p| p.contract == u.contract && p.line == u.line).collect();
+        if changes.is_empty() {
+            continue;
+        }
+        n += 1;
+        let expect = changes.iter().filter(|p| p.effective <= u.segment_end).max_by_key(|p| p.effective).map(|p| &p.pricing);
+        match expect {
+            Some(p) if *p != u.pricing => f.push(format!("{} rated with pricing other than the plan in force on {}", u.invoice, u.segment_end)),
+            None if changes.iter().any(|p| p.pricing == u.pricing && p.effective > u.segment_end) => {
+                f.push(format!("{} (usage to {}) rated at a plan that started later", u.invoice, u.segment_end))
+            }
+            _ => {}
+        }
+    }
+    let caught = run.exceptions_for("C-41");
+    let note = if run.plan_changes.is_empty() {
+        "no plan changes".to_string()
+    } else {
+        format!("{} plan change(s); {n} invoice(s) on changed lines each rated at the plan in force for its dates; {caught} back-dated request(s) applied prospectively", run.plan_changes.len())
+    };
+    mk("C-41", run, n, caught, f, "invoices.csv", note)
 }

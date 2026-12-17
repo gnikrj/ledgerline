@@ -1,0 +1,7 @@
+check,expected,actual,status
+invoice K1-L1-2026-09-S1 total,1100.00,1100.00,Pass
+invoice K1-L1-2026-09-S2 total,5500.00,5500.00,Pass
+invoice K1-L1-2026-09 total,6600.00,6600.00,Pass
+UsageRevenue at 2026-10-01,13200.00,13200.00,Pass
+Cash at 2026-10-01,13200.00,13200.00,Pass
+AccountsReceivable at 2026-10-01,0.00,0.00,Pass

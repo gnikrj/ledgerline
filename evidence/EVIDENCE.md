@@ -4,36 +4,43 @@ All data is synthetic and the accounting policies are illustrative. This pack is
 
 ## Result: **PASS**
 
-- Scenarios replayed: 20 (0 failed). Basis: each scenario replayed through its own as_of date.
-- Expected checks passed: 103 of 103.
-- Control tests passed: 340 of 340. A control that correctly caught a potential defect counts as a pass; 8 potential defects were caught across the run.
-- Trial balance (C-12): debits equal credits at every period end in 20 of 20 scenarios.
+- Scenarios replayed: 27 (0 failed). Basis: each scenario replayed through its own as_of date.
+- Expected checks passed: 167 of 167.
+- Control tests passed: 594 of 594. A control that correctly caught a potential defect counts as a pass; 13 potential defects were caught across the run.
+- Trial balance (C-12): debits equal credits at every period end in 27 of 27 scenarios.
 - AI policy: controls/ai_policy.json (version 2026-12-01), SHA-256 `a76189ddb50e5a89fc3b0124ec4e44d428dd5f291f04b207caec8bdfe73be66b`.
 
 ## Scenarios
 
 | ID | Scenario | Checks | Controls | Trial balance | Result |
 |---|---|---|---|---|---|
-| S01 | Annual prepaid subscription starting mid-month | 6/6 | 17/17 | ties | PASS |
-| S02 | Monthly-in-advance subscription, paid on time | 8/8 | 17/17 | ties | PASS |
-| S03 | Usage in arrears with tiered (graduated) pricing | 5/5 | 17/17 | ties | PASS |
-| S04 | Monthly minimum commit with overage in one month and shortfall in the next | 4/4 | 17/17 | ties | PASS |
-| S05 | Prepaid credits drawn down by usage, with the unused balance expiring | 4/4 | 17/17 | ties | PASS |
-| S06 | Mid-term upgrade of an annual subscription (prospective modification) | 5/5 | 17/17 | ties | PASS |
-| S07 | Duplicate usage events in the metering feed | 3/3 | 17/17 | ties | PASS |
-| S08 | Late usage dated in an already-closed period (cutoff) | 4/4 | 17/17 | ties | PASS |
-| S09 | Short-pay with a reason, then dispute resolved as a credit | 4/4 | 17/17 | ties | PASS |
-| S10 | Duplicate bank line (same payment_id twice) | 4/4 | 17/17 | ties | PASS |
-| S11 | Payment with no remittance, held as unapplied cash, then matched | 5/5 | 17/17 | ties | PASS |
-| S12 | Credit hold: contract exceeds credit limit, second customer passes | 4/4 | 17/17 | ties | PASS |
-| S13 | DaaS data license recognized at a point in time (deliver_data) | 5/5 | 17/17 | ties | PASS |
-| S14 | DaaS data access feed recognized ratably over the term | 5/5 | 17/17 | ties | PASS |
-| S15 | Subscription plus implementation services bundle with SSP reallocation | 4/4 | 17/17 | ties | PASS |
-| S16 | Write-off rejected for segregation of duties, then a valid write-off | 6/6 | 17/17 | ties | PASS |
-| S17 | Peak-day usage pricing | 3/3 | 17/17 | ties | PASS |
-| S18 | AI suggestion with high confidence and an exact tie: auto-applied | 4/4 | 17/17 | ties | PASS |
-| S19 | AI suggestions that fail the gate go to human review | 4/4 | 17/17 | ties | PASS |
-| S20 | Month in the life: subscription, usage, short-pay and unapplied cash across three customers | 16/16 | 17/17 | ties | PASS |
+| S01 | Annual prepaid subscription starting mid-month | 6/6 | 22/22 | ties | PASS |
+| S02 | Monthly-in-advance subscription, paid on time | 8/8 | 22/22 | ties | PASS |
+| S03 | Usage in arrears with tiered (graduated) pricing | 5/5 | 22/22 | ties | PASS |
+| S04 | Monthly minimum commit with overage in one month and shortfall in the next | 4/4 | 22/22 | ties | PASS |
+| S05 | Prepaid credits drawn down by usage, with the unused balance expiring | 4/4 | 22/22 | ties | PASS |
+| S06 | Mid-term upgrade of an annual subscription (prospective modification) | 5/5 | 22/22 | ties | PASS |
+| S07 | Duplicate usage events in the metering feed | 3/3 | 22/22 | ties | PASS |
+| S08 | Late usage dated in an already-closed period (cutoff) | 4/4 | 22/22 | ties | PASS |
+| S09 | Short-pay with a reason, then dispute resolved as a credit | 4/4 | 22/22 | ties | PASS |
+| S10 | Duplicate bank line (same payment_id twice) | 4/4 | 22/22 | ties | PASS |
+| S11 | Payment with no remittance, held as unapplied cash, then matched | 5/5 | 22/22 | ties | PASS |
+| S12 | Credit hold: contract exceeds credit limit, second customer passes | 4/4 | 22/22 | ties | PASS |
+| S13 | DaaS data license recognized at a point in time (deliver_data) | 5/5 | 22/22 | ties | PASS |
+| S14 | DaaS data access feed recognized ratably over the term | 5/5 | 22/22 | ties | PASS |
+| S15 | Subscription plus implementation services bundle with SSP reallocation | 4/4 | 22/22 | ties | PASS |
+| S16 | Write-off rejected for segregation of duties, then a valid write-off | 6/6 | 22/22 | ties | PASS |
+| S17 | Peak-day usage pricing | 3/3 | 22/22 | ties | PASS |
+| S18 | AI suggestion with high confidence and an exact tie: auto-applied | 4/4 | 22/22 | ties | PASS |
+| S19 | AI suggestions that fail the gate go to human review | 4/4 | 22/22 | ties | PASS |
+| S20 | Month in the life: subscription, usage, short-pay and unapplied cash across three customers | 16/16 | 22/22 | ties | PASS |
+| S21 | Trial credits run out mid-month; pay-as-you-go card picks up the rest | 10/10 | 22/22 | ties | PASS |
+| S22 | Plan upgrade mid-month: Basic to Scale, then a back-dated request | 12/12 | 22/22 | ties | PASS |
+| S23 | Pay-as-you-go card crosses the 1,000 and 5,000 payment thresholds | 6/6 | 22/22 | ties | PASS |
+| S24 | Failed card charges: one collected on retry, one organization suspended | 7/7 | 22/22 | ties | PASS |
+| S25 | AWS Marketplace commit: credits first, then overage, paid net of fee | 12/12 | 22/22 | ties | PASS |
+| S26 | Switch from Google Cloud Marketplace to card mid-month | 10/10 | 22/22 | ties | PASS |
+| S27 | Spend alerts and committed-credit alerts (notifications only) | 7/7 | 22/22 | ties | PASS |
 
 ## Controls tested
 
@@ -41,23 +48,23 @@ Nature and type come from controls/rcm.csv.
 
 | Control | What it does | Nature / type | Items tested | Potential defects caught | Result |
 |---|---|---|---|---|---|
-| C-01 | Credit check before activation | Preventive / Automated | 24 | 1 | Pass (20/20 scenarios) |
-| C-02 | Invoices only from schedule or closed usage | Preventive / Compile-time | 35 | 0 | Pass (20/20 scenarios) |
-| C-03 | Every journal entry balances | Preventive / Compile-time | 138 | 0 | Pass (20/20 scenarios) |
-| C-04 | Usage deduplicated by event_id | Preventive / Automated | 25 | 2 | Pass (20/20 scenarios) |
-| C-05 | Bank lines deduplicated; payment applied once | Preventive / Automated | 21 | 1 | Pass (20/20 scenarios) |
-| C-06 | Usage rating recomputed | Detective / Automated | 14 | 0 | Pass (20/20 scenarios) |
-| C-07 | Usage cutoff | Detective / Automated | 23 | 1 | Pass (20/20 scenarios) |
-| C-08 | Roll-forwards tie to the GL | Detective / Automated | 159 | 0 | Pass (20/20 scenarios) |
-| C-09 | Write-off segregation of duties | Preventive / Automated | 2 | 1 | Pass (20/20 scenarios) |
-| C-10 | Report completeness and accuracy (IPE) | Detective / Automated | 80 | 0 | Pass (20/20 scenarios) |
-| C-11 | Ratable schedules sum to contract value | Preventive / Automated | 17 | 0 | Pass (20/20 scenarios) |
-| C-12 | Trial balance ties at period end | Detective / Automated | 53 | 0 | Pass (20/20 scenarios) |
-| C-13 | AI auto-apply gate | Preventive / Automated | 3 | 2 | Pass (20/20 scenarios) |
-| C-14 | AI audit trail | Detective / Automated | 3 | 0 | Pass (20/20 scenarios) |
-| C-15 | AI policy change management | Preventive / IT-dependent manual | 20 | 0 | Pass (20/20 scenarios) |
-| C-16 | AI accuracy monitoring | Detective / IT-dependent manual | 1 | 0 | Pass (20/20 scenarios) |
-| C-17 | AI policy segregation of duties | Preventive / Automated | 2 | 0 | Pass (20/20 scenarios) |
+| C-01 | Credit check before activation | Preventive / Automated | 32 | 1 | Pass (27/27 scenarios) |
+| C-02 | Invoices only from schedule or closed usage | Preventive / Compile-time | 64 | 0 | Pass (27/27 scenarios) |
+| C-03 | Every journal entry balances | Preventive / Compile-time | 236 | 0 | Pass (27/27 scenarios) |
+| C-04 | Usage deduplicated by event_id | Preventive / Automated | 812 | 2 | Pass (27/27 scenarios) |
+| C-05 | Bank lines deduplicated; payment applied once | Preventive / Automated | 36 | 1 | Pass (27/27 scenarios) |
+| C-06 | Usage rating recomputed | Detective / Automated | 49 | 0 | Pass (27/27 scenarios) |
+| C-07 | Usage cutoff | Detective / Automated | 810 | 1 | Pass (27/27 scenarios) |
+| C-08 | Roll-forwards tie to the GL | Detective / Automated | 219 | 0 | Pass (27/27 scenarios) |
+| C-09 | Write-off segregation of duties | Preventive / Automated | 2 | 1 | Pass (27/27 scenarios) |
+| C-10 | Report completeness and accuracy (IPE) | Detective / Automated | 108 | 0 | Pass (27/27 scenarios) |
+| C-11 | Ratable schedules sum to contract value | Preventive / Automated | 17 | 0 | Pass (27/27 scenarios) |
+| C-12 | Trial balance ties at period end | Detective / Automated | 73 | 0 | Pass (27/27 scenarios) |
+| C-13 | AI auto-apply gate | Preventive / Automated | 3 | 2 | Pass (27/27 scenarios) |
+| C-14 | AI audit trail | Detective / Automated | 3 | 0 | Pass (27/27 scenarios) |
+| C-15 | AI policy change management | Preventive / IT-dependent manual | 27 | 0 | Pass (27/27 scenarios) |
+| C-16 | AI accuracy monitoring | Detective / IT-dependent manual | 1 | 0 | Pass (27/27 scenarios) |
+| C-17 | AI policy segregation of duties | Preventive / Automated | 2 | 0 | Pass (27/27 scenarios) |
 
 C-02 and C-03 are also enforced by the compiler; see tests/compile_fail. C-01 is enforced by the `Contract<Draft>` to `Contract<Active>` type change, and C-05 by taking `Payment` by value.
 
@@ -73,6 +80,9 @@ C-02 and C-03 are also enforced by the compiler; see tests/compile_fail. C-01 is
 | S16 | C-09 | 2026-06-15 | K1-L1-2026-01 | write-off of 4000.00 rejected: segregation of duties: J. Reyes both posted and approved the write-off |
 | S19 | C-13 | 2026-02-03 | P-4001->K1-L1-2026-01 | routed to review: confidence 0.72 below minimum 0.90 |
 | S19 | C-13 | 2026-02-04 | P-4002->K2-L1-2026-01 | routed to review: amount 72000.00 above auto-apply limit 50000.00 |
+| S22 | C-41 | 2026-07-10 | K1-L1 | plan change to Enterprise requested back-dated to 2026-07-01; applied prospectively from 2026-07-10 |
+| S24 | C-40 | 2026-11-16 | K2-L1-2026-10 | charge failed 2026-11-01, not collected within 14 days; C2 suspended |
+| S25 | C-38 | 2026-05-05 | AWS-2026-05 | AWS paid 3700.00; invoices less fees come to 3783.00 (short by 83.00); difference left in AR or unapplied |
 
 Each row is a potential defect the engine stopped, so none of it reached the ledger.
 
@@ -100,6 +110,13 @@ Each row is a potential defect the engine stopped, so none of it reached the led
 | S18 | 2 | yes | yes | 6000.00 | 6000.00 |
 | S19 | 2 | yes | yes | 148200.00 | 148200.00 |
 | S20 | 3 | yes | yes | 27000.00 | 27000.00 |
+| S21 | 3 | yes | yes | 292.52 | 292.52 |
+| S22 | 3 | yes | yes | 1833.50 | 1833.50 |
+| S23 | 2 | yes | yes | 13200.00 | 13200.00 |
+| S24 | 2 | yes | yes | 992.00 | 992.00 |
+| S25 | 5 | yes | yes | 37493.40 | 37493.40 |
+| S26 | 2 | yes | yes | 1388.00 | 1388.00 |
+| S27 | 3 | yes | yes | 4255.00 | 4255.00 |
 
 ## AI-assisted cash application
 
@@ -133,4 +150,4 @@ Trial balance at 2026-03-31: debits 27000.00 = credits 27000.00.
 
 ## Files
 
-Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.
+Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, promo_ledger.csv, alerts.csv, billing_events.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.

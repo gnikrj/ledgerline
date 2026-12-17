@@ -1,0 +1,12 @@
+stage,item,start,end,days
+billing lag (trigger to invoice),K1-L1-2026-07-S1,2026-07-31,2026-07-20,-11
+days to pay (invoice to first cash),K1-L1-2026-07-S1,2026-07-20,2026-08-05,16
+billing lag (trigger to invoice),K1-L2-2026-07-S1,2026-07-31,2026-07-20,-11
+days to pay (invoice to first cash),K1-L2-2026-07-S1,2026-07-20,2026-08-05,16
+billing lag (trigger to invoice),K1-L1-2026-07,2026-07-31,2026-08-01,1
+days to pay (invoice to first cash),K1-L1-2026-07,2026-08-01,2026-08-01,0
+billing lag (trigger to invoice),K1-L2-2026-07,2026-07-31,2026-08-01,1
+days to pay (invoice to first cash),K1-L2-2026-07,2026-08-01,2026-08-01,0
+days to apply (cash received to applied),CARD-K1-L1-2026-07,2026-08-01,2026-08-01,0
+days to apply (cash received to applied),CARD-K1-L2-2026-07,2026-08-01,2026-08-01,0
+days to apply (cash received to applied),GCP-2026-08,2026-08-05,2026-08-05,0

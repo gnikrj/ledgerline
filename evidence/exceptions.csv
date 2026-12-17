@@ -10,3 +10,13 @@ S16,2026-06-15,control exception caught,C-09,K1-L1-2026-01,write-off of 4000.00 
 S19,2026-02-03,control exception caught,C-13,P-4001->K1-L1-2026-01,routed to review: confidence 0.72 below minimum 0.90
 S19,2026-02-04,control exception caught,C-13,P-4002->K2-L1-2026-01,routed to review: amount 72000.00 above auto-apply limit 50000.00
 S20,2026-02-20,note,,,"short-pay on K2-L1-2026-01: 200.00 moved to deductions, reason rate_dispute (code PRICING)"
+S22,2026-07-10,control exception caught,C-41,K1-L1,plan change to Enterprise requested back-dated to 2026-07-01; applied prospectively from 2026-07-10
+S24,2026-11-16,control exception caught,C-40,K2-L1-2026-10,"charge failed 2026-11-01, not collected within 14 days; C2 suspended"
+S24,2026-11-16,note,,,usage K2-cpu-2026-11-16 skipped: C2 is suspended for non-payment
+S24,2026-11-17,note,,,usage K2-cpu-2026-11-17 skipped: C2 is suspended for non-payment
+S24,2026-11-18,note,,,usage K2-cpu-2026-11-18 skipped: C2 is suspended for non-payment
+S24,2026-11-19,note,,,usage K2-cpu-2026-11-19 skipped: C2 is suspended for non-payment
+S24,2026-11-20,note,,,usage K2-cpu-2026-11-20 skipped: C2 is suspended for non-payment
+S25,2026-01-01,note,,,"K1: marketplace-billed, end-customer credit limit not applied"
+S25,2026-05-05,control exception caught,C-38,AWS-2026-05,AWS paid 3700.00; invoices less fees come to 3783.00 (short by 83.00); difference left in AR or unapplied
+S26,2026-07-01,note,,,"K1: marketplace-billed, end-customer credit limit not applied"

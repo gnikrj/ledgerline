@@ -1,0 +1,11 @@
+period,as_of,account,debit,credit
+2026-07,2026-07-31,AccountsReceivable,850.71,
+2026-07,2026-07-31,UnbilledReceivable,537.29,
+2026-07,2026-07-31,UsageRevenue,,1388.00
+2026-07,2026-07-31,MarketplaceFees,25.52,
+2026-07,2026-07-31,AccruedMarketplaceFees,,25.52
+2026-07,2026-07-31,TOTAL (ties),1413.52,1413.52
+to 2026-08-05,2026-08-05,Cash,1362.48,
+to 2026-08-05,2026-08-05,UsageRevenue,,1388.00
+to 2026-08-05,2026-08-05,MarketplaceFees,25.52,
+to 2026-08-05,2026-08-05,TOTAL (ties),1388.00,1388.00

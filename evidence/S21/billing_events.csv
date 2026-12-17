@@ -1,0 +1,5 @@
+date,customer,event,reference,amount,detail
+2026-04-09,C1,card charged,K1-L2-2026-04-S1,38.52,CARD-K1-L2-2026-04-S1
+2026-04-09,C1,card charged,K1-L3-2026-04-S1,3.20,CARD-K1-L3-2026-04-S1
+2026-05-01,C1,card charged,K1-L2-2026-04,242.00,CARD-K1-L2-2026-04
+2026-05-01,C1,card charged,K1-L3-2026-04,8.80,CARD-K1-L3-2026-04

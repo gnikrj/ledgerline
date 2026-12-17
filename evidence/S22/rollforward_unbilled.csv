@@ -1,0 +1,18 @@
+period,line_item,amount
+2026-06,beginning balance,0.00
+2026-06,invoiced (accrual relieved),-302.40
+2026-06,usage accrued,768.00
+2026-06,ending balance (subledger),465.60
+2026-06,ending balance (GL),465.60
+2026-06,difference,0.00
+2026-07,beginning balance,465.60
+2026-07,invoiced (accrual relieved),-727.04
+2026-07,usage accrued,1065.50
+2026-07,ending balance (subledger),804.06
+2026-07,ending balance (GL),804.06
+2026-07,difference,0.00
+to 2026-08-01,beginning balance,804.06
+to 2026-08-01,invoiced (accrual relieved),-804.06
+to 2026-08-01,ending balance (subledger),0.00
+to 2026-08-01,ending balance (GL),0.00
+to 2026-08-01,difference,0.00

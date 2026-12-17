@@ -1,0 +1,6 @@
+date,contract,line,event,amount,reference
+2026-03-10,K1,L1,funded,300.00,"trial credits, expire 2026-04-08"
+2026-03-31,K1,L1,drawn,242.00,K1-L2-2026-03
+2026-03-31,K1,L1,drawn,8.52,K1-L3-2026-03
+2026-04-08,K1,L1,drawn,49.48,K1-L2-2026-04-S1
+2026-04-08,K1,L1,expired,0.00,unused trial credits lapse; no breakage

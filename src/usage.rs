@@ -57,17 +57,38 @@ pub fn next_period(period: &str) -> Option<String> {
     Some(period_of(end.succ_opt()?))
 }
 
-/// Usage collected for one contract and one month, still open for new records.
+/// Days in a "YYYY-MM" month (31 if the label is malformed, which validation prevents).
+pub fn month_days(period: &str) -> u32 {
+    period_bounds(period).map(|(a, b)| ((b - a).num_days() + 1) as u32).unwrap_or(31)
+}
+
+/// Quantity and peak day for one metric over a set of records.
+pub fn measure(records: &[UsageRecord], metric: &str) -> (u64, u64) {
+    let mut per_day: BTreeMap<NaiveDate, u64> = BTreeMap::new();
+    for r in records.iter().filter(|r| r.metric == metric) {
+        *per_day.entry(r.date).or_default() += r.quantity;
+    }
+    (per_day.values().sum(), per_day.values().copied().max().unwrap_or(0))
+}
+
+/// Usage collected for one contract and one month (or one segment of a month), still open.
 #[derive(Debug)]
 pub struct UsagePeriod {
     contract: String,
     period: String,
     records: Vec<UsageRecord>,
+    segment: Option<u32>,
 }
 
 impl UsagePeriod {
     pub fn new(contract: impl Into<String>, period: impl Into<String>) -> UsagePeriod {
-        UsagePeriod { contract: contract.into(), period: period.into(), records: Vec::new() }
+        UsagePeriod { contract: contract.into(), period: period.into(), records: Vec::new(), segment: None }
+    }
+
+    /// Mark this open period as segment `n` of its month (a mid-month cut, section 14.2).
+    pub fn into_segment(mut self, n: u32) -> UsagePeriod {
+        self.segment = Some(n);
+        self
     }
 
     pub fn add(&mut self, record: UsageRecord) {
@@ -88,7 +109,7 @@ impl UsagePeriod {
 
     /// Freeze the period. Consumes the open period, so nothing can be added afterwards.
     pub fn close(self) -> ClosedUsagePeriod {
-        ClosedUsagePeriod { contract: self.contract, period: self.period, records: self.records }
+        ClosedUsagePeriod { contract: self.contract, period: self.period, records: self.records, segment: self.segment }
     }
 }
 
@@ -98,6 +119,7 @@ pub struct ClosedUsagePeriod {
     contract: String,
     period: String,
     records: Vec<UsageRecord>,
+    segment: Option<u32>,
 }
 
 impl ClosedUsagePeriod {
@@ -128,16 +150,29 @@ impl ClosedUsagePeriod {
 
     /// Rated amount for one metric, rounded to cents once.
     pub fn rate(&self, pricing: &Pricing, metric: &str) -> Money {
-        rate_quantities(pricing, self.quantity(metric), self.peak_day(metric))
+        rate_quantities(pricing, self.quantity(metric), self.peak_day(metric), self.month_days())
+    }
+
+    /// Days in the calendar month this period belongs to.
+    pub fn month_days(&self) -> u32 {
+        month_days(&self.period)
+    }
+
+    /// Segment number when the month was cut (1, 2, ...); None for the month-end segment.
+    pub fn segment(&self) -> Option<u32> {
+        self.segment
     }
 }
 
 /// Pure rating function: the same code is used to bill and to recompute (C-06).
 /// Tiers are graduated: each tier's units are charged at that tier's price.
-pub fn rate_quantities(pricing: &Pricing, quantity: u64, peak_day: u64) -> Money {
+/// `month_days` is the length of the calendar month the usage belongs to (daily-average pricing).
+pub fn rate_quantities(pricing: &Pricing, quantity: u64, peak_day: u64, month_days: u32) -> Money {
     let raw = match pricing {
         Pricing::Flat { unit_price } => Decimal::from(quantity) * unit_price,
         Pricing::PeakDay { unit_price } => Decimal::from(peak_day) * unit_price,
+        // multiply before dividing so the only rounding is the final one to cents
+        Pricing::DailyAverage { unit_price } => Decimal::from(quantity) * unit_price / Decimal::from(month_days.max(1)),
         Pricing::Tiered { tiers } => {
             let mut total = Decimal::ZERO;
             let mut floor = 0u64;
@@ -191,10 +226,10 @@ mod tests {
 
     #[test]
     fn tiered_rating_is_graduated() {
-        assert_eq!(rate_quantities(&tiered(), 2_000_000, 0), Money::parse("1800.00"));
-        assert_eq!(rate_quantities(&tiered(), 1_200_000, 0), Money::parse("1160.00"));
-        assert_eq!(rate_quantities(&tiered(), 500, 0), Money::parse("0.50"));
-        assert_eq!(rate_quantities(&tiered(), 0, 0), Money::ZERO);
+        assert_eq!(rate_quantities(&tiered(), 2_000_000, 0, 31), Money::parse("1800.00"));
+        assert_eq!(rate_quantities(&tiered(), 1_200_000, 0, 31), Money::parse("1160.00"));
+        assert_eq!(rate_quantities(&tiered(), 500, 0, 31), Money::parse("0.50"));
+        assert_eq!(rate_quantities(&tiered(), 0, 0, 31), Money::ZERO);
     }
 
     #[test]
@@ -209,7 +244,35 @@ mod tests {
     }
 
     #[test]
+    fn daily_average_is_additive_across_segments() {
+        // 1,000 GB kept all of April (30 days) at 0.024 per GB-month is 24.00
+        let price = Pricing::DailyAverage { unit_price: dec!(0.024) };
+        assert_eq!(rate_quantities(&price, 30_000, 1_000, 30), Money::parse("24.00"));
+        // cut after day 10: 10 days + 20 days bill the same total
+        let a = rate_quantities(&price, 10_000, 1_000, 30);
+        let b = rate_quantities(&price, 20_000, 1_000, 30);
+        assert_eq!((a, b, a + b), (Money::parse("8.00"), Money::parse("16.00"), Money::parse("24.00")));
+    }
+
+    #[test]
+    fn segments_keep_their_number_through_close() {
+        let mut p = UsagePeriod::new("K1", "2026-02").into_segment(2);
+        p.add(rec("1", "2026-02-03", 5));
+        let closed = p.close();
+        assert_eq!((closed.segment(), closed.month_days(), closed.quantity("m")), (Some(2), 28, 5));
+        assert_eq!(UsagePeriod::new("K1", "2026-02").close().segment(), None);
+    }
+
+    #[test]
+    fn measure_sums_and_finds_the_peak() {
+        let recs = vec![rec("1", "2026-01-05", 120), rec("2", "2026-01-18", 100), rec("3", "2026-01-18", 80)];
+        assert_eq!(measure(&recs, "m"), (300, 180));
+        assert_eq!(measure(&recs, "other"), (0, 0));
+    }
+
+    #[test]
     fn period_helpers() {
+        assert_eq!(month_days("2028-02"), 29);
         assert_eq!(period_of(d("2026-01-31")), "2026-01");
         assert_eq!(period_bounds("2026-02").unwrap().1, d("2026-02-28"));
         assert_eq!(next_period("2026-12").unwrap(), "2027-01");

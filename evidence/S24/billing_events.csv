@@ -1,0 +1,5 @@
+date,customer,event,reference,amount,detail
+2026-11-01,C1,charge failed,K1-L1-2026-10,620.00,dunning opened; grace until 2026-11-15
+2026-11-01,C2,charge failed,K2-L1-2026-10,372.00,dunning opened; grace until 2026-11-15
+2026-11-06,C1,card charged on retry,K1-L1-2026-10,620.00,CARD-K1-L1-2026-10
+2026-11-16,C2,suspended,K2-L1-2026-10,372.00,grace period ended; charge failed 2026-11-01

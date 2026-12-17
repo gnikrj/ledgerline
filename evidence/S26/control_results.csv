@@ -1,0 +1,23 @@
+control_id,scenario,population,exceptions,result,evidence_file,note
+C-01,S26,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
+C-02,S26,4,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
+C-03,S26,15,0,Pass,journal.csv,debits equal credits on every posted entry
+C-04,S26,62,0,Pass,exceptions.csv,no duplicate event_ids
+C-05,S26,3,0,Pass,exceptions.csv,no duplicate bank lines
+C-06,S26,4,0,Pass,invoices.csv,each usage and commit invoice recomputed from contract pricing
+C-07,S26,62,0,Pass,exceptions.csv,no usage arrived after its period closed
+C-08,S26,6,0,Pass,rollforward_deferred_revenue.csv,"beginning + additions - releases = ending, and ending = GL, for DeferredRevenue, UnbilledReceivable and AR"
+C-09,S26,0,0,Pass,exceptions.csv,0 same-person write-off(s) rejected; 0 valid write-off(s) posted
+C-10,S26,4,0,Pass,aging.csv,"aging, deductions, unapplied cash and invoice register each agree to the GL"
+C-11,S26,0,0,Pass,obligations.csv,"cumulative method: schedules never exceed, and finish exactly at, the allocated price"
+C-12,S26,2,0,Pass,trial_balance.csv,total debits equal total credits at every period end
+C-13,S26,0,0,Pass,ai_log.csv,0 suggestion(s) routed to human review; only in-policy suggestions auto-applied
+C-14,S26,0,0,Pass,ai_log.csv,"every suggestion logged with model, prompt version, confidence, rationale, gate result and outcome"
+C-15,S26,1,0,Pass,EVIDENCE.md,policy 2026-12-01 (controls/ai_policy.json); SHA-256 a76189ddb50e5a89fc3b0124ec4e44d428dd5f291f04b207caec8bdfe73be66b
+C-16,S26,0,0,Pass,ai_log.csv,no auto-applied matches in this scenario
+C-17,S26,0,0,Pass,ai_log.csv,0 review decision(s); none by a policy author
+C-37,S26,0,0,Pass,billing_events.csv,no pay-as-you-go card customer reached a payment threshold
+C-38,S26,1,0,Pass,billing_events.csv,1 disbursement(s) equal invoices less marketplace fees
+C-39,S26,0,0,Pass,promo_ledger.csv,no trial credits
+C-40,S26,0,0,Pass,billing_events.csv,no failed card charges
+C-41,S26,0,0,Pass,invoices.csv,no plan changes

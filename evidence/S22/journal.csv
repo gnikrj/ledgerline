@@ -1,0 +1,37 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-06-14,Accrue usage K1-L1-2026-06-S1,K1-L1-2026-06-S1,UnbilledReceivable,280.00,
+1,2026-06-14,Accrue usage K1-L1-2026-06-S1,K1-L1-2026-06-S1,UsageRevenue,,280.00
+2,2026-06-15,Invoice K1-L1-2026-06-S1,K1-L1-2026-06-S1,AccountsReceivable,280.00,
+2,2026-06-15,Invoice K1-L1-2026-06-S1,K1-L1-2026-06-S1,UnbilledReceivable,,280.00
+3,2026-06-14,Accrue usage K1-L2-2026-06-S1,K1-L2-2026-06-S1,UnbilledReceivable,22.40,
+3,2026-06-14,Accrue usage K1-L2-2026-06-S1,K1-L2-2026-06-S1,UsageRevenue,,22.40
+4,2026-06-15,Invoice K1-L2-2026-06-S1,K1-L2-2026-06-S1,AccountsReceivable,22.40,
+4,2026-06-15,Invoice K1-L2-2026-06-S1,K1-L2-2026-06-S1,UnbilledReceivable,,22.40
+5,2026-06-30,Accrue usage K1-L1-2026-06,K1-L1-2026-06,UnbilledReceivable,440.00,
+5,2026-06-30,Accrue usage K1-L1-2026-06,K1-L1-2026-06,UsageRevenue,,440.00
+6,2026-07-01,Invoice K1-L1-2026-06,K1-L1-2026-06,AccountsReceivable,440.00,
+6,2026-07-01,Invoice K1-L1-2026-06,K1-L1-2026-06,UnbilledReceivable,,440.00
+7,2026-06-30,Accrue usage K1-L2-2026-06,K1-L2-2026-06,UnbilledReceivable,25.60,
+7,2026-06-30,Accrue usage K1-L2-2026-06,K1-L2-2026-06,UsageRevenue,,25.60
+8,2026-07-01,Invoice K1-L2-2026-06,K1-L2-2026-06,AccountsReceivable,25.60,
+8,2026-07-01,Invoice K1-L2-2026-06,K1-L2-2026-06,UnbilledReceivable,,25.60
+9,2026-07-09,Accrue usage K1-L1-2026-07-S1,K1-L1-2026-07-S1,UnbilledReceivable,247.50,
+9,2026-07-09,Accrue usage K1-L1-2026-07-S1,K1-L1-2026-07-S1,UsageRevenue,,247.50
+10,2026-07-10,Invoice K1-L1-2026-07-S1,K1-L1-2026-07-S1,AccountsReceivable,247.50,
+10,2026-07-10,Invoice K1-L1-2026-07-S1,K1-L1-2026-07-S1,UnbilledReceivable,,247.50
+11,2026-07-09,Accrue usage K1-L2-2026-07-S1,K1-L2-2026-07-S1,UnbilledReceivable,13.94,
+11,2026-07-09,Accrue usage K1-L2-2026-07-S1,K1-L2-2026-07-S1,UsageRevenue,,13.94
+12,2026-07-10,Invoice K1-L2-2026-07-S1,K1-L2-2026-07-S1,AccountsReceivable,13.94,
+12,2026-07-10,Invoice K1-L2-2026-07-S1,K1-L2-2026-07-S1,UnbilledReceivable,,13.94
+13,2026-07-15,Cash received P1,P1,Cash,302.40,
+13,2026-07-15,Cash received P1,P1,UnappliedCash,,302.40
+14,2026-07-15,Apply P1,P1,UnappliedCash,302.40,
+14,2026-07-15,Apply P1,P1,AccountsReceivable,,302.40
+15,2026-07-31,Accrue usage K1-L1-2026-07,K1-L1-2026-07,UnbilledReceivable,770.00,
+15,2026-07-31,Accrue usage K1-L1-2026-07,K1-L1-2026-07,UsageRevenue,,770.00
+16,2026-08-01,Invoice K1-L1-2026-07,K1-L1-2026-07,AccountsReceivable,770.00,
+16,2026-08-01,Invoice K1-L1-2026-07,K1-L1-2026-07,UnbilledReceivable,,770.00
+17,2026-07-31,Accrue usage K1-L2-2026-07,K1-L2-2026-07,UnbilledReceivable,34.06,
+17,2026-07-31,Accrue usage K1-L2-2026-07,K1-L2-2026-07,UsageRevenue,,34.06
+18,2026-08-01,Invoice K1-L2-2026-07,K1-L2-2026-07,AccountsReceivable,34.06,
+18,2026-08-01,Invoice K1-L2-2026-07,K1-L2-2026-07,UnbilledReceivable,,34.06

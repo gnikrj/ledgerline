@@ -1,0 +1,4 @@
+date,customer,alert,reference,percent,base,amount
+2026-02-08,C1,committed credits,K1-L1,50,24000.00,12083.14
+2026-02-28,C1,committed credits,K1-L1,75,24000.00,18306.00
+2026-03-11,C1,committed credits,K1-L1,90,24000.00,21710.32

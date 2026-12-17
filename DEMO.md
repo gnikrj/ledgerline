@@ -11,7 +11,7 @@ Two versions: a **3-minute browser demo** in the console, and a **10-minute tech
 Open the console (`/app/` on the site, or the "Open the console" button on the landing page). It's a synthetic company, Northbeam Data, running on the real engine in the browser. The calendar is always the current month, and today is the real date.
 
 **1. The Overview (45 seconds).**
-> "This is an AR and billing desk for a SaaS and data company. Every number comes from the engine replaying a year of contracts, usage, invoices and payments. 17 of 17 controls held, and these are the potential defects they caught."
+> "This is an AR and billing desk for a SaaS and data company. Every number comes from the engine replaying a year of contracts, usage, invoices and payments. 22 of 22 controls held, and these are the potential defects they caught."
 
 Point at the KPI tiles and sparklines (open AR, DSO against an illustrative 45-day target, unapplied cash), then **Needs attention**: an AI match waiting for review, unapplied cash, an invoice past 30 days, a deduction and a credit hold.
 
@@ -48,7 +48,7 @@ Prerequisite: Rust installed, repo cloned.
 ```
 cargo run --release -- run scenarios --out evidence
 ```
-> "20 SaaS and DaaS scenarios: subscriptions, usage tiers, minimum commits, prepaid credits that expire, an upgrade mid-term, data licenses vs data feeds. 103 expected results, matched to the cent."
+> "27 SaaS and DaaS scenarios: subscriptions, usage tiers, minimum commits, prepaid credits that expire, an upgrade mid-term, data licenses vs data feeds, and consumption cloud billing: trials, plan changes mid-month, card thresholds and marketplace payouts. 167 expected results, matched to the cent."
 
 **2. The evidence pack (2 minutes).** Open `evidence/EVIDENCE.md`.
 - **Exceptions the controls caught**: 8 potential defects, each stopped before reaching the ledger.
@@ -83,4 +83,4 @@ Show the four error messages in the matching `.stderr` files.
 - **"Is this production software?"** No. It's a transparent reference model with synthetic data and illustrative policies. The point is the control design and the measurement, not replacing a billing platform.
 - **"Why Rust?"** So the most important controls are structural rather than procedural: they can't be skipped, only satisfied.
 - **"Where does AI fit?"** Rules first; AI only for the residue, such as messy remittances; it proposes, the engine's controls decide, and every suggestion is logged with model and prompt version. Aligned with COSO (2026) on internal control over generative AI.
-- **"How do you know the numbers are right?"** Every scenario's expected values were computed by hand, with the arithmetic in the scenario file, and the engine had to match all 103.
+- **"How do you know the numbers are right?"** Every scenario's expected values were computed by hand, with the arithmetic in the scenario file, and the engine had to match all 167.

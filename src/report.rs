@@ -147,11 +147,12 @@ fn t_invoices(run: &Run) -> Table {
                 i.deduction.to_string(),
                 i.credited.to_string(),
                 i.written_off.to_string(),
+                run.payer.get(v.id()).copied().unwrap_or("invoice").into(),
             ]
         })
         .collect();
     tbl(
-        &["invoice", "contract", "line", "customer", "source", "invoice_date", "due_date", "billing_trigger", "amount", "prepaid_credit_applied", "open_ar", "open_deduction", "credited", "written_off"],
+        &["invoice", "contract", "line", "customer", "source", "invoice_date", "due_date", "billing_trigger", "amount", "prepaid_credit_applied", "open_ar", "open_deduction", "credited", "written_off", "payer"],
         rows,
     )
 }
@@ -274,6 +275,29 @@ fn t_contracts(a: &Assessment) -> Table {
     tbl(&["contract", "customer", "status", "signed", "start", "end", "fixed_value", "lines"], rows)
 }
 
+fn t_promo(run: &Run) -> Table {
+    let rows = run.promo_ledger.iter().map(|r| vec![s(r.date), r.contract.clone(), r.line.clone(), r.event.into(), r.amount.to_string(), r.reference.clone()]).collect();
+    tbl(&["date", "contract", "line", "event", "amount", "reference"], rows)
+}
+
+fn t_alerts(run: &Run) -> Table {
+    let rows = run
+        .alerts
+        .iter()
+        .map(|r| vec![s(r.date), r.customer.clone(), r.alert.into(), r.reference.clone(), r.pct.to_string(), r.base.to_string(), r.amount.to_string()])
+        .collect();
+    tbl(&["date", "customer", "alert", "reference", "percent", "base", "amount"], rows)
+}
+
+fn t_billing_events(run: &Run) -> Table {
+    let rows = run
+        .billing_log
+        .iter()
+        .map(|r| vec![s(r.date), r.customer.clone(), r.event.into(), r.reference.clone(), r.amount.to_string(), r.detail.clone()])
+        .collect();
+    tbl(&["date", "customer", "event", "reference", "amount", "detail"], rows)
+}
+
 fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
     let r = &a.run;
     vec![
@@ -293,6 +317,9 @@ fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
         ("obligations.csv", t_obligations(r)),
         ("payments.csv", t_payments(a)),
         ("contracts.csv", t_contracts(a)),
+        ("promo_ledger.csv", t_promo(r)),
+        ("alerts.csv", t_alerts(r)),
+        ("billing_events.csv", t_billing_events(r)),
     ]
 }
 
@@ -555,7 +582,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
     o.push_str(&format!("\n{}", walkthrough(items)));
 
     let _ = writeln!(o, "## Files\n");
-    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
+    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, promo_ledger.csv, alerts.csv, billing_events.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
     o
 }
 

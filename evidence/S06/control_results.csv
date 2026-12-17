@@ -16,3 +16,8 @@ C-14,S06,0,0,Pass,ai_log.csv,"every suggestion logged with model, prompt version
 C-15,S06,1,0,Pass,EVIDENCE.md,policy 2026-12-01 (controls/ai_policy.json); SHA-256 a76189ddb50e5a89fc3b0124ec4e44d428dd5f291f04b207caec8bdfe73be66b
 C-16,S06,0,0,Pass,ai_log.csv,no auto-applied matches in this scenario
 C-17,S06,0,0,Pass,ai_log.csv,0 review decision(s); none by a policy author
+C-37,S06,0,0,Pass,billing_events.csv,no pay-as-you-go card customer reached a payment threshold
+C-38,S06,0,0,Pass,billing_events.csv,no marketplace disbursements
+C-39,S06,0,0,Pass,promo_ledger.csv,no trial credits
+C-40,S06,0,0,Pass,billing_events.csv,no failed card charges
+C-41,S06,0,0,Pass,invoices.csv,no plan changes

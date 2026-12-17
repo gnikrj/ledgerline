@@ -35,3 +35,22 @@ S20,C2,K2-L1-2026-02,2026-02-28,2026-03-30,1,1-30,1500.00,false,Send friendly re
 S20,C3,K3-L1-2026-03,2026-03-01,2026-03-31,0,Current,3000.00,false,None; not yet due
 S20,C2,K2-L1-2026-03,2026-03-31,2026-04-30,-30,Current,1000.00,false,None; not yet due
 S20,TOTAL,,,,,,8500.00,,agrees to GL AccountsReceivable
+S21,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S22,C1,K1-L1-2026-06,2026-07-01,2026-07-31,1,1-30,440.00,false,Send friendly reminder
+S22,C1,K1-L2-2026-06,2026-07-01,2026-07-31,1,1-30,25.60,false,Send friendly reminder
+S22,C1,K1-L1-2026-07-S1,2026-07-10,2026-08-09,-8,Current,247.50,false,None; not yet due
+S22,C1,K1-L2-2026-07-S1,2026-07-10,2026-08-09,-8,Current,13.94,false,None; not yet due
+S22,C1,K1-L1-2026-07,2026-08-01,2026-08-31,-30,Current,770.00,false,None; not yet due
+S22,C1,K1-L2-2026-07,2026-08-01,2026-08-31,-30,Current,34.06,false,None; not yet due
+S22,TOTAL,,,,,,1531.10,,agrees to GL AccountsReceivable
+S23,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S24,C2,K2-L1-2026-10,2026-11-01,2026-11-01,29,1-30,372.00,false,Send friendly reminder
+S24,TOTAL,,,,,,372.00,,agrees to GL AccountsReceivable
+S25,C1,K1-L3-2026-03,2026-04-01,2026-05-06,-1,Current,97.40,false,None; not yet due
+S25,C1,K1-L2-2026-04,2026-05-01,2026-06-05,-31,Current,8820.00,false,None; not yet due
+S25,C1,K1-L3-2026-04,2026-05-01,2026-06-05,-31,Current,480.00,false,None; not yet due
+S25,TOTAL,,,,,,9397.40,,agrees to GL AccountsReceivable
+S26,TOTAL,,,,,,0.00,,agrees to GL AccountsReceivable
+S27,C1,K1-L2-2026-11,2026-12-01,2026-12-31,-30,Current,1135.00,false,None; not yet due
+S27,C1,K1-L3-2026-11,2026-12-01,2026-12-31,-30,Current,120.00,false,None; not yet due
+S27,TOTAL,,,,,,1255.00,,agrees to GL AccountsReceivable

@@ -1,0 +1,3 @@
+date,kind,control,reference,detail
+2026-01-01,note,,,"K1: marketplace-billed, end-customer credit limit not applied"
+2026-05-05,control exception caught,C-38,AWS-2026-05,AWS paid 3700.00; invoices less fees come to 3783.00 (short by 83.00); difference left in AR or unapplied

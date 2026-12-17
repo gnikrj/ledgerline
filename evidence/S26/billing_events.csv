@@ -1,0 +1,7 @@
+date,customer,event,reference,amount,detail
+2026-07-20,C1,marketplace fee accrued,K1-L1-2026-07-S1,25.08,GCP fee 3.0% of 836.00
+2026-07-20,C1,marketplace fee accrued,K1-L2-2026-07-S1,0.44,GCP fee 3.0% of 14.71
+2026-07-20,C1,payment method change,marketplace -> card,0.00,usage before 2026-07-20 billed to marketplace: K1-L1-2026-07-S1 K1-L2-2026-07-S1
+2026-08-01,C1,card charged,K1-L1-2026-07,528.00,CARD-K1-L1-2026-07
+2026-08-01,C1,card charged,K1-L2-2026-07,9.29,CARD-K1-L2-2026-07
+2026-08-05,marketplace:GCP,marketplace disbursement,GCP-2026-08,825.19,"net of fees; AR relieved 850.71, fees settled 25.52"

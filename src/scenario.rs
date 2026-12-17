@@ -72,6 +72,52 @@ pub struct CustomerDef {
     #[serde(deserialize_with = "lenient_money")]
     pub credit_limit: Money,
     pub terms: String,
+    /// How the customer pays (section 14.4). Defaults to v1 behaviour: invoice on net terms.
+    #[serde(default)]
+    pub payment_method: PaymentMethod,
+    #[serde(default)]
+    pub marketplace: Option<MarketplaceDef>,
+    /// A marketplace org may keep a card that is charged only if the marketplace cannot be billed.
+    #[serde(default)]
+    pub backup_card: bool,
+    /// Spend alert amount per billing period (notifications only, section 14.6).
+    #[serde(default, deserialize_with = "lenient_money_opt")]
+    pub spend_alert: Option<Money>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PaymentMethod {
+    #[default]
+    Invoice,
+    Card,
+    Marketplace,
+}
+
+impl PaymentMethod {
+    pub fn name(self) -> &'static str {
+        match self {
+            PaymentMethod::Invoice => "invoice",
+            PaymentMethod::Card => "card",
+            PaymentMethod::Marketplace => "marketplace",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct MarketplaceDef {
+    /// "AWS", "GCP" or "Azure".
+    pub name: String,
+    /// The marketplace's fee as a percentage of each invoice, e.g. "3.0".
+    #[serde(deserialize_with = "lenient_decimal")]
+    pub fee_pct: Decimal,
+    /// Day of the following month the marketplace pays the seller.
+    #[serde(default = "default_disbursement_day")]
+    pub disbursement_day: u32,
+}
+
+fn default_disbursement_day() -> u32 {
+    5
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -94,6 +140,8 @@ pub enum LineKind {
     Services,
     DataLicense,
     DataAccess,
+    /// Free trial credits: never invoiced, no revenue on covered usage, no breakage (section 14.3).
+    PromoCredits,
 }
 
 impl LineKind {
@@ -106,12 +154,13 @@ impl LineKind {
             LineKind::Services => "services",
             LineKind::DataLicense => "data_license",
             LineKind::DataAccess => "data_access",
+            LineKind::PromoCredits => "promo_credits",
         }
     }
 
     /// Fixed-fee lines carry a stated price for the whole term (or deliverable).
     pub fn is_fixed_fee(self) -> bool {
-        !matches!(self, LineKind::Usage | LineKind::Commit)
+        !matches!(self, LineKind::Usage | LineKind::Commit | LineKind::PromoCredits)
     }
 
     /// Lines that take part in ASC 606 step 4 reallocation by standalone selling price.
@@ -156,16 +205,19 @@ pub struct LineDef {
     pub expires: Option<NaiveDate>,
     #[serde(default, deserialize_with = "lenient_money_opt")]
     pub ssp: Option<Money>,
+    /// Plan name for usage lines (Basic, Scale, Enterprise). Display only; pricing carries the rates.
+    #[serde(default)]
+    pub plan: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct Tier {
     pub up_to: Option<u64>,
     #[serde(deserialize_with = "lenient_decimal")]
     pub unit_price: Decimal,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Pricing {
     Flat {
@@ -176,6 +228,11 @@ pub enum Pricing {
         tiers: Vec<Tier>,
     },
     PeakDay {
+        #[serde(deserialize_with = "lenient_decimal")]
+        unit_price: Decimal,
+    },
+    /// Storage-style metering: one reading per day; amount = sum of readings / days in month x unit_price.
+    DailyAverage {
         #[serde(deserialize_with = "lenient_decimal")]
         unit_price: Decimal,
     },
@@ -294,6 +351,35 @@ pub enum EventKind {
         decision: Decision,
         reviewer: String,
     },
+    /// Prospective plan change for a usage line (section 14.2).
+    ChangePlan {
+        contract: String,
+        line: String,
+        effective: NaiveDate,
+        plan: String,
+        pricing: Pricing,
+    },
+    /// The card charge for an invoice failed (section 14.4).
+    ChargeFailed {
+        invoice: String,
+    },
+    /// A retried card charge for a failed invoice succeeds.
+    ChargeRetry {
+        invoice: String,
+    },
+    /// A marketplace pays the seller for invoices it billed, net of its fee.
+    MarketplaceDisbursement {
+        payment_id: String,
+        marketplace: String,
+        #[serde(deserialize_with = "lenient_money")]
+        amount: Money,
+        invoices: Vec<String>,
+    },
+    ChangePaymentMethod {
+        customer: String,
+        to: PaymentMethod,
+        effective: NaiveDate,
+    },
 }
 
 impl EventKind {
@@ -315,6 +401,11 @@ impl EventKind {
             EventKind::Sign { .. } => "sign",
             EventKind::AiSuggestion { .. } => "ai_suggestion",
             EventKind::Review { .. } => "review",
+            EventKind::ChangePlan { .. } => "change_plan",
+            EventKind::ChargeFailed { .. } => "charge_failed",
+            EventKind::ChargeRetry { .. } => "charge_retry",
+            EventKind::MarketplaceDisbursement { .. } => "marketplace_disbursement",
+            EventKind::ChangePaymentMethod { .. } => "change_payment_method",
         }
     }
 }
@@ -411,7 +502,7 @@ impl Scenario {
                         need(l.metric.is_some(), "metric", &mut problems);
                         need(l.pricing.is_some(), "pricing", &mut problems);
                     }
-                    LineKind::PrepaidCredits => {
+                    LineKind::PrepaidCredits | LineKind::PromoCredits => {
                         need(l.amount.is_some(), "amount", &mut problems);
                         need(l.expires.is_some(), "expires", &mut problems);
                     }
@@ -424,6 +515,9 @@ impl Scenario {
         for c in &self.customers {
             if crate::billing::PaymentTerms::parse(&c.terms).is_none() {
                 problems.push(format!("customer {} has terms {:?}; expected \"net N\"", c.id, c.terms));
+            }
+            if c.payment_method == PaymentMethod::Marketplace && c.marketplace.is_none() {
+                problems.push(format!("customer {} pays by marketplace but has no marketplace block", c.id));
             }
         }
         if problems.is_empty() {

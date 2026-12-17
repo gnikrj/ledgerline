@@ -102,3 +102,67 @@ S20,UsageRevenue at 2026-03-31,4500.00,4500.00,Pass
 S20,contract K1 status,active,active,Pass
 S20,contract K2 status,active,active,Pass
 S20,contract K3 status,active,active,Pass
+S21,UsageRevenue at 2026-03-31,0.00,0.00,Pass
+S21,invoice K1-L2-2026-04-S1 total,38.52,38.52,Pass
+S21,invoice K1-L3-2026-04-S1 total,3.20,3.20,Pass
+S21,invoice K1-L2-2026-04 total,242.00,242.00,Pass
+S21,invoice K1-L3-2026-04 total,8.80,8.80,Pass
+S21,UsageRevenue at 2026-05-01,292.52,292.52,Pass
+S21,BreakageRevenue at 2026-05-01,0.00,0.00,Pass
+S21,Cash at 2026-05-01,292.52,292.52,Pass
+S21,AccountsReceivable at 2026-05-01,0.00,0.00,Pass
+S21,C-39 exceptions,0,0,Pass
+S22,invoice K1-L1-2026-06-S1 total,280.00,280.00,Pass
+S22,invoice K1-L2-2026-06-S1 total,22.40,22.40,Pass
+S22,invoice K1-L1-2026-06 total,440.00,440.00,Pass
+S22,invoice K1-L2-2026-06 total,25.60,25.60,Pass
+S22,UsageRevenue at 2026-06-30,768.00,768.00,Pass
+S22,invoice K1-L1-2026-07-S1 total,247.50,247.50,Pass
+S22,invoice K1-L2-2026-07-S1 total,13.94,13.94,Pass
+S22,invoice K1-L1-2026-07 total,770.00,770.00,Pass
+S22,invoice K1-L2-2026-07 total,34.06,34.06,Pass
+S22,UsageRevenue at 2026-08-01,1833.50,1833.50,Pass
+S22,AccountsReceivable at 2026-08-01,1531.10,1531.10,Pass
+S22,C-41 exceptions,1,1,Pass
+S23,invoice K1-L1-2026-09-S1 total,1100.00,1100.00,Pass
+S23,invoice K1-L1-2026-09-S2 total,5500.00,5500.00,Pass
+S23,invoice K1-L1-2026-09 total,6600.00,6600.00,Pass
+S23,UsageRevenue at 2026-10-01,13200.00,13200.00,Pass
+S23,Cash at 2026-10-01,13200.00,13200.00,Pass
+S23,AccountsReceivable at 2026-10-01,0.00,0.00,Pass
+S24,invoice K1-L1-2026-10 total,620.00,620.00,Pass
+S24,invoice K2-L1-2026-10 total,372.00,372.00,Pass
+S24,Cash at 2026-11-30,620.00,620.00,Pass
+S24,AccountsReceivable at 2026-11-30,372.00,372.00,Pass
+S24,C-40 exceptions,1,1,Pass
+S24,contract K1 status,active,active,Pass
+S24,contract K2 status,suspended,suspended,Pass
+S25,invoice K1-L1-2026-01 total,24000.00,24000.00,Pass
+S25,DeferredRevenue at 2026-02-28,5694.00,5694.00,Pass
+S25,invoice K1-L2-2026-03 total,3420.00,3420.00,Pass
+S25,invoice K1-L3-2026-03 total,480.00,480.00,Pass
+S25,invoice K1-L2-2026-04 total,8820.00,8820.00,Pass
+S25,UsageRevenue at 2026-05-05,37200.00,37200.00,Pass
+S25,MarketplaceFees at 2026-05-05,1116.00,1116.00,Pass
+S25,AccruedMarketplaceFees at 2026-05-05,293.40,293.40,Pass
+S25,Cash at 2026-05-05,26980.00,26980.00,Pass
+S25,AccountsReceivable at 2026-05-05,9397.40,9397.40,Pass
+S25,C-38 exceptions,1,1,Pass
+S25,contract K1 status,active,active,Pass
+S26,invoice K1-L1-2026-07-S1 total,836.00,836.00,Pass
+S26,invoice K1-L2-2026-07-S1 total,14.71,14.71,Pass
+S26,invoice K1-L1-2026-07 total,528.00,528.00,Pass
+S26,invoice K1-L2-2026-07 total,9.29,9.29,Pass
+S26,UsageRevenue at 2026-08-05,1388.00,1388.00,Pass
+S26,MarketplaceFees at 2026-08-05,25.52,25.52,Pass
+S26,AccruedMarketplaceFees at 2026-08-05,0.00,0.00,Pass
+S26,Cash at 2026-08-05,1362.48,1362.48,Pass
+S26,AccountsReceivable at 2026-08-05,0.00,0.00,Pass
+S26,C-38 exceptions,0,0,Pass
+S27,invoice K1-L1-2026-10 total,3000.00,3000.00,Pass
+S27,DeferredRevenue at 2026-10-31,1175.00,1175.00,Pass
+S27,invoice K1-L2-2026-11 total,1135.00,1135.00,Pass
+S27,invoice K1-L3-2026-11 total,120.00,120.00,Pass
+S27,UsageRevenue at 2026-12-01,4255.00,4255.00,Pass
+S27,DeferredRevenue at 2026-12-01,0.00,0.00,Pass
+S27,AccountsReceivable at 2026-12-01,1255.00,1255.00,Pass

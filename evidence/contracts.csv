@@ -23,3 +23,11 @@ S19,K2,C1,active,2026-01-06,2026-01-06,2027-01-05,72000.00,L1 subscription 72000
 S20,K1,C1,active,2026-01-01,2026-01-01,2026-12-31,12000.00,L1 subscription 12000.00
 S20,K2,C2,active,2026-01-01,2026-01-01,2026-12-31,0.00,L1 usage queries
 S20,K3,C3,active,2026-01-01,2026-01-01,2026-03-31,9000.00,L1 subscription 9000.00
+S21,K1,C1,active,2026-03-10,2026-03-10,2027-03-09,0.00,L1 promo_credits 300.00; L2 usage compute_minutes; L3 usage storage_gb
+S22,K1,C1,active,2026-06-01,2026-06-01,2027-05-31,0.00,L1 usage compute_minutes; L2 usage storage_gb
+S23,K1,C1,active,2026-09-01,2026-09-01,2027-08-31,0.00,L1 usage compute_minutes
+S24,K1,C1,active,2026-10-01,2026-10-01,2027-09-30,0.00,L1 usage compute_minutes
+S24,K2,C2,suspended,2026-10-01,2026-10-01,2027-09-30,0.00,L1 usage compute_minutes
+S25,K1,C1,active,2026-01-01,2026-01-01,2026-12-31,24000.00,L1 prepaid_credits 24000.00; L2 usage compute_minutes; L3 usage storage_gb
+S26,K1,C1,active,2026-07-01,2026-07-01,2027-06-30,0.00,L1 usage compute_minutes; L2 usage storage_gb
+S27,K1,C1,active,2026-10-01,2026-10-01,2027-09-30,3000.00,L1 prepaid_credits 3000.00; L2 usage compute_minutes; L3 usage storage_gb

@@ -42,7 +42,7 @@ const onlyBaselineCatches = (M) => M.caught.length === 1 + M.ai.filter((r) => r.
 const base = play("Baseline: Northbeam Data on " + TODAY, []);
 {
   const { M, out } = base;
-  check("17 controls, all held", out.summary.controls_total === 17 && out.summary.controls_failed === 0);
+  check("22 controls, all held", out.summary.controls_total === 22 && out.summary.controls_failed === 0);
   check("a year of history: 12 closed months (Mar 2025 to Feb 2026), March 2026 open", M.months.length === 13 && M.months[0].month === "2025-03" && M.months.slice(0, 12).every((m) => m.status === "closed") && M.months[12].status === "open", M.months.map((m) => m.status).join());
   check("an invoice is more than 30 days past due", M.pastDue.some((r) => Number(r.days_past_due) > 30), JSON.stringify(M.pastDue.map((r) => r.days_past_due)));
   check("a short-pay with a reason sits in deductions", M.T.invoices.some((i) => A.cents(i.open_deduction) > 0) && M.T.exceptions.some((e) => /short-pay/.test(e.detail) && /Credit for the Feb 12 outage/.test(e.detail)));

@@ -1,0 +1,6 @@
+date,customer,event,reference,amount,detail
+2026-09-05,C1,threshold invoice,K1-L1-2026-09-S1,1100.00,uninvoiced usage reached the 1000.00 threshold
+2026-09-05,C1,card charged,K1-L1-2026-09-S1,1100.00,CARD-K1-L1-2026-09-S1
+2026-09-18,C1,threshold invoice,K1-L1-2026-09-S2,5500.00,uninvoiced usage reached the 5000.00 threshold
+2026-09-18,C1,card charged,K1-L1-2026-09-S2,5500.00,CARD-K1-L1-2026-09-S2
+2026-10-01,C1,card charged,K1-L1-2026-09,6600.00,CARD-K1-L1-2026-09

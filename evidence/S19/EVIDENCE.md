@@ -34,6 +34,11 @@ Bluebird Networks has two open annual invoices: K1-L1-2026-01 = 4200.00 and K2-L
 | C-15 AI policy change management | 1 | 0 | Pass | policy 2026-12-01 (controls/ai_policy.json); SHA-256 a76189ddb50e5a89fc3b0124ec4e44d428dd5f291f04b207caec8bdfe73be66b |
 | C-16 AI accuracy monitoring | 0 | 0 | Pass | no auto-applied matches in this scenario |
 | C-17 AI policy segregation of duties | 2 | 0 | Pass | 2 review decision(s); none by a policy author |
+| C-37 Threshold invoicing completeness | 0 | 0 | Pass | no pay-as-you-go card customer reached a payment threshold |
+| C-38 Marketplace disbursement reconciliation | 0 | 0 | Pass | no marketplace disbursements |
+| C-39 Trial credits: no invoice, revenue or breakage | 0 | 0 | Pass | no trial credits |
+| C-40 Card dunning within the grace period | 0 | 0 | Pass | no failed card charges |
+| C-41 Plan changes are prospective | 0 | 0 | Pass | no plan changes |
 
 ## Trial balance and balances at 2026-02-28
 

@@ -1,0 +1,8 @@
+customer,invoice,invoice_date,due_date,days_past_due,bucket,amount,disputed,next_action
+C1,K1-L1-2026-06,2026-07-01,2026-07-31,1,1-30,440.00,false,Send friendly reminder
+C1,K1-L2-2026-06,2026-07-01,2026-07-31,1,1-30,25.60,false,Send friendly reminder
+C1,K1-L1-2026-07-S1,2026-07-10,2026-08-09,-8,Current,247.50,false,None; not yet due
+C1,K1-L2-2026-07-S1,2026-07-10,2026-08-09,-8,Current,13.94,false,None; not yet due
+C1,K1-L1-2026-07,2026-08-01,2026-08-31,-30,Current,770.00,false,None; not yet due
+C1,K1-L2-2026-07,2026-08-01,2026-08-31,-30,Current,34.06,false,None; not yet due
+TOTAL,,,,,,1531.10,,agrees to GL AccountsReceivable

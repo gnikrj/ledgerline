@@ -1,0 +1,8 @@
+check,expected,actual,status
+invoice K1-L1-2026-10 total,3000.00,3000.00,Pass
+DeferredRevenue at 2026-10-31,1175.00,1175.00,Pass
+invoice K1-L2-2026-11 total,1135.00,1135.00,Pass
+invoice K1-L3-2026-11 total,120.00,120.00,Pass
+UsageRevenue at 2026-12-01,4255.00,4255.00,Pass
+DeferredRevenue at 2026-12-01,0.00,0.00,Pass
+AccountsReceivable at 2026-12-01,1255.00,1255.00,Pass

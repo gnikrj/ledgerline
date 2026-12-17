@@ -1,0 +1,9 @@
+period,line_item,amount
+2026-10,beginning balance,0.00
+2026-10,ending balance (subledger),0.00
+2026-10,ending balance (GL),0.00
+2026-10,difference,0.00
+to 2026-11-30,beginning balance,0.00
+to 2026-11-30,ending balance (subledger),0.00
+to 2026-11-30,ending balance (GL),0.00
+to 2026-11-30,difference,0.00

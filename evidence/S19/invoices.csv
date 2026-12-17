@@ -1,3 +1,3 @@
-invoice,contract,line,customer,source,invoice_date,due_date,billing_trigger,amount,prepaid_credit_applied,open_ar,open_deduction,credited,written_off
-K1-L1-2026-01,K1,L1,C1,schedule,2026-01-05,2026-02-04,2026-01-05,4200.00,0.00,0.00,0.00,0.00,0.00
-K2-L1-2026-01,K2,L1,C1,schedule,2026-01-06,2026-02-05,2026-01-06,72000.00,0.00,72000.00,0.00,0.00,0.00
+invoice,contract,line,customer,source,invoice_date,due_date,billing_trigger,amount,prepaid_credit_applied,open_ar,open_deduction,credited,written_off,payer
+K1-L1-2026-01,K1,L1,C1,schedule,2026-01-05,2026-02-04,2026-01-05,4200.00,0.00,0.00,0.00,0.00,0.00,invoice
+K2-L1-2026-01,K2,L1,C1,schedule,2026-01-06,2026-02-05,2026-01-06,72000.00,0.00,72000.00,0.00,0.00,0.00,invoice

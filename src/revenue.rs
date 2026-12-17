@@ -179,6 +179,8 @@ pub struct CreditPool {
     pub balance: Money,
     pub expires: NaiveDate,
     pub expired: bool,
+    /// Free trial credits (no cash received): no revenue when drawn, no breakage at expiry.
+    pub promo: bool,
 }
 
 impl CreditPool {
@@ -274,7 +276,7 @@ mod tests {
 
     #[test]
     fn credit_pool_draw_and_breakage() {
-        let mut p = CreditPool { line: "L1".into(), funded: Money::parse("100"), balance: Money::parse("100"), expires: d("2026-03-31"), expired: false };
+        let mut p = CreditPool { line: "L1".into(), funded: Money::parse("100"), balance: Money::parse("100"), expires: d("2026-03-31"), expired: false, promo: false };
         assert_eq!(p.draw(Money::parse("30")), Money::parse("30"));
         assert_eq!(p.draw(Money::parse("100")), Money::parse("70"));
         assert_eq!(p.expire(), Money::ZERO);

@@ -1,0 +1,11 @@
+check,expected,actual,status
+UsageRevenue at 2026-03-31,0.00,0.00,Pass
+invoice K1-L2-2026-04-S1 total,38.52,38.52,Pass
+invoice K1-L3-2026-04-S1 total,3.20,3.20,Pass
+invoice K1-L2-2026-04 total,242.00,242.00,Pass
+invoice K1-L3-2026-04 total,8.80,8.80,Pass
+UsageRevenue at 2026-05-01,292.52,292.52,Pass
+BreakageRevenue at 2026-05-01,0.00,0.00,Pass
+Cash at 2026-05-01,292.52,292.52,Pass
+AccountsReceivable at 2026-05-01,0.00,0.00,Pass
+C-39 exceptions,0,0,Pass

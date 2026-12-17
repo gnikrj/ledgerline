@@ -1,0 +1,4 @@
+stage,started,completed,still_open,avg_wip,throughput_per_day,implied_cycle_days,measured_cycle_days
+billing lag (trigger to invoice),5,5,0,0.03,0.04,0.80,0.80
+days to pay (invoice to first cash),5,3,2,0.89,0.02,37.00,34.33
+days to apply (cash received to applied),2,2,0,0.00,0.02,0.00,0.00

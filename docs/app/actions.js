@@ -87,6 +87,8 @@
     "C-09": "Write-off poster is not the approver", "C-10": "Reports tie to the GL", "C-11": "Ratable schedules sum exactly",
     "C-12": "Trial balance ties at period end", "C-13": "AI auto-apply gate", "C-14": "AI audit trail",
     "C-15": "AI policy change approved", "C-16": "AI accuracy monitored", "C-17": "AI reviewer is not the policy changer",
+    "C-37": "Card thresholds invoiced", "C-38": "Marketplace payouts reconciled", "C-39": "Trial credits earn no revenue",
+    "C-40": "Failed card charges followed up", "C-41": "Plan changes apply going forward",
   };
   A.COMPILER_ENFORCED = ["C-01", "C-02", "C-03", "C-05"];
   A.STREAMS = [

@@ -275,3 +275,202 @@ S20,23,2026-03-31,Invoice K2-L1-2026-03,K2-L1-2026-03,AccountsReceivable,1000.00
 S20,23,2026-03-31,Invoice K2-L1-2026-03,K2-L1-2026-03,UnbilledReceivable,,1000.00
 S20,24,2026-03-31,Recognize revenue K3-L1,K3-L1,DeferredRevenue,3100.00,
 S20,24,2026-03-31,Recognize revenue K3-L1,K3-L1,SubscriptionRevenue,,3100.00
+S21,1,2026-04-08,Accrue usage K1-L2-2026-04-S1,K1-L2-2026-04-S1,UnbilledReceivable,38.52,
+S21,1,2026-04-08,Accrue usage K1-L2-2026-04-S1,K1-L2-2026-04-S1,UsageRevenue,,38.52
+S21,2,2026-04-09,Invoice K1-L2-2026-04-S1,K1-L2-2026-04-S1,AccountsReceivable,38.52,
+S21,2,2026-04-09,Invoice K1-L2-2026-04-S1,K1-L2-2026-04-S1,UnbilledReceivable,,38.52
+S21,3,2026-04-08,Accrue usage K1-L3-2026-04-S1,K1-L3-2026-04-S1,UnbilledReceivable,3.20,
+S21,3,2026-04-08,Accrue usage K1-L3-2026-04-S1,K1-L3-2026-04-S1,UsageRevenue,,3.20
+S21,4,2026-04-09,Invoice K1-L3-2026-04-S1,K1-L3-2026-04-S1,AccountsReceivable,3.20,
+S21,4,2026-04-09,Invoice K1-L3-2026-04-S1,K1-L3-2026-04-S1,UnbilledReceivable,,3.20
+S21,5,2026-04-09,Cash received CARD-K1-L2-2026-04-S1,CARD-K1-L2-2026-04-S1,Cash,38.52,
+S21,5,2026-04-09,Cash received CARD-K1-L2-2026-04-S1,CARD-K1-L2-2026-04-S1,UnappliedCash,,38.52
+S21,6,2026-04-09,Apply CARD-K1-L2-2026-04-S1,CARD-K1-L2-2026-04-S1,UnappliedCash,38.52,
+S21,6,2026-04-09,Apply CARD-K1-L2-2026-04-S1,CARD-K1-L2-2026-04-S1,AccountsReceivable,,38.52
+S21,7,2026-04-09,Cash received CARD-K1-L3-2026-04-S1,CARD-K1-L3-2026-04-S1,Cash,3.20,
+S21,7,2026-04-09,Cash received CARD-K1-L3-2026-04-S1,CARD-K1-L3-2026-04-S1,UnappliedCash,,3.20
+S21,8,2026-04-09,Apply CARD-K1-L3-2026-04-S1,CARD-K1-L3-2026-04-S1,UnappliedCash,3.20,
+S21,8,2026-04-09,Apply CARD-K1-L3-2026-04-S1,CARD-K1-L3-2026-04-S1,AccountsReceivable,,3.20
+S21,9,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,242.00,
+S21,9,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UsageRevenue,,242.00
+S21,10,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,AccountsReceivable,242.00,
+S21,10,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,,242.00
+S21,11,2026-04-30,Accrue usage K1-L3-2026-04,K1-L3-2026-04,UnbilledReceivable,8.80,
+S21,11,2026-04-30,Accrue usage K1-L3-2026-04,K1-L3-2026-04,UsageRevenue,,8.80
+S21,12,2026-05-01,Invoice K1-L3-2026-04,K1-L3-2026-04,AccountsReceivable,8.80,
+S21,12,2026-05-01,Invoice K1-L3-2026-04,K1-L3-2026-04,UnbilledReceivable,,8.80
+S21,13,2026-05-01,Cash received CARD-K1-L2-2026-04,CARD-K1-L2-2026-04,Cash,242.00,
+S21,13,2026-05-01,Cash received CARD-K1-L2-2026-04,CARD-K1-L2-2026-04,UnappliedCash,,242.00
+S21,14,2026-05-01,Apply CARD-K1-L2-2026-04,CARD-K1-L2-2026-04,UnappliedCash,242.00,
+S21,14,2026-05-01,Apply CARD-K1-L2-2026-04,CARD-K1-L2-2026-04,AccountsReceivable,,242.00
+S21,15,2026-05-01,Cash received CARD-K1-L3-2026-04,CARD-K1-L3-2026-04,Cash,8.80,
+S21,15,2026-05-01,Cash received CARD-K1-L3-2026-04,CARD-K1-L3-2026-04,UnappliedCash,,8.80
+S21,16,2026-05-01,Apply CARD-K1-L3-2026-04,CARD-K1-L3-2026-04,UnappliedCash,8.80,
+S21,16,2026-05-01,Apply CARD-K1-L3-2026-04,CARD-K1-L3-2026-04,AccountsReceivable,,8.80
+S22,1,2026-06-14,Accrue usage K1-L1-2026-06-S1,K1-L1-2026-06-S1,UnbilledReceivable,280.00,
+S22,1,2026-06-14,Accrue usage K1-L1-2026-06-S1,K1-L1-2026-06-S1,UsageRevenue,,280.00
+S22,2,2026-06-15,Invoice K1-L1-2026-06-S1,K1-L1-2026-06-S1,AccountsReceivable,280.00,
+S22,2,2026-06-15,Invoice K1-L1-2026-06-S1,K1-L1-2026-06-S1,UnbilledReceivable,,280.00
+S22,3,2026-06-14,Accrue usage K1-L2-2026-06-S1,K1-L2-2026-06-S1,UnbilledReceivable,22.40,
+S22,3,2026-06-14,Accrue usage K1-L2-2026-06-S1,K1-L2-2026-06-S1,UsageRevenue,,22.40
+S22,4,2026-06-15,Invoice K1-L2-2026-06-S1,K1-L2-2026-06-S1,AccountsReceivable,22.40,
+S22,4,2026-06-15,Invoice K1-L2-2026-06-S1,K1-L2-2026-06-S1,UnbilledReceivable,,22.40
+S22,5,2026-06-30,Accrue usage K1-L1-2026-06,K1-L1-2026-06,UnbilledReceivable,440.00,
+S22,5,2026-06-30,Accrue usage K1-L1-2026-06,K1-L1-2026-06,UsageRevenue,,440.00
+S22,6,2026-07-01,Invoice K1-L1-2026-06,K1-L1-2026-06,AccountsReceivable,440.00,
+S22,6,2026-07-01,Invoice K1-L1-2026-06,K1-L1-2026-06,UnbilledReceivable,,440.00
+S22,7,2026-06-30,Accrue usage K1-L2-2026-06,K1-L2-2026-06,UnbilledReceivable,25.60,
+S22,7,2026-06-30,Accrue usage K1-L2-2026-06,K1-L2-2026-06,UsageRevenue,,25.60
+S22,8,2026-07-01,Invoice K1-L2-2026-06,K1-L2-2026-06,AccountsReceivable,25.60,
+S22,8,2026-07-01,Invoice K1-L2-2026-06,K1-L2-2026-06,UnbilledReceivable,,25.60
+S22,9,2026-07-09,Accrue usage K1-L1-2026-07-S1,K1-L1-2026-07-S1,UnbilledReceivable,247.50,
+S22,9,2026-07-09,Accrue usage K1-L1-2026-07-S1,K1-L1-2026-07-S1,UsageRevenue,,247.50
+S22,10,2026-07-10,Invoice K1-L1-2026-07-S1,K1-L1-2026-07-S1,AccountsReceivable,247.50,
+S22,10,2026-07-10,Invoice K1-L1-2026-07-S1,K1-L1-2026-07-S1,UnbilledReceivable,,247.50
+S22,11,2026-07-09,Accrue usage K1-L2-2026-07-S1,K1-L2-2026-07-S1,UnbilledReceivable,13.94,
+S22,11,2026-07-09,Accrue usage K1-L2-2026-07-S1,K1-L2-2026-07-S1,UsageRevenue,,13.94
+S22,12,2026-07-10,Invoice K1-L2-2026-07-S1,K1-L2-2026-07-S1,AccountsReceivable,13.94,
+S22,12,2026-07-10,Invoice K1-L2-2026-07-S1,K1-L2-2026-07-S1,UnbilledReceivable,,13.94
+S22,13,2026-07-15,Cash received P1,P1,Cash,302.40,
+S22,13,2026-07-15,Cash received P1,P1,UnappliedCash,,302.40
+S22,14,2026-07-15,Apply P1,P1,UnappliedCash,302.40,
+S22,14,2026-07-15,Apply P1,P1,AccountsReceivable,,302.40
+S22,15,2026-07-31,Accrue usage K1-L1-2026-07,K1-L1-2026-07,UnbilledReceivable,770.00,
+S22,15,2026-07-31,Accrue usage K1-L1-2026-07,K1-L1-2026-07,UsageRevenue,,770.00
+S22,16,2026-08-01,Invoice K1-L1-2026-07,K1-L1-2026-07,AccountsReceivable,770.00,
+S22,16,2026-08-01,Invoice K1-L1-2026-07,K1-L1-2026-07,UnbilledReceivable,,770.00
+S22,17,2026-07-31,Accrue usage K1-L2-2026-07,K1-L2-2026-07,UnbilledReceivable,34.06,
+S22,17,2026-07-31,Accrue usage K1-L2-2026-07,K1-L2-2026-07,UsageRevenue,,34.06
+S22,18,2026-08-01,Invoice K1-L2-2026-07,K1-L2-2026-07,AccountsReceivable,34.06,
+S22,18,2026-08-01,Invoice K1-L2-2026-07,K1-L2-2026-07,UnbilledReceivable,,34.06
+S23,1,2026-09-05,Accrue usage K1-L1-2026-09-S1,K1-L1-2026-09-S1,UnbilledReceivable,1100.00,
+S23,1,2026-09-05,Accrue usage K1-L1-2026-09-S1,K1-L1-2026-09-S1,UsageRevenue,,1100.00
+S23,2,2026-09-05,Invoice K1-L1-2026-09-S1,K1-L1-2026-09-S1,AccountsReceivable,1100.00,
+S23,2,2026-09-05,Invoice K1-L1-2026-09-S1,K1-L1-2026-09-S1,UnbilledReceivable,,1100.00
+S23,3,2026-09-05,Cash received CARD-K1-L1-2026-09-S1,CARD-K1-L1-2026-09-S1,Cash,1100.00,
+S23,3,2026-09-05,Cash received CARD-K1-L1-2026-09-S1,CARD-K1-L1-2026-09-S1,UnappliedCash,,1100.00
+S23,4,2026-09-05,Apply CARD-K1-L1-2026-09-S1,CARD-K1-L1-2026-09-S1,UnappliedCash,1100.00,
+S23,4,2026-09-05,Apply CARD-K1-L1-2026-09-S1,CARD-K1-L1-2026-09-S1,AccountsReceivable,,1100.00
+S23,5,2026-09-18,Accrue usage K1-L1-2026-09-S2,K1-L1-2026-09-S2,UnbilledReceivable,5500.00,
+S23,5,2026-09-18,Accrue usage K1-L1-2026-09-S2,K1-L1-2026-09-S2,UsageRevenue,,5500.00
+S23,6,2026-09-18,Invoice K1-L1-2026-09-S2,K1-L1-2026-09-S2,AccountsReceivable,5500.00,
+S23,6,2026-09-18,Invoice K1-L1-2026-09-S2,K1-L1-2026-09-S2,UnbilledReceivable,,5500.00
+S23,7,2026-09-18,Cash received CARD-K1-L1-2026-09-S2,CARD-K1-L1-2026-09-S2,Cash,5500.00,
+S23,7,2026-09-18,Cash received CARD-K1-L1-2026-09-S2,CARD-K1-L1-2026-09-S2,UnappliedCash,,5500.00
+S23,8,2026-09-18,Apply CARD-K1-L1-2026-09-S2,CARD-K1-L1-2026-09-S2,UnappliedCash,5500.00,
+S23,8,2026-09-18,Apply CARD-K1-L1-2026-09-S2,CARD-K1-L1-2026-09-S2,AccountsReceivable,,5500.00
+S23,9,2026-09-30,Accrue usage K1-L1-2026-09,K1-L1-2026-09,UnbilledReceivable,6600.00,
+S23,9,2026-09-30,Accrue usage K1-L1-2026-09,K1-L1-2026-09,UsageRevenue,,6600.00
+S23,10,2026-10-01,Invoice K1-L1-2026-09,K1-L1-2026-09,AccountsReceivable,6600.00,
+S23,10,2026-10-01,Invoice K1-L1-2026-09,K1-L1-2026-09,UnbilledReceivable,,6600.00
+S23,11,2026-10-01,Cash received CARD-K1-L1-2026-09,CARD-K1-L1-2026-09,Cash,6600.00,
+S23,11,2026-10-01,Cash received CARD-K1-L1-2026-09,CARD-K1-L1-2026-09,UnappliedCash,,6600.00
+S23,12,2026-10-01,Apply CARD-K1-L1-2026-09,CARD-K1-L1-2026-09,UnappliedCash,6600.00,
+S23,12,2026-10-01,Apply CARD-K1-L1-2026-09,CARD-K1-L1-2026-09,AccountsReceivable,,6600.00
+S24,1,2026-10-31,Accrue usage K1-L1-2026-10,K1-L1-2026-10,UnbilledReceivable,620.00,
+S24,1,2026-10-31,Accrue usage K1-L1-2026-10,K1-L1-2026-10,UsageRevenue,,620.00
+S24,2,2026-11-01,Invoice K1-L1-2026-10,K1-L1-2026-10,AccountsReceivable,620.00,
+S24,2,2026-11-01,Invoice K1-L1-2026-10,K1-L1-2026-10,UnbilledReceivable,,620.00
+S24,3,2026-10-31,Accrue usage K2-L1-2026-10,K2-L1-2026-10,UnbilledReceivable,372.00,
+S24,3,2026-10-31,Accrue usage K2-L1-2026-10,K2-L1-2026-10,UsageRevenue,,372.00
+S24,4,2026-11-01,Invoice K2-L1-2026-10,K2-L1-2026-10,AccountsReceivable,372.00,
+S24,4,2026-11-01,Invoice K2-L1-2026-10,K2-L1-2026-10,UnbilledReceivable,,372.00
+S24,5,2026-11-06,Cash received CARD-K1-L1-2026-10,CARD-K1-L1-2026-10,Cash,620.00,
+S24,5,2026-11-06,Cash received CARD-K1-L1-2026-10,CARD-K1-L1-2026-10,UnappliedCash,,620.00
+S24,6,2026-11-06,Apply CARD-K1-L1-2026-10,CARD-K1-L1-2026-10,UnappliedCash,620.00,
+S24,6,2026-11-06,Apply CARD-K1-L1-2026-10,CARD-K1-L1-2026-10,AccountsReceivable,,620.00
+S25,1,2026-01-01,Invoice K1-L1-2026-01,K1-L1-2026-01,AccountsReceivable,24000.00,
+S25,1,2026-01-01,Invoice K1-L1-2026-01,K1-L1-2026-01,DeferredRevenue,,24000.00
+S25,2,2026-01-01,Marketplace fee accrued K1-L1-2026-01,K1-L1-2026-01,MarketplaceFees,720.00,
+S25,2,2026-01-01,Marketplace fee accrued K1-L1-2026-01,K1-L1-2026-01,AccruedMarketplaceFees,,720.00
+S25,3,2026-01-31,Prepaid credits drawn by K1-L2-2026-01,K1-L2-2026-01,DeferredRevenue,9114.00,
+S25,3,2026-01-31,Prepaid credits drawn by K1-L2-2026-01,K1-L2-2026-01,UsageRevenue,,9114.00
+S25,4,2026-01-31,Prepaid credits drawn by K1-L3-2026-01,K1-L3-2026-01,DeferredRevenue,480.00,
+S25,4,2026-01-31,Prepaid credits drawn by K1-L3-2026-01,K1-L3-2026-01,UsageRevenue,,480.00
+S25,5,2026-02-05,Marketplace disbursement AWS-2026-02,AWS-2026-02,Cash,23280.00,
+S25,5,2026-02-05,Marketplace disbursement AWS-2026-02,AWS-2026-02,AccruedMarketplaceFees,720.00,
+S25,5,2026-02-05,Marketplace disbursement AWS-2026-02,AWS-2026-02,AccountsReceivable,,24000.00
+S25,6,2026-02-28,Prepaid credits drawn by K1-L2-2026-02,K1-L2-2026-02,DeferredRevenue,8232.00,
+S25,6,2026-02-28,Prepaid credits drawn by K1-L2-2026-02,K1-L2-2026-02,UsageRevenue,,8232.00
+S25,7,2026-02-28,Prepaid credits drawn by K1-L3-2026-02,K1-L3-2026-02,DeferredRevenue,480.00,
+S25,7,2026-02-28,Prepaid credits drawn by K1-L3-2026-02,K1-L3-2026-02,UsageRevenue,,480.00
+S25,8,2026-03-31,Prepaid credits drawn by K1-L2-2026-03,K1-L2-2026-03,DeferredRevenue,5694.00,
+S25,8,2026-03-31,Prepaid credits drawn by K1-L2-2026-03,K1-L2-2026-03,UsageRevenue,,5694.00
+S25,9,2026-03-31,Accrue usage K1-L2-2026-03,K1-L2-2026-03,UnbilledReceivable,3420.00,
+S25,9,2026-03-31,Accrue usage K1-L2-2026-03,K1-L2-2026-03,UsageRevenue,,3420.00
+S25,10,2026-04-01,Invoice K1-L2-2026-03,K1-L2-2026-03,AccountsReceivable,3420.00,
+S25,10,2026-04-01,Invoice K1-L2-2026-03,K1-L2-2026-03,UnbilledReceivable,,3420.00
+S25,11,2026-04-01,Marketplace fee accrued K1-L2-2026-03,K1-L2-2026-03,MarketplaceFees,102.60,
+S25,11,2026-04-01,Marketplace fee accrued K1-L2-2026-03,K1-L2-2026-03,AccruedMarketplaceFees,,102.60
+S25,12,2026-03-31,Accrue usage K1-L3-2026-03,K1-L3-2026-03,UnbilledReceivable,480.00,
+S25,12,2026-03-31,Accrue usage K1-L3-2026-03,K1-L3-2026-03,UsageRevenue,,480.00
+S25,13,2026-04-01,Invoice K1-L3-2026-03,K1-L3-2026-03,AccountsReceivable,480.00,
+S25,13,2026-04-01,Invoice K1-L3-2026-03,K1-L3-2026-03,UnbilledReceivable,,480.00
+S25,14,2026-04-01,Marketplace fee accrued K1-L3-2026-03,K1-L3-2026-03,MarketplaceFees,14.40,
+S25,14,2026-04-01,Marketplace fee accrued K1-L3-2026-03,K1-L3-2026-03,AccruedMarketplaceFees,,14.40
+S25,15,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,8820.00,
+S25,15,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UsageRevenue,,8820.00
+S25,16,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,AccountsReceivable,8820.00,
+S25,16,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,,8820.00
+S25,17,2026-05-01,Marketplace fee accrued K1-L2-2026-04,K1-L2-2026-04,MarketplaceFees,264.60,
+S25,17,2026-05-01,Marketplace fee accrued K1-L2-2026-04,K1-L2-2026-04,AccruedMarketplaceFees,,264.60
+S25,18,2026-04-30,Accrue usage K1-L3-2026-04,K1-L3-2026-04,UnbilledReceivable,480.00,
+S25,18,2026-04-30,Accrue usage K1-L3-2026-04,K1-L3-2026-04,UsageRevenue,,480.00
+S25,19,2026-05-01,Invoice K1-L3-2026-04,K1-L3-2026-04,AccountsReceivable,480.00,
+S25,19,2026-05-01,Invoice K1-L3-2026-04,K1-L3-2026-04,UnbilledReceivable,,480.00
+S25,20,2026-05-01,Marketplace fee accrued K1-L3-2026-04,K1-L3-2026-04,MarketplaceFees,14.40,
+S25,20,2026-05-01,Marketplace fee accrued K1-L3-2026-04,K1-L3-2026-04,AccruedMarketplaceFees,,14.40
+S25,21,2026-05-05,Marketplace disbursement AWS-2026-05,AWS-2026-05,Cash,3700.00,
+S25,21,2026-05-05,Marketplace disbursement AWS-2026-05,AWS-2026-05,AccruedMarketplaceFees,102.60,
+S25,21,2026-05-05,Marketplace disbursement AWS-2026-05,AWS-2026-05,AccountsReceivable,,3802.60
+S26,1,2026-07-19,Accrue usage K1-L1-2026-07-S1,K1-L1-2026-07-S1,UnbilledReceivable,836.00,
+S26,1,2026-07-19,Accrue usage K1-L1-2026-07-S1,K1-L1-2026-07-S1,UsageRevenue,,836.00
+S26,2,2026-07-20,Invoice K1-L1-2026-07-S1,K1-L1-2026-07-S1,AccountsReceivable,836.00,
+S26,2,2026-07-20,Invoice K1-L1-2026-07-S1,K1-L1-2026-07-S1,UnbilledReceivable,,836.00
+S26,3,2026-07-20,Marketplace fee accrued K1-L1-2026-07-S1,K1-L1-2026-07-S1,MarketplaceFees,25.08,
+S26,3,2026-07-20,Marketplace fee accrued K1-L1-2026-07-S1,K1-L1-2026-07-S1,AccruedMarketplaceFees,,25.08
+S26,4,2026-07-19,Accrue usage K1-L2-2026-07-S1,K1-L2-2026-07-S1,UnbilledReceivable,14.71,
+S26,4,2026-07-19,Accrue usage K1-L2-2026-07-S1,K1-L2-2026-07-S1,UsageRevenue,,14.71
+S26,5,2026-07-20,Invoice K1-L2-2026-07-S1,K1-L2-2026-07-S1,AccountsReceivable,14.71,
+S26,5,2026-07-20,Invoice K1-L2-2026-07-S1,K1-L2-2026-07-S1,UnbilledReceivable,,14.71
+S26,6,2026-07-20,Marketplace fee accrued K1-L2-2026-07-S1,K1-L2-2026-07-S1,MarketplaceFees,0.44,
+S26,6,2026-07-20,Marketplace fee accrued K1-L2-2026-07-S1,K1-L2-2026-07-S1,AccruedMarketplaceFees,,0.44
+S26,7,2026-07-31,Accrue usage K1-L1-2026-07,K1-L1-2026-07,UnbilledReceivable,528.00,
+S26,7,2026-07-31,Accrue usage K1-L1-2026-07,K1-L1-2026-07,UsageRevenue,,528.00
+S26,8,2026-08-01,Invoice K1-L1-2026-07,K1-L1-2026-07,AccountsReceivable,528.00,
+S26,8,2026-08-01,Invoice K1-L1-2026-07,K1-L1-2026-07,UnbilledReceivable,,528.00
+S26,9,2026-07-31,Accrue usage K1-L2-2026-07,K1-L2-2026-07,UnbilledReceivable,9.29,
+S26,9,2026-07-31,Accrue usage K1-L2-2026-07,K1-L2-2026-07,UsageRevenue,,9.29
+S26,10,2026-08-01,Invoice K1-L2-2026-07,K1-L2-2026-07,AccountsReceivable,9.29,
+S26,10,2026-08-01,Invoice K1-L2-2026-07,K1-L2-2026-07,UnbilledReceivable,,9.29
+S26,11,2026-08-01,Cash received CARD-K1-L1-2026-07,CARD-K1-L1-2026-07,Cash,528.00,
+S26,11,2026-08-01,Cash received CARD-K1-L1-2026-07,CARD-K1-L1-2026-07,UnappliedCash,,528.00
+S26,12,2026-08-01,Apply CARD-K1-L1-2026-07,CARD-K1-L1-2026-07,UnappliedCash,528.00,
+S26,12,2026-08-01,Apply CARD-K1-L1-2026-07,CARD-K1-L1-2026-07,AccountsReceivable,,528.00
+S26,13,2026-08-01,Cash received CARD-K1-L2-2026-07,CARD-K1-L2-2026-07,Cash,9.29,
+S26,13,2026-08-01,Cash received CARD-K1-L2-2026-07,CARD-K1-L2-2026-07,UnappliedCash,,9.29
+S26,14,2026-08-01,Apply CARD-K1-L2-2026-07,CARD-K1-L2-2026-07,UnappliedCash,9.29,
+S26,14,2026-08-01,Apply CARD-K1-L2-2026-07,CARD-K1-L2-2026-07,AccountsReceivable,,9.29
+S26,15,2026-08-05,Marketplace disbursement GCP-2026-08,GCP-2026-08,Cash,825.19,
+S26,15,2026-08-05,Marketplace disbursement GCP-2026-08,GCP-2026-08,AccruedMarketplaceFees,25.52,
+S26,15,2026-08-05,Marketplace disbursement GCP-2026-08,GCP-2026-08,AccountsReceivable,,850.71
+S27,1,2026-10-01,Invoice K1-L1-2026-10,K1-L1-2026-10,AccountsReceivable,3000.00,
+S27,1,2026-10-01,Invoice K1-L1-2026-10,K1-L1-2026-10,DeferredRevenue,,3000.00
+S27,2,2026-10-25,Cash received P1,P1,Cash,3000.00,
+S27,2,2026-10-25,Cash received P1,P1,UnappliedCash,,3000.00
+S27,3,2026-10-25,Apply P1,P1,UnappliedCash,3000.00,
+S27,3,2026-10-25,Apply P1,P1,AccountsReceivable,,3000.00
+S27,4,2026-10-31,Prepaid credits drawn by K1-L2-2026-10,K1-L2-2026-10,DeferredRevenue,1705.00,
+S27,4,2026-10-31,Prepaid credits drawn by K1-L2-2026-10,K1-L2-2026-10,UsageRevenue,,1705.00
+S27,5,2026-10-31,Prepaid credits drawn by K1-L3-2026-10,K1-L3-2026-10,DeferredRevenue,120.00,
+S27,5,2026-10-31,Prepaid credits drawn by K1-L3-2026-10,K1-L3-2026-10,UsageRevenue,,120.00
+S27,6,2026-11-30,Prepaid credits drawn by K1-L2-2026-11,K1-L2-2026-11,DeferredRevenue,1175.00,
+S27,6,2026-11-30,Prepaid credits drawn by K1-L2-2026-11,K1-L2-2026-11,UsageRevenue,,1175.00
+S27,7,2026-11-30,Accrue usage K1-L2-2026-11,K1-L2-2026-11,UnbilledReceivable,1135.00,
+S27,7,2026-11-30,Accrue usage K1-L2-2026-11,K1-L2-2026-11,UsageRevenue,,1135.00
+S27,8,2026-12-01,Invoice K1-L2-2026-11,K1-L2-2026-11,AccountsReceivable,1135.00,
+S27,8,2026-12-01,Invoice K1-L2-2026-11,K1-L2-2026-11,UnbilledReceivable,,1135.00
+S27,9,2026-11-30,Accrue usage K1-L3-2026-11,K1-L3-2026-11,UnbilledReceivable,120.00,
+S27,9,2026-11-30,Accrue usage K1-L3-2026-11,K1-L3-2026-11,UsageRevenue,,120.00
+S27,10,2026-12-01,Invoice K1-L3-2026-11,K1-L3-2026-11,AccountsReceivable,120.00,
+S27,10,2026-12-01,Invoice K1-L3-2026-11,K1-L3-2026-11,UnbilledReceivable,,120.00

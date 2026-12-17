@@ -1,0 +1,2 @@
+contract,customer,status,signed,start,end,fixed_value,lines
+K1,C1,active,2026-01-01,2026-01-01,2026-12-31,24000.00,L1 prepaid_credits 24000.00; L2 usage compute_minutes; L3 usage storage_gb

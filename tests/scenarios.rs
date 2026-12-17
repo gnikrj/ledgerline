@@ -219,3 +219,107 @@ fn monthly_modification_changes_only_unbilled_installments() {
     );
     assert_sound(&report::assess(&sc, &options()));
 }
+
+// ---- consumption billing (DESIGN section 14) ----
+
+fn run_id(id: &str) -> Assessment {
+    let sc = Scenario::load(&root().join("scenarios").join(format!("{id}.json"))).expect("scenario loads");
+    let a = report::assess(&sc, &options());
+    assert_sound(&a);
+    a
+}
+
+#[test]
+fn trial_credits_post_nothing_and_stop_at_expiry() {
+    let a = run_id("S21");
+    let r = &a.run;
+    // nothing in the GL came from the trial pool, and no invoice was issued for March
+    assert!(r.ledger.entries().iter().all(|e| e.entry.source() != "K1-L1"));
+    assert!(r.ar.get("K1-L2-2026-03").is_none());
+    let drawn: Money = r.promo_ledger.iter().filter(|p| p.event == "drawn").map(|p| p.amount).sum();
+    assert_eq!(drawn, Money::parse("300.00"));
+    // usage after the expiry date drew nothing
+    assert_eq!(r.ar.get("K1-L2-2026-04").unwrap().invoice.credit_applied(), Money::ZERO);
+}
+
+#[test]
+fn thresholds_rise_after_each_paid_threshold_invoice() {
+    let a = run_id("S23");
+    let t: Vec<_> = a.run.thresholds.iter().map(|t| (t.date, t.threshold)).collect();
+    assert_eq!(t, vec![(d("2026-09-05"), Money::parse("1000.00")), (d("2026-09-18"), Money::parse("5000.00"))]);
+    for id in ["K1-L1-2026-09-S1", "K1-L1-2026-09-S2"] {
+        let i = &a.run.ar.get(id).unwrap().invoice;
+        assert_eq!(i.due(), i.date(), "card invoices are due on receipt");
+    }
+}
+
+#[test]
+fn failed_charge_suspends_after_grace_and_refuses_usage() {
+    let a = run_id("S24");
+    assert_eq!(a.run.suspended.get("C2"), Some(&d("2026-11-16")));
+    let refused = a.run.skipped.iter().filter(|(_, why)| why.contains("suspended for non-payment")).count();
+    assert_eq!(refused, 5);
+    let k1 = a.run.failed_charges.iter().find(|f| f.invoice == "K1-L1-2026-10").unwrap();
+    assert_eq!((k1.collected, k1.suspended), (Some(d("2026-11-06")), None));
+}
+
+#[test]
+fn marketplace_short_payment_stays_in_ar_with_its_fee() {
+    let a = run_id("S25");
+    let r = &a.run;
+    assert_eq!(r.ar.get("K1-L3-2026-03").unwrap().open, Money::parse("97.40"));
+    assert_eq!(r.ar.get("K1-L2-2026-03").unwrap().open, Money::ZERO);
+    let fee = r.marketplace_fees.iter().find(|f| f.invoice == "K1-L3-2026-03").unwrap();
+    assert!(!fee.settled);
+    // the end customer's 10,000 credit limit did not hold a 24,000 marketplace commit
+    assert_eq!(r.status["K1"], "active");
+}
+
+#[test]
+fn payer_switch_splits_the_month_between_payers() {
+    let a = run_id("S26");
+    let payer = |i: &str| a.run.payer[i];
+    assert_eq!((payer("K1-L1-2026-07-S1"), payer("K1-L1-2026-07")), ("marketplace", "card"));
+}
+
+#[test]
+fn spend_alerts_fire_once_per_level_and_never_cap_usage() {
+    let a = run_id("S27");
+    let spend: Vec<_> = a.run.alerts.iter().filter(|x| x.alert == "spend").map(|x| (x.date, x.pct)).collect();
+    assert_eq!(
+        spend,
+        vec![
+            (d("2026-10-17"), 50),
+            (d("2026-10-26"), 75),
+            (d("2026-10-31"), 90),
+            (d("2026-11-17"), 50),
+            (d("2026-11-26"), 75),
+            (d("2026-11-28"), 90),
+            (d("2026-11-29"), 100)
+        ]
+    );
+    let credits: Vec<_> = a.run.alerts.iter().filter(|x| x.alert == "committed credits").map(|x| (x.date, x.pct)).collect();
+    assert_eq!(credits, vec![(d("2026-10-26"), 50), (d("2026-11-08"), 75), (d("2026-11-15"), 90)]);
+    // usage after the 100% alert was still accepted and billed
+    assert!(a.run.usage_log.iter().any(|u| u.date == d("2026-11-30")));
+}
+
+#[test]
+fn back_dated_plan_change_is_applied_prospectively() {
+    let sc = inline(
+        r#"{ "id": "T41", "title": "back-dated plan change", "as_of": "2026-03-01",
+          "customers": [{ "id": "C1", "name": "Test", "credit_limit": "1000.00", "terms": "net 30" }],
+          "contracts": [{ "id": "K1", "customer": "C1", "signed": "2026-02-01", "start": "2026-02-01", "end": "2026-12-31",
+            "lines": [{ "id": "L1", "kind": "usage", "metric": "m", "pricing": { "type": "flat", "unit_price": "1.00" } }] }],
+          "events": [
+            { "date": "2026-02-05", "type": "usage", "event_id": "u1", "contract": "K1", "metric": "m", "quantity": 10 },
+            { "date": "2026-02-10", "type": "change_plan", "contract": "K1", "line": "L1", "effective": "2026-02-01", "plan": "Pro", "pricing": { "type": "flat", "unit_price": "2.00" } },
+            { "date": "2026-02-20", "type": "usage", "event_id": "u2", "contract": "K1", "metric": "m", "quantity": 10 },
+            { "date": "2026-03-01", "type": "close_period", "period": "2026-02" } ],
+          "expected": [
+            { "check": "invoice_total", "invoice": "K1-L1-2026-02-S1", "value": "10.00" },
+            { "check": "invoice_total", "invoice": "K1-L1-2026-02", "value": "20.00" },
+            { "check": "control_exceptions", "control": "C-41", "value": 1 } ] }"#,
+    );
+    assert_sound(&report::assess(&sc, &options()));
+}

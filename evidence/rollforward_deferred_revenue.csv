@@ -276,3 +276,90 @@ S20,2026-03,released to revenue (ratable),-4119.17
 S20,2026-03,ending balance (subledger),9041.10
 S20,2026-03,ending balance (GL),9041.10
 S20,2026-03,difference,0.00
+S21,2026-03,beginning balance,0.00
+S21,2026-03,ending balance (subledger),0.00
+S21,2026-03,ending balance (GL),0.00
+S21,2026-03,difference,0.00
+S21,2026-04,beginning balance,0.00
+S21,2026-04,ending balance (subledger),0.00
+S21,2026-04,ending balance (GL),0.00
+S21,2026-04,difference,0.00
+S21,to 2026-05-01,beginning balance,0.00
+S21,to 2026-05-01,ending balance (subledger),0.00
+S21,to 2026-05-01,ending balance (GL),0.00
+S21,to 2026-05-01,difference,0.00
+S22,2026-06,beginning balance,0.00
+S22,2026-06,ending balance (subledger),0.00
+S22,2026-06,ending balance (GL),0.00
+S22,2026-06,difference,0.00
+S22,2026-07,beginning balance,0.00
+S22,2026-07,ending balance (subledger),0.00
+S22,2026-07,ending balance (GL),0.00
+S22,2026-07,difference,0.00
+S22,to 2026-08-01,beginning balance,0.00
+S22,to 2026-08-01,ending balance (subledger),0.00
+S22,to 2026-08-01,ending balance (GL),0.00
+S22,to 2026-08-01,difference,0.00
+S23,2026-09,beginning balance,0.00
+S23,2026-09,ending balance (subledger),0.00
+S23,2026-09,ending balance (GL),0.00
+S23,2026-09,difference,0.00
+S23,to 2026-10-01,beginning balance,0.00
+S23,to 2026-10-01,ending balance (subledger),0.00
+S23,to 2026-10-01,ending balance (GL),0.00
+S23,to 2026-10-01,difference,0.00
+S24,2026-10,beginning balance,0.00
+S24,2026-10,ending balance (subledger),0.00
+S24,2026-10,ending balance (GL),0.00
+S24,2026-10,difference,0.00
+S24,to 2026-11-30,beginning balance,0.00
+S24,to 2026-11-30,ending balance (subledger),0.00
+S24,to 2026-11-30,ending balance (GL),0.00
+S24,to 2026-11-30,difference,0.00
+S25,2026-01,beginning balance,0.00
+S25,2026-01,billed in advance,24000.00
+S25,2026-01,prepaid credits drawn down,-9594.00
+S25,2026-01,ending balance (subledger),14406.00
+S25,2026-01,ending balance (GL),14406.00
+S25,2026-01,difference,0.00
+S25,2026-02,beginning balance,14406.00
+S25,2026-02,prepaid credits drawn down,-8712.00
+S25,2026-02,ending balance (subledger),5694.00
+S25,2026-02,ending balance (GL),5694.00
+S25,2026-02,difference,0.00
+S25,2026-03,beginning balance,5694.00
+S25,2026-03,prepaid credits drawn down,-5694.00
+S25,2026-03,ending balance (subledger),0.00
+S25,2026-03,ending balance (GL),0.00
+S25,2026-03,difference,0.00
+S25,2026-04,beginning balance,0.00
+S25,2026-04,ending balance (subledger),0.00
+S25,2026-04,ending balance (GL),0.00
+S25,2026-04,difference,0.00
+S25,to 2026-05-05,beginning balance,0.00
+S25,to 2026-05-05,ending balance (subledger),0.00
+S25,to 2026-05-05,ending balance (GL),0.00
+S25,to 2026-05-05,difference,0.00
+S26,2026-07,beginning balance,0.00
+S26,2026-07,ending balance (subledger),0.00
+S26,2026-07,ending balance (GL),0.00
+S26,2026-07,difference,0.00
+S26,to 2026-08-05,beginning balance,0.00
+S26,to 2026-08-05,ending balance (subledger),0.00
+S26,to 2026-08-05,ending balance (GL),0.00
+S26,to 2026-08-05,difference,0.00
+S27,2026-10,beginning balance,0.00
+S27,2026-10,billed in advance,3000.00
+S27,2026-10,prepaid credits drawn down,-1825.00
+S27,2026-10,ending balance (subledger),1175.00
+S27,2026-10,ending balance (GL),1175.00
+S27,2026-10,difference,0.00
+S27,2026-11,beginning balance,1175.00
+S27,2026-11,prepaid credits drawn down,-1175.00
+S27,2026-11,ending balance (subledger),0.00
+S27,2026-11,ending balance (GL),0.00
+S27,2026-11,difference,0.00
+S27,to 2026-12-01,beginning balance,0.00
+S27,to 2026-12-01,ending balance (subledger),0.00
+S27,to 2026-12-01,ending balance (GL),0.00
+S27,to 2026-12-01,difference,0.00

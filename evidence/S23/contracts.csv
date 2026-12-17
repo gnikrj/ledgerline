@@ -1,0 +1,2 @@
+contract,customer,status,signed,start,end,fixed_value,lines
+K1,C1,active,2026-09-01,2026-09-01,2027-08-31,0.00,L1 usage compute_minutes

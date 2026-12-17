@@ -1,0 +1,2 @@
+contract,customer,status,signed,start,end,fixed_value,lines
+K1,C1,active,2026-03-10,2026-03-10,2027-03-09,0.00,L1 promo_credits 300.00; L2 usage compute_minutes; L3 usage storage_gb

@@ -1,0 +1,13 @@
+entry_id,date,memo,source,account,debit,credit
+1,2026-10-31,Accrue usage K1-L1-2026-10,K1-L1-2026-10,UnbilledReceivable,620.00,
+1,2026-10-31,Accrue usage K1-L1-2026-10,K1-L1-2026-10,UsageRevenue,,620.00
+2,2026-11-01,Invoice K1-L1-2026-10,K1-L1-2026-10,AccountsReceivable,620.00,
+2,2026-11-01,Invoice K1-L1-2026-10,K1-L1-2026-10,UnbilledReceivable,,620.00
+3,2026-10-31,Accrue usage K2-L1-2026-10,K2-L1-2026-10,UnbilledReceivable,372.00,
+3,2026-10-31,Accrue usage K2-L1-2026-10,K2-L1-2026-10,UsageRevenue,,372.00
+4,2026-11-01,Invoice K2-L1-2026-10,K2-L1-2026-10,AccountsReceivable,372.00,
+4,2026-11-01,Invoice K2-L1-2026-10,K2-L1-2026-10,UnbilledReceivable,,372.00
+5,2026-11-06,Cash received CARD-K1-L1-2026-10,CARD-K1-L1-2026-10,Cash,620.00,
+5,2026-11-06,Cash received CARD-K1-L1-2026-10,CARD-K1-L1-2026-10,UnappliedCash,,620.00
+6,2026-11-06,Apply CARD-K1-L1-2026-10,CARD-K1-L1-2026-10,UnappliedCash,620.00,
+6,2026-11-06,Apply CARD-K1-L1-2026-10,CARD-K1-L1-2026-10,AccountsReceivable,,620.00

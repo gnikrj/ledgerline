@@ -2,7 +2,7 @@
 
 Order-to-cash with the controls built in: a Rust engine for SaaS and DaaS companies where the key accounting controls are enforced by the compiler and every run produces SOX-style audit evidence.
 
-**Proof:** 20 scenarios · 103/103 matched to the cent · 17 controls per run
+**Proof:** 27 scenarios · 167/167 matched to the cent · 22 controls per run
 
 ## Quick start
 
@@ -18,7 +18,7 @@ Scenarios are JSON files in `scenarios/` (format in `DESIGN.md` section 3). Each
 
 ## Usage
 
-Ledgerline replays a company's contracts, usage, invoices and payments as one append-only event log. From that log it bills, recognizes revenue under ASC 606, applies cash, ages receivables, and tests its own controls. One command runs 20 scenarios end to end and writes an evidence pack that an auditor or controller could walk through.
+Ledgerline replays a company's contracts, usage, invoices and payments as one append-only event log. From that log it bills, recognizes revenue under ASC 606, applies cash, ages receivables, and tests its own controls. One command runs 27 scenarios end to end and writes an evidence pack that an auditor or controller could walk through.
 
 > **Disclaimer.** All data is synthetic, and the accounting policies are illustrative. This is a portfolio project, not accounting advice or production software.
 
@@ -32,17 +32,19 @@ A demo script is in `DEMO.md`.
 ```
 $ ledgerline run scenarios --out evidence
 
-Ledgerline: 20 scenario(s), each scenario through its own as-of date
+Ledgerline: 27 scenario(s), each scenario through its own as-of date
 
 ID    Scenario                                                  Checks  Controls  TB tie Result
-S01   Annual prepaid subscription starting mid-month               6/6     17/17     yes   PASS
-S05   Prepaid credits drawn down by usage, with the unused ...     4/4     17/17     yes   PASS
-S06   Mid-term upgrade of an annual subscription (prospecti...     5/5     17/17     yes   PASS
-S10   Duplicate bank line (same payment_id twice)                  4/4     17/17     yes   PASS
-S15   Subscription plus implementation services bundle with...     4/4     17/17     yes   PASS
-S19   AI suggestions that fail the gate go to human review         4/4     17/17     yes   PASS
+S01   Annual prepaid subscription starting mid-month               6/6     22/22     yes   PASS
+S05   Prepaid credits drawn down by usage, with the unused ...     4/4     22/22     yes   PASS
+S06   Mid-term upgrade of an annual subscription (prospecti...     5/5     22/22     yes   PASS
+S10   Duplicate bank line (same payment_id twice)                  4/4     22/22     yes   PASS
+S15   Subscription plus implementation services bundle with...     4/4     22/22     yes   PASS
+S19   AI suggestions that fail the gate go to human review         4/4     22/22     yes   PASS
+S22   Plan upgrade mid-month: Basic to Scale, then a back-d...   12/12     22/22     yes   PASS
+S25   AWS Marketplace commit: credits first, then overage, ...   12/12     22/22     yes   PASS
 ...
-Checks passed: 103/103. Potential defects caught by controls: 8. Scenarios failed: 0.
+Checks passed: 167/167. Potential defects caught by controls: 13. Scenarios failed: 0.
 Overall: PASS
 ```
 
@@ -93,20 +95,23 @@ Money is exact decimal (`rust_decimal`), never floating point. Ratable revenue i
 | Line | Billing | Revenue (ASC 606) |
 |---|---|---|
 | Subscription | annual or monthly, in advance | daily over the term |
-| Usage | monthly in arrears; flat, tiered or peak-day pricing | as used |
+| Usage | monthly in arrears; flat, tiered, peak-day or daily-average pricing | as used |
 | Minimum commit | monthly in arrears, greater of minimum and usage | greater of minimum and usage |
 | Prepaid credits | upfront | drawn down by usage; unused credits recognized as breakage at expiry |
+| Trial credits | never invoiced | none: covered usage earns no revenue and unused credits lapse with no breakage |
 | Implementation services | upfront | when complete |
 | Data license | on delivery | at delivery (point in time) |
 | Data access feed | annual in advance | daily over the term |
 
+**Consumption cloud billing** (`DESIGN.md` section 14) follows the way usage-based cloud databases are sold, with a fictional rate card: compute by the unit-minute on Basic, Scale or Enterprise plans, storage billed on the daily average, plan changes mid-month, free trial credits, self-serve card customers with payment thresholds (1,000, then 5,000, then 10,000) and dunning, cloud marketplace billing (AWS, Google Cloud) with the fee accrued and payouts reconciled net, payer switches mid-month, and spend alerts. A mid-month change cuts the month into segments, each rated and invoiced on its own.
+
 Also: reallocation of bundle prices by standalone selling price, prospective contract modifications (upgrades), usage cutoff, short-pays to deductions with reason codes, unapplied cash, disputes and credit memos, write-offs, and payment terms of "net N".
 
-**Postings** follow a small chart of accounts: AR, unbilled receivable (contract asset), deductions, allowance, deferred revenue (contract liability), unapplied cash, five revenue streams, breakage and bad debt. See `DESIGN.md` section 2.
+**Postings** follow a small chart of accounts: AR, unbilled receivable (contract asset), deductions, allowance, deferred revenue (contract liability), unapplied cash, five revenue streams, breakage, bad debt, and marketplace fees (expense and accrual). See `DESIGN.md` section 2.
 
 ## Controls
 
-The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 17 controls and records the result.
+The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 22 controls and records the result.
 
 | ID | Control | Type |
 |---|---|---|
@@ -127,6 +132,11 @@ The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 17 contro
 | C-15 | AI policy changes are approved; policy hash recorded | IT-dependent manual |
 | C-16 | AI accuracy monitored against known answers | IT-dependent manual |
 | C-17 | A reviewer can't be the person who changed the AI policy | automated |
+| C-37 | Card customers are invoiced when usage reaches the payment threshold | automated |
+| C-38 | Marketplace payouts reconcile to invoices less fees; differences listed | automated |
+| C-39 | Trial credits are never invoiced and earn no revenue or breakage | automated |
+| C-40 | A failed card charge is collected or the account suspended within 14 days | automated |
+| C-41 | Plan changes apply going forward; each invoice uses the plan in force for its dates | automated |
 
 A control that correctly catches a potential defect (a duplicate bank line, a same-person write-off) counts as a pass, and the exception is listed in the evidence pack. A control *fails* only if something bad got through, which fails the test suite.
 

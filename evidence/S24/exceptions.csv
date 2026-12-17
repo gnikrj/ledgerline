@@ -1,0 +1,7 @@
+date,kind,control,reference,detail
+2026-11-16,control exception caught,C-40,K2-L1-2026-10,"charge failed 2026-11-01, not collected within 14 days; C2 suspended"
+2026-11-16,note,,,usage K2-cpu-2026-11-16 skipped: C2 is suspended for non-payment
+2026-11-17,note,,,usage K2-cpu-2026-11-17 skipped: C2 is suspended for non-payment
+2026-11-18,note,,,usage K2-cpu-2026-11-18 skipped: C2 is suspended for non-payment
+2026-11-19,note,,,usage K2-cpu-2026-11-19 skipped: C2 is suspended for non-payment
+2026-11-20,note,,,usage K2-cpu-2026-11-20 skipped: C2 is suspended for non-payment

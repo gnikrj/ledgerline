@@ -562,3 +562,128 @@ ledger for a CLOSED period, and scans the text for numbers with no citation.
 ### 13.5 Lineage chain, quote to close
 quote_id → contract_id → invoice_id / payment_id → dispute_id / credit_memo_id → journal entry id
 → close report id. EVIDENCE.md includes one worked walkthrough tracing a single dollar end to end.
+
+---------------------------------------------------------------------------------
+## 14. Consumption cloud billing (phase 2b): plans, trials, marketplaces, self-serve
+
+The seller in these scenarios runs a managed analytical database priced the way usage-based
+cloud databases are sold (the public pricing model of ClickHouse Cloud is the reference for the
+*structure*). The rate card below is fictional. Customers and data are synthetic.
+
+### 14.1 Rate card (illustrative)
+| metric | unit metered | Basic | Scale | Enterprise | pricing type |
+|---|---|---|---|---|---|
+| `compute_minutes` | compute-unit-minutes (1 unit = 8 GiB RAM, 2 vCPU) | 0.0040 | 0.0055 | 0.0070 | flat |
+| `storage_gb` | GB stored, one reading per day (compressed data) | 0.024 / GB-month | same | same | `daily_average` |
+| `backup_gb` | GB of backups, one reading per day | 0.024 / GB-month | same | same | `daily_average` |
+| `egress_public_gb` | GB to the public internet | 0.10 | same | same | flat |
+| `egress_region_gb` | GB cross-region | 0.03 | same | same | flat |
+
+Idle services meter no compute (scale to zero); storage is billed every day it is kept.
+
+New pricing type: `{ "type": "daily_average", "unit_price": "0.024" }` — amount =
+(Σ daily readings in the segment ÷ days in the calendar month) × unit_price. Additive across
+segments, so a month cut into pieces bills the same total as the whole month.
+
+### 14.2 Segments: one mechanism for every mid-month cut
+A usage period (calendar month) can be cut into **segments**. A cut closes the open segment
+(it becomes a `ClosedUsagePeriod`, so C-02 is unchanged) and starts a new one. Cuts come from:
+1. a plan change (`change_plan`) — usage dated before `effective` is rated at the old pricing;
+2. trial credits expiring mid-month — usage on or before the expiry date can draw the credits;
+3. a payment threshold being reached (§14.5) — the threshold invoice;
+4. a switch from marketplace to card billing (§14.4).
+Month-end `close_period` closes the last segment. Each segment of each usage line is rated on
+its own (judgment: tiered and peak-day pricing are rated per segment, not per month; flat and
+daily-average are additive, so the split never changes the total). Invoice ids for segments
+before the last: `{contract}-{line}-{YYYY-MM}-S{n}`; the month-end segment keeps the v1 id.
+
+Event: `change_plan` { contract, line, effective, plan, pricing } — prospective only; usage dated
+before `effective` that arrives later is rated in the open segment and noted (cutoff note).
+
+### 14.3 Trial credits (`promo_credits` line)
+`{ "kind": "promo_credits", "amount": "300.00", "expires": "YYYY-MM-DD" }`
+- Never invoiced (no schedule line). Funds a credit pool on the contract start date.
+- Usage covered by trial credits is not billed and earns **no revenue**: nothing was promised for
+  consideration (judgment, documented). Uncovered usage bills normally at the plan price.
+- The pool ends on `expires` or when used up, whichever is first. Unused trial credits expire with
+  **no breakage** (no cash was received, so there is no contract liability to release).
+- Draw order when a contract has several pools: earliest expiry first; ties go trial before paid.
+  All credits (trial and committed) are used before anything is billed to a marketplace or card.
+- Memo ledger (not GL): `promo_ledger.csv` with funded, drawn (at list price), expired.
+
+### 14.4 Payers: direct, card, marketplace
+Customer fields (all optional, defaults = v1 behaviour):
+- `payment_method`: `"invoice"` (v1, net N) | `"card"` | `"marketplace"`.
+- `marketplace`: `{ "name": "AWS", "fee_pct": "3.0", "disbursement_day": 5 }` when payment_method is marketplace.
+- `backup_card`: true/false (a marketplace org may keep a card that is charged only if the
+  marketplace cannot be billed).
+- `spend_alert`: amount per billing period (§14.6).
+
+**Card (self-serve PAYG).** Invoices are due on receipt and auto-charged on the invoice date.
+Event `charge_failed` { invoice, date } stops the auto-charge for that invoice and opens dunning:
+14-day grace (suspension on day 15 if still uncollected), then the organization is suspended:
+further usage is refused and logged; a later successful retry reinstates it.
+Event `charge_retry` { invoice, date } collects it. Cash from a successful charge posts like a
+payment with the invoice as remittance (card processing fees are out of scope; noted as a limit).
+
+**Marketplace.** The marketplace bills the end customer and pays the seller; the seller's
+receivable is from the marketplace. Judgments:
+- The seller is the **principal** (it controls the service and sets the price; the marketplace is
+  an agent collecting on its behalf), so revenue is recorded **gross** and the marketplace fee is
+  a selling cost, accrued when the invoice is issued: Dr MarketplaceFees / Cr AccruedMarketplaceFees.
+- AR stays gross until disbursement, so aging and DSO still mean something.
+- Credit check: collection risk sits with the marketplace, so the end customer's credit limit is
+  not applied (decision logged as "marketplace-billed").
+- Invoices for calendar-month usage are issued on the month-end close; the marketplace disburses
+  on `disbursement_day` of the following month.
+Event `marketplace_disbursement` { payment_id, marketplace, amount, invoices: [..] } — posts
+Dr Cash (net) + Dr AccruedMarketplaceFees / Cr AccountsReceivable (gross). A difference between
+net cash and gross − fee stays in AR and is flagged (C-38).
+Event `change_payment_method` { customer, to, effective }:
+- marketplace → card: cut a segment (§14.2); usage before the switch goes to the marketplace,
+  the rest to the card at month end.
+- card → marketplace: no cut; all uninvoiced usage of the period goes to the marketplace.
+Consumption order: credits (trial and committed, in the §14.3 draw order) → marketplace PAYG or card.
+If marketplace billing fails and the org has `backup_card`, the backup card is charged and the
+accrued marketplace fee reversed; without one, the failure enters card dunning.
+
+### 14.5 Payment thresholds (pay-as-you-go card)
+Marketplace customers are invoiced monthly, so thresholds apply to card customers only.
+When a card customer's period-to-date billable amount (after credits) reaches the threshold,
+the engine cuts a segment and issues a threshold invoice for usage to date, due on receipt.
+Thresholds: 1,000.00 → 5,000.00 after the first successful threshold payment → 10,000.00 after
+the second. Several invoices in one month are normal; all are due on receipt.
+
+### 14.6 Spend alerts (notifications only)
+If `spend_alert` is set, the engine records a notification when gross period-to-date usage
+crosses 50%, 75%, 90% and 100% of it (each at most once per period). Alerts never cap usage.
+Trial and committed credit pools notify at 50%, 75% and 90% consumed. Output: `alerts.csv`.
+
+### 14.7 Controls (add to rcm.csv)
+- C-37 Threshold invoicing completeness: no PAYG customer ends a day with period-to-date
+  uninvoiced billable usage at or above its threshold (recompute check).
+- C-38 Marketplace disbursement reconciliation: net cash = gross invoices − fee for each
+  disbursement; differences listed and left in AR.
+- C-39 Trial credits: never invoiced, no revenue posted for covered usage, no breakage at
+  expiry (recompute from the promo ledger).
+- C-40 Card dunning: every failed charge has a retry or a suspension within the 14-day grace.
+- C-41 Plan changes are prospective: every rated segment uses the pricing in effect for its
+  dates (recompute check, extends C-06 to segments).
+
+### 14.8 Scenarios
+- S21 Trial to pay-as-you-go: $300 trial credits, expiry mid-month, card added, overage billed.
+- S22 Plan upgrade mid-month (Basic → Scale): two segments, two rates, storage daily average.
+- S23 Payment thresholds: card PAYG crosses 1,000 then 5,000 in one month; threshold invoices.
+- S24 Failed card charge: dunning, 14-day grace, retry collects (and a second org is suspended).
+- S25 AWS Marketplace committed contract: prepaid credits drawn first, then marketplace PAYG
+  overage; disbursement net of fee; one short disbursement flagged by C-38.
+- S26 Switch from marketplace to card mid-month: usage split between payers.
+- S27 Spend alerts: 50/75/90/100% notifications, and committed credits 50/75/90%.
+
+### 14.9 Built (phase 2b)
+Implemented in `usage.rs` (daily-average rating, segments), `engine.rs` (cuts, trial pools, card
+charging and dunning, thresholds, marketplace fees and disbursements, plan and payer changes,
+alerts), `controls.rs` (C-37..C-41) and `report.rs` (`promo_ledger.csv`, `alerts.csv`,
+`billing_events.csv`, a `payer` column on `invoices.csv`). Scenarios S21–S27 add 64 checks
+(167/167 overall). Out of scope, noted: card processing fees, partial card captures, refunds of
+card charges, marketplace private-offer negotiation, and currency other than USD.

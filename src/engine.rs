@@ -11,7 +11,7 @@ use crate::ledger::{Account, BalancedEntry, Ledger, Line};
 use crate::metrics::{Clocks, Stage};
 use crate::money::Money;
 use crate::revenue::{self, CreditPool, Obligation};
-use crate::scenario::{Decision, Event, EventKind, LineKind, Outcome, Pricing, Scenario};
+use crate::scenario::{Decision, Event, EventKind, LineKind, MarketplaceDef, Outcome, PaymentMethod, Pricing, Scenario};
 use crate::usage::{self, UsageMeter, UsagePeriod, UsageRecord};
 use chrono::NaiveDate;
 use rust_decimal::Decimal;
@@ -110,6 +110,112 @@ pub struct UsageFact {
     pub commit_minimum: Option<Money>,
     pub credit_applied: Money,
     pub invoice_amount: Money,
+    pub contract: String,
+    pub line: String,
+    pub month_days: u32,
+    /// Last day of usage the invoice covers (month end, or the day before a mid-month cut).
+    pub segment_end: NaiveDate,
+}
+
+/// Trial-credit memo ledger (section 14.3). Not GL: trial credits carry no consideration.
+#[derive(Debug, Clone)]
+pub struct PromoRow {
+    pub date: NaiveDate,
+    pub contract: String,
+    pub line: String,
+    pub event: &'static str,
+    pub amount: Money,
+    pub reference: String,
+}
+
+/// A spend or credit-consumption notification (section 14.6). Alerts never cap usage.
+#[derive(Debug, Clone)]
+pub struct AlertRow {
+    pub date: NaiveDate,
+    pub customer: String,
+    pub alert: &'static str,
+    pub reference: String,
+    pub pct: u32,
+    pub base: Money,
+    pub amount: Money,
+}
+
+/// Payer-side activity: card charges, failures, suspensions, thresholds, marketplace fees, plan and payer changes.
+#[derive(Debug, Clone)]
+pub struct BillingRow {
+    pub date: NaiveDate,
+    pub customer: String,
+    pub event: &'static str,
+    pub reference: String,
+    pub amount: Money,
+    pub detail: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct ThresholdRow {
+    pub date: NaiveDate,
+    pub customer: String,
+    pub threshold: Money,
+    pub uninvoiced: Money,
+    pub invoices: Vec<String>,
+    pub left_after: Money,
+}
+
+#[derive(Debug, Clone)]
+pub struct PlanChange {
+    pub contract: String,
+    pub line: String,
+    pub requested: NaiveDate,
+    pub effective: NaiveDate,
+    pub plan: String,
+    pub pricing: Pricing,
+}
+
+#[derive(Debug, Clone)]
+pub struct MarketplaceFee {
+    pub invoice: String,
+    pub marketplace: String,
+    pub fee_pct: Decimal,
+    pub amount: Money,
+    pub fee: Money,
+    /// Settled by a disbursement.
+    pub settled: bool,
+    /// Reversed because a backup card paid instead.
+    pub reversed: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct Disbursement {
+    pub date: NaiveDate,
+    pub payment_id: String,
+    pub marketplace: String,
+    pub net: Money,
+    pub expected_net: Money,
+    pub cash_applied: Money,
+    pub ar_relieved: Money,
+    pub fees_relieved: Money,
+    pub invoices: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct FailedCharge {
+    pub invoice: String,
+    pub customer: String,
+    pub failed: NaiveDate,
+    pub collected: Option<NaiveDate>,
+    pub suspended: Option<NaiveDate>,
+}
+
+/// Days of grace after a failed card charge before the organization is suspended.
+pub const CARD_GRACE_DAYS: i64 = 14;
+
+/// Pay-as-you-go card threshold for a customer with `paid` successful threshold payments.
+pub fn card_threshold(paid: u32) -> Money {
+    match paid {
+        0 => Money::parse("1000.00"),
+        1 => Money::parse("5000.00"),
+        _ => Money::parse("10000.00"),
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -166,6 +272,18 @@ pub struct Run {
     pub policy_hash: String,
     pub policy_source: String,
     pub reviewers: Vec<String>,
+    pub promo_ledger: Vec<PromoRow>,
+    pub alerts: Vec<AlertRow>,
+    pub billing_log: Vec<BillingRow>,
+    pub thresholds: Vec<ThresholdRow>,
+    pub plan_changes: Vec<PlanChange>,
+    pub marketplace_fees: Vec<MarketplaceFee>,
+    pub disbursements: Vec<Disbursement>,
+    pub failed_charges: Vec<FailedCharge>,
+    /// How each invoice was billed: invoice, card or marketplace.
+    pub payer: BTreeMap<String, &'static str>,
+    /// Customers suspended at the as-of date, with the suspension date.
+    pub suspended: BTreeMap<String, NaiveDate>,
 }
 
 pub struct RollRow {
@@ -229,6 +347,41 @@ struct CState {
     pools: Vec<CreditPool>,
     history: HashMap<String, Vec<u64>>,
     delivered: BTreeSet<String>,
+    /// Current pricing per usage line after plan changes (absent = the contract's pricing).
+    pricing: HashMap<String, Pricing>,
+    /// Segments cut so far per month.
+    segs: HashMap<String, u32>,
+    /// Gross and quantity already invoiced in earlier segments, per (line, month).
+    seg_gross: HashMap<(String, String), Money>,
+    seg_qty: HashMap<(String, String), u64>,
+    /// Gross usage invoiced per month (spend alerts).
+    billed_gross: HashMap<String, Money>,
+}
+
+/// Credit pools in the order usage draws them: earliest expiry first, trial before paid on a tie.
+fn draw_order(pools: &[CreditPool]) -> Vec<usize> {
+    let mut idx: Vec<usize> = (0..pools.len()).filter(|&i| !pools[i].expired).collect();
+    idx.sort_by_key(|&i| (pools[i].expires, !pools[i].promo));
+    idx
+}
+
+/// Usage rated but not yet invoiced on one contract.
+struct Provisional {
+    gross: Money,
+    /// Part of `gross` on usage lines (the part credits can cover).
+    usage_gross: Money,
+    /// After available credits.
+    net: Money,
+}
+
+enum Action {
+    Plan { contract: String, line: String, plan: String, pricing: Pricing, requested: NaiveDate },
+    Method { customer: String, to: PaymentMethod },
+}
+
+struct CustState {
+    method: PaymentMethod,
+    threshold_paid: u32,
 }
 
 struct PendingReview {
@@ -249,6 +402,12 @@ struct Engine<'a> {
     pending: Vec<PendingReview>,
     provision_tracked: BTreeSet<String>,
     provisioned: BTreeSet<String>,
+    actions: Vec<(NaiveDate, Action)>,
+    cust: BTreeMap<String, CustState>,
+    card_queue: Vec<String>,
+    fail_flags: BTreeSet<String>,
+    alerts_fired: BTreeSet<(String, String, u32)>,
+    threshold_invoices: BTreeSet<String>,
 }
 
 pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
@@ -307,6 +466,16 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         policy_hash: opts.policy_hash.clone(),
         policy_source: opts.policy_source.clone(),
         reviewers: vec![],
+        promo_ledger: vec![],
+        alerts: vec![],
+        billing_log: vec![],
+        thresholds: vec![],
+        plan_changes: vec![],
+        marketplace_fees: vec![],
+        disbursements: vec![],
+        failed_charges: vec![],
+        payer: BTreeMap::new(),
+        suspended: BTreeMap::new(),
     };
     let mut e = Engine {
         sc,
@@ -320,6 +489,12 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         pending: vec![],
         provision_tracked,
         provisioned: BTreeSet::new(),
+        actions: vec![],
+        cust: sc.customers.iter().map(|c| (c.id.clone(), CustState { method: c.payment_method, threshold_paid: 0 })).collect(),
+        card_queue: vec![],
+        fail_flags: BTreeSet::new(),
+        alerts_fired: BTreeSet::new(),
+        threshold_invoices: BTreeSet::new(),
     };
     e.replay_events(as_of);
     e.finish()
@@ -336,6 +511,7 @@ impl Engine<'_> {
         let mut day = first;
         while day <= as_of {
             self.sign_contracts(day);
+            self.start_of_day(day);
             self.bill_due(day);
             if let Some(idxs) = by_date.get(&day) {
                 for &i in idxs {
@@ -345,6 +521,7 @@ impl Engine<'_> {
             }
             // second pass so invoices triggered by today's events (e.g. a modification) are dated today
             self.bill_due(day);
+            self.end_of_day(day);
             let Some(next) = day.succ_opt() else { break };
             day = next;
         }
@@ -356,6 +533,11 @@ impl Engine<'_> {
         }
         for id in self.held.keys() {
             self.run.status.insert(id.clone(), "credit_hold");
+        }
+        for (id, cs) in &self.cstates {
+            if self.run.suspended.contains_key(cs.contract.customer()) {
+                self.run.status.insert(id.clone(), "suspended");
+            }
         }
         self.run
     }
@@ -389,7 +571,23 @@ impl Engine<'_> {
         self.run.exceptions.push(ExceptionRow { date, control, reference: reference.into(), detail: detail.into() });
     }
 
+    fn method(&self, customer: &str) -> PaymentMethod {
+        self.cust.get(customer).map_or(PaymentMethod::Invoice, |c| c.method)
+    }
+
+    fn marketplace(&self, customer: &str) -> Option<MarketplaceDef> {
+        self.sc.customers.iter().find(|c| c.id == customer).and_then(|c| c.marketplace.clone())
+    }
+
+    fn blog(&mut self, date: NaiveDate, customer: &str, event: &'static str, reference: impl Into<String>, amount: Money, detail: impl Into<String>) {
+        self.run.billing_log.push(BillingRow { date, customer: customer.into(), event, reference: reference.into(), amount, detail: detail.into() });
+    }
+
     fn terms(&self, customer: &str) -> PaymentTerms {
+        // self-serve card invoices are due on receipt and charged straight away (section 14.4)
+        if self.method(customer) == PaymentMethod::Card {
+            return PaymentTerms::net(0);
+        }
         self.sc
             .customers
             .iter()
@@ -404,7 +602,14 @@ impl Engine<'_> {
         for def in self.sc.contracts.iter().filter(|c| c.signed == day) {
             let draft = Contract::<Draft>::from_def(def);
             let Some(cust) = self.sc.customers.iter().find(|c| c.id == def.customer) else { continue };
-            let check = CreditCheck::new(cust.credit_limit, self.run.ar.customer_exposure(&def.customer), draft.fixed_value());
+            let open_ar = self.run.ar.customer_exposure(&def.customer);
+            let mut limit = cust.credit_limit;
+            if self.method(&def.customer) == PaymentMethod::Marketplace {
+                // collection risk sits with the marketplace, so the end customer's limit is not applied
+                limit = limit.max(open_ar + draft.fixed_value());
+                self.skip(day, format!("{}: marketplace-billed, end-customer credit limit not applied", def.id));
+            }
+            let check = CreditCheck::new(limit, open_ar, draft.fixed_value());
             let decision = |held: bool| CreditDecision {
                 contract: def.id.clone(),
                 customer: def.customer.clone(),
@@ -449,6 +654,19 @@ impl Engine<'_> {
         }
         let sched = billing::schedule(&contract).into_iter().map(|line| SchedItem { line, billed: false }).collect();
         let amounts = contract.lines().iter().map(|l| (l.id.clone(), l.amount)).collect();
+        let mut pools = vec![];
+        for l in contract.lines().iter().filter(|l| l.kind == LineKind::PromoCredits) {
+            let expires = l.expires.unwrap_or(contract.end());
+            pools.push(CreditPool { line: l.id.clone(), funded: l.amount, balance: l.amount, expires, expired: false, promo: true });
+            self.run.promo_ledger.push(PromoRow {
+                date: contract.start(),
+                contract: contract.id().into(),
+                line: l.id.clone(),
+                event: "funded",
+                amount: l.amount,
+                reference: format!("trial credits, expire {expires}"),
+            });
+        }
         self.cstates.insert(
             contract.id().to_string(),
             CState {
@@ -456,9 +674,14 @@ impl Engine<'_> {
                 sched,
                 amounts,
                 periods: BTreeMap::new(),
-                pools: vec![],
+                pools,
                 history: HashMap::new(),
                 delivered: BTreeSet::new(),
+                pricing: HashMap::new(),
+                segs: HashMap::new(),
+                seg_gross: HashMap::new(),
+                seg_qty: HashMap::new(),
+                billed_gross: HashMap::new(),
             },
         );
     }
@@ -495,6 +718,7 @@ impl Engine<'_> {
                 balance: inv.amount(),
                 expires: l.expires.unwrap_or(cs.contract.end()),
                 expired: false,
+                promo: false,
             });
         }
         self.book_invoice(inv);
@@ -514,7 +738,22 @@ impl Engine<'_> {
         self.mv(date, pool, kind, if pool == Pool::Deferred { inv.amount() } else { -inv.amount() });
         self.run.clocks.complete(Stage::Billing, inv.id(), inv.scheduled_for(), date);
         self.run.clocks.open(Stage::DaysToPay, inv.id(), date);
+        let (id, customer, amount) = (inv.id().to_string(), inv.customer().to_string(), inv.amount());
         self.run.ar.add(inv);
+        let method = self.method(&customer);
+        self.run.payer.insert(id.clone(), method.name());
+        match method {
+            PaymentMethod::Invoice => {}
+            PaymentMethod::Card => self.card_queue.push(id),
+            PaymentMethod::Marketplace => {
+                if let Some(m) = self.marketplace(&customer) {
+                    let fee = amount.times(m.fee_pct / Decimal::from(100)).round_cents();
+                    self.post2(date, &format!("Marketplace fee accrued {id}"), &id, Account::MarketplaceFees, Account::AccruedMarketplaceFees, fee);
+                    self.blog(date, &customer, "marketplace fee accrued", &id, fee, format!("{} fee {}% of {amount}", m.name, m.fee_pct));
+                    self.run.marketplace_fees.push(MarketplaceFee { invoice: id, marketplace: m.name, fee_pct: m.fee_pct, amount, fee, settled: false, reversed: false });
+                }
+            }
+        }
     }
 
     // ---- events ----
@@ -544,6 +783,13 @@ impl Engine<'_> {
             EventKind::Review { payment_id, invoice, decision, reviewer } => {
                 self.on_review(d, payment_id, invoice, *decision == Decision::Approve, reviewer)
             }
+            EventKind::ChangePlan { contract, line, effective, plan, pricing } => self.on_change_plan(d, contract, line, *effective, plan, pricing),
+            EventKind::ChargeFailed { invoice } => self.on_charge_failed(d, invoice),
+            EventKind::ChargeRetry { invoice } => self.on_charge_retry(d, invoice),
+            EventKind::MarketplaceDisbursement { payment_id, marketplace, amount, invoices } => {
+                self.on_disbursement(d, payment_id, marketplace, *amount, invoices)
+            }
+            EventKind::ChangePaymentMethod { customer, to, effective } => self.on_change_method(d, customer, *to, *effective),
         }
     }
 
@@ -592,6 +838,14 @@ impl Engine<'_> {
     fn on_usage(&mut self, d: NaiveDate, event_id: &str, contract: &str, metric: &str, quantity: u64) {
         if !self.require_active(d, contract, &format!("usage {event_id}")) {
             return;
+        }
+        let customer = self.cstates[contract].contract.customer().to_string();
+        if self.run.suspended.contains_key(&customer) {
+            self.skip(d, format!("usage {event_id} skipped: {customer} is suspended for non-payment"));
+            return;
+        }
+        if self.run.plan_changes.iter().any(|p| p.contract == contract && p.effective > d) {
+            self.skip(d, format!("usage {event_id} dated before a plan change arrived late; rated in the open segment at the current plan"));
         }
         self.run.usage_events_seen += 1;
         if !self.meter.accept(event_id) {
@@ -663,87 +917,563 @@ impl Engine<'_> {
             self.release_revenue(last, stream, due, &src, "released to revenue (ratable)");
             self.run.obligations[i].posted += due;
         }
-        // 2. Usage and commit lines: rate the closed period and invoice in arrears.
+        // 2. Usage and commit lines: rate the month's last segment and invoice in arrears.
         let (start, end) = (cs.contract.start(), cs.contract.end());
         let overlap_start = start.max(first);
         let overlap_end = end.min(last);
-        let lines: Vec<_> = cs.contract.lines().iter().filter(|l| matches!(l.kind, LineKind::Usage | LineKind::Commit)).cloned().collect();
         let open = cs.periods.remove(label).unwrap_or_else(|| UsagePeriod::new(&cid, label));
         let records: Vec<UsageRecord> = open.records().to_vec();
-        let closed_once = open.close(); // the period is frozen here; rating below uses frozen copies per line
         if overlap_start <= overlap_end {
             let month_days = (last - first).num_days() + 1;
             let overlap_days = (overlap_end - overlap_start).num_days() + 1;
-            let mut frozen = Some(closed_once);
-            for (n, l) in lines.iter().enumerate() {
-                let (Some(metric), Some(pricing)) = (l.metric.as_deref(), l.pricing.as_ref()) else { continue };
-                // each invoice consumes a closed period, so lines after the first get an identical frozen copy
-                let cp = if n + 1 == lines.len() {
-                    frozen.take().expect("closed period present")
-                } else {
-                    let mut p = UsagePeriod::new(&cid, label);
-                    for r in &records {
-                        p.add(r.clone());
-                    }
-                    p.close()
-                };
-                let qty = cp.quantity(metric);
-                let peak = cp.peak_day(metric);
-                let hist = cs.history.entry(metric.to_string()).or_default();
-                if hist.len() >= 2 {
-                    let avg = hist.iter().sum::<u64>() as f64 / hist.len() as f64;
-                    if avg > 0.0 && qty as f64 > 3.0 * avg {
-                        let msg = format!("{metric} usage {qty} is over 3x the trailing average {avg:.0}; review before invoicing");
-                        self.except(event_date, "FLAG", format!("{cid}-{}-{label}", l.id), msg);
-                    }
-                }
-                hist.push(qty);
-                let commit_min = (l.kind == LineKind::Commit).then(|| {
-                    let full = cs.amounts.get(&l.id).copied().unwrap_or(l.amount);
-                    if overlap_days == month_days { full } else { full.times(Decimal::from(overlap_days) / Decimal::from(month_days)).round_cents() }
-                });
-                let credit_available: Money = cs.pools.iter().filter(|p| !p.expired).map(|p| p.balance).sum();
-                let customer = cs.contract.customer().to_string();
-                let ctx = IssueContext {
-                    customer: &customer,
-                    terms: self.terms(&customer),
-                    date: event_date,
-                    usage: Some(billing::UsageTerms { line_id: &l.id, kind: l.kind, metric, pricing, commit_minimum: commit_min, credit_available }),
-                };
-                let inv = Invoice::issue(BillingSource::Usage(cp), &ctx).expect("usage terms supplied");
-                self.run.usage_facts.push(UsageFact {
-                    invoice: inv.id().to_string(),
-                    metric: metric.to_string(),
-                    quantity: qty,
-                    peak_day: peak,
-                    pricing: pricing.clone(),
-                    commit_minimum: commit_min,
-                    credit_applied: inv.credit_applied(),
-                    invoice_amount: inv.amount(),
-                });
-                // prepaid credits drawn down by usage
-                let mut to_draw = inv.credit_applied();
-                for p in cs.pools.iter_mut().filter(|p| !p.expired) {
-                    let take = p.draw(to_draw);
-                    to_draw -= take;
-                    self.post2(last, &format!("Prepaid credits drawn by {}", inv.id()), inv.id(), Account::DeferredRevenue, Account::UsageRevenue, take);
-                    self.mv(last, Pool::Deferred, "prepaid credits drawn down", -take);
-                }
-                if inv.amount() > Money::ZERO {
-                    self.post2(last, &format!("Accrue usage {}", inv.id()), inv.id(), Account::UnbilledReceivable, Account::UsageRevenue, inv.amount());
-                    self.mv(last, Pool::Unbilled, "usage accrued", inv.amount());
-                    self.book_invoice(inv);
-                }
-            }
+            self.bill_usage(cs, label, &records, None, last, event_date, Some((overlap_days, month_days)));
         }
         // 3. Prepaid credits that expire by month end become breakage.
         for p in cs.pools.iter_mut().filter(|p| !p.expired && p.expires <= last) {
             let at = p.expires.max(first);
             let src = format!("{}-{}", cid, p.line);
             let amt = p.expire();
+            if p.promo {
+                // trial credits: no cash was received, so nothing to release (no breakage)
+                let row = PromoRow { date: at, contract: cid.clone(), line: p.line.clone(), event: "expired", amount: amt, reference: "unused trial credits lapse; no breakage".into() };
+                self.run.promo_ledger.push(row);
+                continue;
+            }
             self.post2(at, &format!("Breakage on expired credits {src}"), &src, Account::DeferredRevenue, Account::BreakageRevenue, amt);
             self.mv(at, Pool::Deferred, "credits expired (breakage)", -amt);
         }
+    }
+
+    /// Rate one segment of a month (or the month-end remainder) for every usage and commit line and invoice it.
+    /// `commit_days` is (days covered, days in month) for the month-end segment; earlier segments carry no minimum.
+    #[allow(clippy::too_many_arguments)]
+    fn bill_usage(
+        &mut self,
+        cs: &mut CState,
+        label: &str,
+        records: &[UsageRecord],
+        segment: Option<u32>,
+        post_on: NaiveDate,
+        issue_on: NaiveDate,
+        commit_days: Option<(i64, i64)>,
+    ) {
+        let cid = cs.contract.id().to_string();
+        let customer = cs.contract.customer().to_string();
+        let lines: Vec<_> = cs.contract.lines().iter().filter(|l| matches!(l.kind, LineKind::Usage | LineKind::Commit)).cloned().collect();
+        for l in &lines {
+            let Some(metric) = l.metric.as_deref() else { continue };
+            let Some(pricing) = cs.pricing.get(&l.id).cloned().or_else(|| l.pricing.clone()) else { continue };
+            // the invoice consumes a closed period: build and freeze one for this line
+            let mut open = UsagePeriod::new(&cid, label);
+            if let Some(n) = segment {
+                open = open.into_segment(n);
+            }
+            for r in records {
+                open.add(r.clone());
+            }
+            let cp = open.close();
+            let qty = cp.quantity(metric);
+            let peak = cp.peak_day(metric);
+            let key = (l.id.clone(), label.to_string());
+            if segment.is_none() {
+                let month_qty = qty + cs.seg_qty.get(&key).copied().unwrap_or(0);
+                let hist = cs.history.entry(metric.to_string()).or_default();
+                if hist.len() >= 2 {
+                    let avg = hist.iter().sum::<u64>() as f64 / hist.len() as f64;
+                    if avg > 0.0 && month_qty as f64 > 3.0 * avg {
+                        let msg = format!("{metric} usage {month_qty} is over 3x the trailing average {avg:.0}; review before invoicing");
+                        self.except(issue_on, "FLAG", format!("{cid}-{}-{label}", l.id), msg);
+                    }
+                }
+                hist.push(month_qty);
+            } else {
+                *cs.seg_qty.entry(key.clone()).or_default() += qty;
+            }
+            let commit_min = match (l.kind, commit_days) {
+                (LineKind::Commit, Some((days, month))) => {
+                    let full = cs.amounts.get(&l.id).copied().unwrap_or(l.amount);
+                    let prorated = if days == month { full } else { full.times(Decimal::from(days) / Decimal::from(month)).round_cents() };
+                    let before = cs.seg_gross.get(&key).copied().unwrap_or(Money::ZERO);
+                    Some((prorated - before).max(Money::ZERO))
+                }
+                _ => None,
+            };
+            let credit_available: Money = cs.pools.iter().filter(|p| !p.expired).map(|p| p.balance).sum();
+            let ctx = IssueContext {
+                customer: &customer,
+                terms: self.terms(&customer),
+                date: issue_on,
+                usage: Some(billing::UsageTerms { line_id: &l.id, kind: l.kind, metric, pricing: &pricing, commit_minimum: commit_min, credit_available }),
+            };
+            let inv = Invoice::issue(BillingSource::Usage(cp), &ctx).expect("usage terms supplied");
+            if segment.is_some() {
+                *cs.seg_gross.entry(key).or_default() += inv.gross();
+            }
+            *cs.billed_gross.entry(label.to_string()).or_default() += inv.gross();
+            self.run.usage_facts.push(UsageFact {
+                invoice: inv.id().to_string(),
+                metric: metric.to_string(),
+                quantity: qty,
+                peak_day: peak,
+                pricing: pricing.clone(),
+                commit_minimum: commit_min,
+                credit_applied: inv.credit_applied(),
+                invoice_amount: inv.amount(),
+                contract: cid.clone(),
+                line: l.id.clone(),
+                month_days: usage::month_days(label),
+                segment_end: post_on,
+            });
+            // credits drawn down by usage: paid credits release deferred revenue, trial credits post nothing
+            let mut to_draw = inv.credit_applied();
+            for i in draw_order(&cs.pools) {
+                let p = &mut cs.pools[i];
+                let take = p.draw(to_draw);
+                if take.is_zero() {
+                    continue;
+                }
+                to_draw -= take;
+                if p.promo {
+                    let row = PromoRow { date: post_on, contract: cid.clone(), line: p.line.clone(), event: "drawn", amount: take, reference: inv.id().to_string() };
+                    self.run.promo_ledger.push(row);
+                } else {
+                    self.post2(post_on, &format!("Prepaid credits drawn by {}", inv.id()), inv.id(), Account::DeferredRevenue, Account::UsageRevenue, take);
+                    self.mv(post_on, Pool::Deferred, "prepaid credits drawn down", -take);
+                }
+            }
+            if inv.amount() > Money::ZERO {
+                self.post2(post_on, &format!("Accrue usage {}", inv.id()), inv.id(), Account::UnbilledReceivable, Account::UsageRevenue, inv.amount());
+                self.mv(post_on, Pool::Unbilled, "usage accrued", inv.amount());
+                self.book_invoice(inv);
+            }
+        }
+    }
+
+    /// Cut every open month of a contract at `before`: usage dated earlier becomes a closed segment and is
+    /// invoiced on `issue_on`; later usage stays open. Returns the invoice ids issued.
+    fn cut(&mut self, cs: &mut CState, before: NaiveDate, issue_on: NaiveDate) -> Vec<String> {
+        let mut issued = vec![];
+        let labels: Vec<String> = cs.periods.keys().cloned().collect();
+        for label in labels {
+            let Some(open) = cs.periods.remove(&label) else { continue };
+            let (seg, rest): (Vec<UsageRecord>, Vec<UsageRecord>) = open.records().iter().cloned().partition(|r| r.date < before);
+            let mut keep = UsagePeriod::new(cs.contract.id(), &label);
+            for r in rest {
+                keep.add(r);
+            }
+            cs.periods.insert(label.clone(), keep);
+            if seg.is_empty() {
+                continue;
+            }
+            let n = {
+                let c = cs.segs.entry(label.clone()).or_default();
+                *c += 1;
+                *c
+            };
+            let month_last = usage::period_bounds(&label).map(|b| b.1).unwrap_or(issue_on);
+            let post_on = before.pred_opt().unwrap_or(before).min(month_last);
+            let from = self.run.ar.items().len();
+            self.bill_usage(cs, &label, &seg, Some(n), post_on, issue_on, None);
+            issued.extend(self.run.ar.items()[from..].iter().map(|i| i.invoice.id().to_string()));
+        }
+        issued
+    }
+
+    /// Usage rated but not invoiced yet, at current pricing. `only` limits it to one month.
+    fn provisional(cs: &CState, only: Option<&str>) -> Provisional {
+        let (mut gross, mut usage_gross) = (Money::ZERO, Money::ZERO);
+        for (label, open) in &cs.periods {
+            if only.is_some_and(|o| o != label) {
+                continue;
+            }
+            for l in cs.contract.lines().iter().filter(|l| matches!(l.kind, LineKind::Usage | LineKind::Commit)) {
+                let Some(metric) = l.metric.as_deref() else { continue };
+                let Some(pricing) = cs.pricing.get(&l.id).or(l.pricing.as_ref()) else { continue };
+                let (q, peak) = usage::measure(open.records(), metric);
+                let amt = usage::rate_quantities(pricing, q, peak, usage::month_days(label));
+                gross += amt;
+                if l.kind == LineKind::Usage {
+                    usage_gross += amt;
+                }
+            }
+        }
+        let credits: Money = cs.pools.iter().filter(|p| !p.expired).map(|p| p.balance).sum();
+        Provisional { gross, usage_gross, net: gross - usage_gross.min(credits) }
+    }
+
+    fn contracts_of(&self, customer: &str) -> Vec<String> {
+        self.cstates.iter().filter(|(_, cs)| cs.contract.customer() == customer).map(|(id, _)| id.clone()).collect()
+    }
+
+    fn cut_contract(&mut self, id: &str, before: NaiveDate, issue_on: NaiveDate) -> Vec<String> {
+        let Some(mut cs) = self.cstates.remove(id) else { return vec![] };
+        let issued = self.cut(&mut cs, before, issue_on);
+        self.cstates.insert(id.to_string(), cs);
+        issued
+    }
+
+    // ---- consumption billing: daily steps (section 14) ----
+
+    fn start_of_day(&mut self, day: NaiveDate) {
+        // card dunning: suspend after the grace period
+        for i in 0..self.run.failed_charges.len() {
+            let fc = &self.run.failed_charges[i];
+            if fc.collected.is_none() && fc.suspended.is_none() && (day - fc.failed).num_days() > CARD_GRACE_DAYS {
+                let (inv, customer, failed) = (fc.invoice.clone(), fc.customer.clone(), fc.failed);
+                self.run.failed_charges[i].suspended = Some(day);
+                self.run.suspended.entry(customer.clone()).or_insert(day);
+                let open = self.run.ar.get(&inv).map_or(Money::ZERO, |a| a.open);
+                self.except(day, "C-40", &inv, format!("charge failed {failed}, not collected within {CARD_GRACE_DAYS} days; {customer} suspended"));
+                self.blog(day, &customer, "suspended", &inv, open, format!("grace period ended; charge failed {failed}"));
+            }
+        }
+        // trial credits that expire mid-month: cut so only usage up to the expiry date can draw them
+        let ids: Vec<String> = self.cstates.keys().cloned().collect();
+        for id in ids {
+            let due: Vec<NaiveDate> = self.cstates[&id]
+                .pools
+                .iter()
+                .filter(|p| p.promo && !p.expired && p.expires < day)
+                .filter(|p| usage::period_bounds(&usage::period_of(p.expires)).is_some_and(|b| p.expires < b.1))
+                .map(|p| p.expires)
+                .collect();
+            let Some(&exp) = due.iter().min() else { continue };
+            let Some(mut cs) = self.cstates.remove(&id) else { continue };
+            let next = exp.succ_opt().unwrap_or(day);
+            self.cut(&mut cs, next, day);
+            for p in cs.pools.iter_mut().filter(|p| p.promo && !p.expired && p.expires < day) {
+                let amt = p.expire();
+                let row = PromoRow { date: p.expires, contract: id.clone(), line: p.line.clone(), event: "expired", amount: amt, reference: "unused trial credits lapse; no breakage".into() };
+                self.run.promo_ledger.push(row);
+            }
+            self.cstates.insert(id, cs);
+        }
+        // plan and payer changes that take effect today
+        let (now, later): (Vec<_>, Vec<_>) = std::mem::take(&mut self.actions).into_iter().partition(|(d, _)| *d <= day);
+        self.actions = later;
+        for (_, a) in now {
+            self.apply_action(day, a);
+        }
+    }
+
+    fn end_of_day(&mut self, day: NaiveDate) {
+        // payment thresholds for self-serve card customers
+        let card: Vec<String> = self.cust.iter().filter(|(_, c)| c.method == PaymentMethod::Card).map(|(id, _)| id.clone()).collect();
+        for customer in card {
+            if self.run.suspended.contains_key(&customer) {
+                continue;
+            }
+            let ids = self.contracts_of(&customer);
+            let uninvoiced: Money = ids.iter().map(|id| Self::provisional(&self.cstates[id], None).net).sum();
+            let threshold = card_threshold(self.cust[&customer].threshold_paid);
+            if uninvoiced < threshold {
+                continue;
+            }
+            let next = day.succ_opt().unwrap_or(day);
+            let mut invoices = vec![];
+            for id in &ids {
+                invoices.extend(self.cut_contract(id, next, day));
+            }
+            let left_after: Money = ids.iter().map(|id| Self::provisional(&self.cstates[id], None).net).sum();
+            self.threshold_invoices.extend(invoices.iter().cloned());
+            self.blog(day, &customer, "threshold invoice", invoices.join(" "), uninvoiced, format!("uninvoiced usage reached the {threshold} threshold"));
+            self.run.thresholds.push(ThresholdRow { date: day, customer, threshold, uninvoiced, invoices, left_after });
+        }
+        // auto-charge card invoices issued today
+        for inv in std::mem::take(&mut self.card_queue) {
+            if self.fail_flags.remove(&inv) {
+                self.fail_charge(day, &inv);
+            } else {
+                self.charge_card(day, &inv, "card charged");
+            }
+        }
+        for inv in std::mem::take(&mut self.fail_flags) {
+            self.skip(day, format!("charge_failed for {inv} ignored: no card charge for it today"));
+        }
+        self.alerts(day);
+    }
+
+    fn alerts(&mut self, day: NaiveDate) {
+        let label = usage::period_of(day);
+        for c in &self.sc.customers {
+            let Some(base) = c.spend_alert.filter(|b| *b > Money::ZERO) else { continue };
+            let spend: Money = self
+                .contracts_of(&c.id)
+                .iter()
+                .map(|id| {
+                    let cs = &self.cstates[id];
+                    cs.billed_gross.get(&label).copied().unwrap_or(Money::ZERO) + Self::provisional(cs, Some(&label)).gross
+                })
+                .sum();
+            for pct in [50u32, 75, 90, 100] {
+                if spend >= base.times(Decimal::from(pct) / Decimal::from(100)) && self.alerts_fired.insert((c.id.clone(), label.clone(), pct)) {
+                    let reference = format!("spend {label}");
+                    self.run.alerts.push(AlertRow { date: day, customer: c.id.clone(), alert: "spend", reference, pct, base, amount: spend });
+                }
+            }
+        }
+        let mut rows = vec![];
+        for (id, cs) in &self.cstates {
+            if cs.pools.iter().all(|p| p.expired) {
+                continue;
+            }
+            let mut pending = Self::provisional(cs, None).usage_gross;
+            for i in draw_order(&cs.pools) {
+                let p = &cs.pools[i];
+                if p.funded.is_zero() {
+                    continue;
+                }
+                let take = pending.min(p.balance);
+                pending -= take;
+                let consumed = p.funded - p.balance + take;
+                for pct in [50u32, 75, 90] {
+                    let key = (format!("{id}-{}", p.line), String::new(), pct);
+                    if consumed >= p.funded.times(Decimal::from(pct) / Decimal::from(100)) && !self.alerts_fired.contains(&key) {
+                        let what = if p.promo { "trial credits" } else { "committed credits" };
+                        let row = AlertRow { date: day, customer: cs.contract.customer().into(), alert: what, reference: format!("{id}-{}", p.line), pct, base: p.funded, amount: consumed };
+                        rows.push((key, row));
+                    }
+                }
+            }
+        }
+        for (key, row) in rows {
+            self.alerts_fired.insert(key);
+            self.run.alerts.push(row);
+        }
+    }
+
+    fn on_change_plan(&mut self, d: NaiveDate, contract: &str, line: &str, effective: NaiveDate, plan: &str, pricing: &Pricing) {
+        if !self.require_active(d, contract, "change_plan") {
+            return;
+        }
+        let ok = self.cstates[contract].contract.line(line).is_some_and(|l| matches!(l.kind, LineKind::Usage | LineKind::Commit));
+        if !ok {
+            self.skip(d, format!("change_plan {contract}-{line}: only usage and commit lines have plans"));
+            return;
+        }
+        let mut eff = effective;
+        if effective < d {
+            self.except(d, "C-41", format!("{contract}-{line}"), format!("plan change to {plan} requested back-dated to {effective}; applied prospectively from {d}"));
+            eff = d;
+        }
+        let a = Action::Plan { contract: contract.into(), line: line.into(), plan: plan.into(), pricing: pricing.clone(), requested: d };
+        if eff <= d {
+            self.apply_action(d, a);
+        } else {
+            self.actions.push((eff, a));
+        }
+    }
+
+    fn on_change_method(&mut self, d: NaiveDate, customer: &str, to: PaymentMethod, effective: NaiveDate) {
+        if !self.cust.contains_key(customer) {
+            self.skip(d, format!("change_payment_method: unknown customer {customer}"));
+            return;
+        }
+        if to == PaymentMethod::Marketplace && self.marketplace(customer).is_none() {
+            self.skip(d, format!("change_payment_method {customer}: no marketplace block on the customer"));
+            return;
+        }
+        let a = Action::Method { customer: customer.into(), to };
+        if effective <= d {
+            self.apply_action(d, a);
+        } else {
+            self.actions.push((effective, a));
+        }
+    }
+
+    fn apply_action(&mut self, day: NaiveDate, a: Action) {
+        match a {
+            Action::Plan { contract, line, plan, pricing, requested } => {
+                let Some(mut cs) = self.cstates.remove(&contract) else { return };
+                let issued = self.cut(&mut cs, day, day);
+                cs.pricing.insert(line.clone(), pricing.clone());
+                let customer = cs.contract.customer().to_string();
+                self.cstates.insert(contract.clone(), cs);
+                let detail = if issued.is_empty() { "no usage before the change".to_string() } else { format!("usage before {day} invoiced at the old plan: {}", issued.join(" ")) };
+                self.blog(day, &customer, "plan change", format!("{contract}-{line} -> {plan}"), Money::ZERO, detail);
+                self.run.plan_changes.push(PlanChange { contract, line, requested, effective: day, plan, pricing });
+            }
+            Action::Method { customer, to } => {
+                let from = self.method(&customer);
+                if from == to {
+                    return;
+                }
+                let mut issued = vec![];
+                if from == PaymentMethod::Marketplace {
+                    // usage up to the switch stays with the marketplace
+                    for id in self.contracts_of(&customer) {
+                        issued.extend(self.cut_contract(&id, day, day));
+                    }
+                }
+                if let Some(c) = self.cust.get_mut(&customer) {
+                    c.method = to;
+                }
+                let detail = if issued.is_empty() { "uninvoiced usage moves to the new payer".to_string() } else { format!("usage before {day} billed to {}: {}", from.name(), issued.join(" ")) };
+                self.blog(day, &customer, "payment method change", format!("{} -> {}", from.name(), to.name()), Money::ZERO, detail);
+            }
+        }
+    }
+
+    /// Charge the open balance of an invoice to the customer's card. Returns true if cash was collected.
+    fn charge_card(&mut self, day: NaiveDate, inv: &str, what: &'static str) -> bool {
+        let Some(item) = self.run.ar.get(inv) else { return false };
+        let (open, customer) = (item.open, item.invoice.customer().to_string());
+        if open.is_zero() {
+            return false;
+        }
+        let mut pid = format!("CARD-{inv}");
+        let mut k = 1;
+        while self.run.bank_received.iter().any(|(p, _)| *p == pid) {
+            k += 1;
+            pid = format!("CARD-{inv}-{k}");
+        }
+        self.on_payment(day, &pid, &customer, open, &[inv.to_string()], None);
+        self.blog(day, &customer, what, inv, open, pid);
+        if self.threshold_invoices.contains(inv)
+            && let Some(c) = self.cust.get_mut(&customer)
+        {
+            c.threshold_paid += 1;
+        }
+        true
+    }
+
+    fn fail_charge(&mut self, day: NaiveDate, inv: &str) {
+        let Some(item) = self.run.ar.get(inv) else { return };
+        let (open, customer) = (item.open, item.invoice.customer().to_string());
+        self.run.failed_charges.push(FailedCharge { invoice: inv.into(), customer: customer.clone(), failed: day, collected: None, suspended: None });
+        let until = day + chrono::Duration::days(CARD_GRACE_DAYS);
+        self.blog(day, &customer, "charge failed", inv, open, format!("dunning opened; grace until {until}"));
+    }
+
+    fn on_charge_failed(&mut self, d: NaiveDate, inv: &str) {
+        if let Some(pos) = self.card_queue.iter().position(|i| i == inv) {
+            self.card_queue.remove(pos);
+            self.fail_charge(d, inv);
+            return;
+        }
+        let Some(item) = self.run.ar.get(inv) else {
+            // the invoice may be issued later today (e.g. a threshold invoice)
+            self.fail_flags.insert(inv.to_string());
+            return;
+        };
+        let (open, customer) = (item.open, item.invoice.customer().to_string());
+        if self.run.payer.get(inv) == Some(&"marketplace") && open > Money::ZERO {
+            let backup = self.sc.customers.iter().any(|c| c.id == customer && c.backup_card);
+            if backup {
+                if let Some(f) = self.run.marketplace_fees.iter_mut().find(|f| f.invoice == inv && !f.settled && !f.reversed) {
+                    f.reversed = true;
+                    let fee = f.fee;
+                    self.post2(d, &format!("Reverse marketplace fee {inv}"), inv, Account::AccruedMarketplaceFees, Account::MarketplaceFees, fee);
+                }
+                self.blog(d, &customer, "marketplace billing failed", inv, open, "backup card charged instead");
+                self.charge_card(d, inv, "backup card charged");
+            } else {
+                self.blog(d, &customer, "marketplace billing failed", inv, open, "no backup card");
+                self.fail_charge(d, inv);
+            }
+            return;
+        }
+        self.skip(d, format!("charge_failed for {inv} ignored: no card charge pending (open {open})"));
+    }
+
+    fn on_charge_retry(&mut self, d: NaiveDate, inv: &str) {
+        let Some(i) = self.run.failed_charges.iter().position(|f| f.invoice == inv && f.collected.is_none()) else {
+            self.skip(d, format!("charge_retry for {inv} ignored: no failed charge open"));
+            return;
+        };
+        if self.charge_card(d, inv, "card charged on retry") {
+            self.run.failed_charges[i].collected = Some(d);
+            let customer = self.run.failed_charges[i].customer.clone();
+            let still_failed = self.run.failed_charges.iter().any(|f| f.customer == customer && f.collected.is_none() && f.suspended.is_some());
+            if !still_failed && self.run.suspended.remove(&customer).is_some() {
+                self.blog(d, &customer, "reinstated", inv, Money::ZERO, "failed charge collected");
+            }
+        }
+    }
+
+    fn on_disbursement(&mut self, d: NaiveDate, payment_id: &str, marketplace: &str, amount: Money, invoices: &[String]) {
+        let payer = format!("marketplace:{marketplace}");
+        let line = BankLine { payment_id: payment_id.into(), customer: payer.clone(), date: d, amount, remittance: vec![], reason: None };
+        if let Err(e) = self.feed.receive(line) {
+            self.run.bank_duplicates.push(payment_id.to_string());
+            self.except(d, "C-05", payment_id, e.to_string());
+            return;
+        }
+        self.run.bank_received.push((payment_id.to_string(), amount));
+        let (mut remaining, mut expected_net, mut ar_relieved, mut fees_relieved) = (amount, Money::ZERO, Money::ZERO, Money::ZERO);
+        let mut used = vec![];
+        for inv in invoices {
+            let open = match self.run.ar.get(inv) {
+                Some(item) if self.run.payer.get(inv) == Some(&"marketplace") => item.open,
+                _ => {
+                    self.skip(d, format!("disbursement {payment_id}: {inv} is not an open marketplace invoice"));
+                    continue;
+                }
+            };
+            if open.is_zero() {
+                continue;
+            }
+            let fi = self.run.marketplace_fees.iter().position(|f| f.invoice == *inv && !f.settled && !f.reversed);
+            let fee = fi.map_or(Money::ZERO, |i| self.run.marketplace_fees[i].fee);
+            let net_due = open - fee;
+            expected_net += net_due;
+            let (cash, fee_rel) = if remaining >= net_due { (net_due, fee) } else { (remaining, Money::ZERO) };
+            remaining -= cash;
+            if let Some(i) = fi.filter(|_| !fee_rel.is_zero()) {
+                self.run.marketplace_fees[i].settled = true;
+            }
+            let relieved = cash + fee_rel;
+            if relieved.is_zero() {
+                continue;
+            }
+            if let Some(item) = self.run.ar.get_mut(inv) {
+                item.open -= relieved;
+                item.first_payment.get_or_insert(d);
+            }
+            self.run.clocks.close(Stage::DaysToPay, inv, d);
+            ar_relieved += relieved;
+            fees_relieved += fee_rel;
+            used.push(inv.clone());
+        }
+        let mut lines = vec![Line::debit(Account::Cash, amount)];
+        if !fees_relieved.is_zero() {
+            lines.push(Line::debit(Account::AccruedMarketplaceFees, fees_relieved));
+        }
+        if !ar_relieved.is_zero() {
+            lines.push(Line::credit(Account::AccountsReceivable, ar_relieved));
+        }
+        if !remaining.is_zero() {
+            lines.push(Line::credit(Account::UnappliedCash, remaining));
+        }
+        if !amount.is_zero() {
+            self.post(d, &format!("Marketplace disbursement {payment_id}"), payment_id, lines);
+        }
+        self.mv(d, Pool::Ar, "marketplace disbursement", -ar_relieved);
+        let cash_applied = amount - remaining;
+        *self.run.applied_by_payment.entry(payment_id.to_string()).or_default() += cash_applied;
+        if remaining > Money::ZERO {
+            self.run.clocks.open(Stage::DaysToApply, payment_id, d);
+            self.run.unapplied.insert(payment_id.to_string(), Unapplied { payment_id: payment_id.into(), customer: payer.clone(), received: d, remaining });
+        } else {
+            self.run.clocks.complete(Stage::DaysToApply, payment_id, d, d);
+        }
+        if amount != expected_net {
+            let diff = amount - expected_net;
+            let (what, by) = if diff.is_negative() { ("short", -diff) } else { ("over", diff) };
+            self.except(d, "C-38", payment_id, format!("{marketplace} paid {amount}; invoices less fees come to {expected_net} ({what} by {by}); difference left in AR or unapplied"));
+        }
+        self.blog(d, &payer, "marketplace disbursement", payment_id, amount, format!("net of fees; AR relieved {ar_relieved}, fees settled {fees_relieved}"));
+        self.run.disbursements.push(Disbursement {
+            date: d,
+            payment_id: payment_id.into(),
+            marketplace: marketplace.into(),
+            net: amount,
+            expected_net,
+            cash_applied,
+            ar_relieved,
+            fees_relieved,
+            invoices: used,
+        });
     }
 
     /// Move earned revenue out of DeferredRevenue. A negative amount reverses a prior release.

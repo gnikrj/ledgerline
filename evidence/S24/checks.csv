@@ -1,0 +1,8 @@
+check,expected,actual,status
+invoice K1-L1-2026-10 total,620.00,620.00,Pass
+invoice K2-L1-2026-10 total,372.00,372.00,Pass
+Cash at 2026-11-30,620.00,620.00,Pass
+AccountsReceivable at 2026-11-30,372.00,372.00,Pass
+C-40 exceptions,1,1,Pass
+contract K1 status,active,active,Pass
+contract K2 status,suspended,suspended,Pass

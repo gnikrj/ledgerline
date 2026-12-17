@@ -1,0 +1,13 @@
+check,expected,actual,status
+invoice K1-L1-2026-06-S1 total,280.00,280.00,Pass
+invoice K1-L2-2026-06-S1 total,22.40,22.40,Pass
+invoice K1-L1-2026-06 total,440.00,440.00,Pass
+invoice K1-L2-2026-06 total,25.60,25.60,Pass
+UsageRevenue at 2026-06-30,768.00,768.00,Pass
+invoice K1-L1-2026-07-S1 total,247.50,247.50,Pass
+invoice K1-L2-2026-07-S1 total,13.94,13.94,Pass
+invoice K1-L1-2026-07 total,770.00,770.00,Pass
+invoice K1-L2-2026-07 total,34.06,34.06,Pass
+UsageRevenue at 2026-08-01,1833.50,1833.50,Pass
+AccountsReceivable at 2026-08-01,1531.10,1531.10,Pass
+C-41 exceptions,1,1,Pass

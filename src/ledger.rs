@@ -28,6 +28,10 @@ pub enum Account {
     DataAccessRevenue,
     BreakageRevenue,
     BadDebtExpense,
+    /// Marketplace fees: a selling cost when the seller is the principal (section 14.4).
+    MarketplaceFees,
+    /// Fees accrued on marketplace invoices, settled when the marketplace pays out net.
+    AccruedMarketplaceFees,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,7 +44,7 @@ pub enum AccountType {
 }
 
 impl Account {
-    pub const ALL: [Account; 14] = [
+    pub const ALL: [Account; 16] = [
         Account::Cash,
         Account::AccountsReceivable,
         Account::UnbilledReceivable,
@@ -55,6 +59,8 @@ impl Account {
         Account::DataAccessRevenue,
         Account::BreakageRevenue,
         Account::BadDebtExpense,
+        Account::MarketplaceFees,
+        Account::AccruedMarketplaceFees,
     ];
 
     pub fn account_type(self) -> AccountType {
@@ -62,10 +68,10 @@ impl Account {
         match self {
             Cash | AccountsReceivable | UnbilledReceivable | DeductionsReceivable => AccountType::Asset,
             AllowanceForCreditLoss => AccountType::ContraAsset,
-            DeferredRevenue | UnappliedCash => AccountType::Liability,
+            DeferredRevenue | UnappliedCash | AccruedMarketplaceFees => AccountType::Liability,
             SubscriptionRevenue | UsageRevenue | ServicesRevenue | DataLicenseRevenue
             | DataAccessRevenue | BreakageRevenue => AccountType::Revenue,
-            BadDebtExpense => AccountType::Expense,
+            BadDebtExpense | MarketplaceFees => AccountType::Expense,
         }
     }
 
@@ -91,6 +97,8 @@ impl Account {
             DataAccessRevenue => "DataAccessRevenue",
             BreakageRevenue => "BreakageRevenue",
             BadDebtExpense => "BadDebtExpense",
+            MarketplaceFees => "MarketplaceFees",
+            AccruedMarketplaceFees => "AccruedMarketplaceFees",
         }
     }
 

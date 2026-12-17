@@ -1,0 +1,8 @@
+date,customer,event,reference,amount,detail
+2026-01-01,C1,marketplace fee accrued,K1-L1-2026-01,720.00,AWS fee 3.0% of 24000.00
+2026-02-05,marketplace:AWS,marketplace disbursement,AWS-2026-02,23280.00,"net of fees; AR relieved 24000.00, fees settled 720.00"
+2026-04-01,C1,marketplace fee accrued,K1-L2-2026-03,102.60,AWS fee 3.0% of 3420.00
+2026-04-01,C1,marketplace fee accrued,K1-L3-2026-03,14.40,AWS fee 3.0% of 480.00
+2026-05-01,C1,marketplace fee accrued,K1-L2-2026-04,264.60,AWS fee 3.0% of 8820.00
+2026-05-01,C1,marketplace fee accrued,K1-L3-2026-04,14.40,AWS fee 3.0% of 480.00
+2026-05-05,marketplace:AWS,marketplace disbursement,AWS-2026-05,3700.00,"net of fees; AR relieved 3802.60, fees settled 102.60"

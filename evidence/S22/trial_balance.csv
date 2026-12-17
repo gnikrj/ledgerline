@@ -1,0 +1,14 @@
+period,as_of,account,debit,credit
+2026-06,2026-06-30,AccountsReceivable,302.40,
+2026-06,2026-06-30,UnbilledReceivable,465.60,
+2026-06,2026-06-30,UsageRevenue,,768.00
+2026-06,2026-06-30,TOTAL (ties),768.00,768.00
+2026-07,2026-07-31,Cash,302.40,
+2026-07,2026-07-31,AccountsReceivable,727.04,
+2026-07,2026-07-31,UnbilledReceivable,804.06,
+2026-07,2026-07-31,UsageRevenue,,1833.50
+2026-07,2026-07-31,TOTAL (ties),1833.50,1833.50
+to 2026-08-01,2026-08-01,Cash,302.40,
+to 2026-08-01,2026-08-01,AccountsReceivable,1531.10,
+to 2026-08-01,2026-08-01,UsageRevenue,,1833.50
+to 2026-08-01,2026-08-01,TOTAL (ties),1833.50,1833.50

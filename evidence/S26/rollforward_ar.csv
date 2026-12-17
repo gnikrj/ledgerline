@@ -1,0 +1,13 @@
+period,line_item,amount
+2026-07,beginning balance,0.00
+2026-07,invoiced,850.71
+2026-07,ending balance (subledger),850.71
+2026-07,ending balance (GL),850.71
+2026-07,difference,0.00
+to 2026-08-05,beginning balance,850.71
+to 2026-08-05,cash applied,-537.29
+to 2026-08-05,invoiced,537.29
+to 2026-08-05,marketplace disbursement,-850.71
+to 2026-08-05,ending balance (subledger),0.00
+to 2026-08-05,ending balance (GL),0.00
+to 2026-08-05,difference,0.00

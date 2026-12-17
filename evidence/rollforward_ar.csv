@@ -260,3 +260,109 @@ S20,2026-03,invoiced,4000.00
 S20,2026-03,ending balance (subledger),8500.00
 S20,2026-03,ending balance (GL),8500.00
 S20,2026-03,difference,0.00
+S21,2026-03,beginning balance,0.00
+S21,2026-03,ending balance (subledger),0.00
+S21,2026-03,ending balance (GL),0.00
+S21,2026-03,difference,0.00
+S21,2026-04,beginning balance,0.00
+S21,2026-04,cash applied,-41.72
+S21,2026-04,invoiced,41.72
+S21,2026-04,ending balance (subledger),0.00
+S21,2026-04,ending balance (GL),0.00
+S21,2026-04,difference,0.00
+S21,to 2026-05-01,beginning balance,0.00
+S21,to 2026-05-01,cash applied,-250.80
+S21,to 2026-05-01,invoiced,250.80
+S21,to 2026-05-01,ending balance (subledger),0.00
+S21,to 2026-05-01,ending balance (GL),0.00
+S21,to 2026-05-01,difference,0.00
+S22,2026-06,beginning balance,0.00
+S22,2026-06,invoiced,302.40
+S22,2026-06,ending balance (subledger),302.40
+S22,2026-06,ending balance (GL),302.40
+S22,2026-06,difference,0.00
+S22,2026-07,beginning balance,302.40
+S22,2026-07,cash applied,-302.40
+S22,2026-07,invoiced,727.04
+S22,2026-07,ending balance (subledger),727.04
+S22,2026-07,ending balance (GL),727.04
+S22,2026-07,difference,0.00
+S22,to 2026-08-01,beginning balance,727.04
+S22,to 2026-08-01,invoiced,804.06
+S22,to 2026-08-01,ending balance (subledger),1531.10
+S22,to 2026-08-01,ending balance (GL),1531.10
+S22,to 2026-08-01,difference,0.00
+S23,2026-09,beginning balance,0.00
+S23,2026-09,cash applied,-6600.00
+S23,2026-09,invoiced,6600.00
+S23,2026-09,ending balance (subledger),0.00
+S23,2026-09,ending balance (GL),0.00
+S23,2026-09,difference,0.00
+S23,to 2026-10-01,beginning balance,0.00
+S23,to 2026-10-01,cash applied,-6600.00
+S23,to 2026-10-01,invoiced,6600.00
+S23,to 2026-10-01,ending balance (subledger),0.00
+S23,to 2026-10-01,ending balance (GL),0.00
+S23,to 2026-10-01,difference,0.00
+S24,2026-10,beginning balance,0.00
+S24,2026-10,ending balance (subledger),0.00
+S24,2026-10,ending balance (GL),0.00
+S24,2026-10,difference,0.00
+S24,to 2026-11-30,beginning balance,0.00
+S24,to 2026-11-30,cash applied,-620.00
+S24,to 2026-11-30,invoiced,992.00
+S24,to 2026-11-30,ending balance (subledger),372.00
+S24,to 2026-11-30,ending balance (GL),372.00
+S24,to 2026-11-30,difference,0.00
+S25,2026-01,beginning balance,0.00
+S25,2026-01,invoiced,24000.00
+S25,2026-01,ending balance (subledger),24000.00
+S25,2026-01,ending balance (GL),24000.00
+S25,2026-01,difference,0.00
+S25,2026-02,beginning balance,24000.00
+S25,2026-02,marketplace disbursement,-24000.00
+S25,2026-02,ending balance (subledger),0.00
+S25,2026-02,ending balance (GL),0.00
+S25,2026-02,difference,0.00
+S25,2026-03,beginning balance,0.00
+S25,2026-03,ending balance (subledger),0.00
+S25,2026-03,ending balance (GL),0.00
+S25,2026-03,difference,0.00
+S25,2026-04,beginning balance,0.00
+S25,2026-04,invoiced,3900.00
+S25,2026-04,ending balance (subledger),3900.00
+S25,2026-04,ending balance (GL),3900.00
+S25,2026-04,difference,0.00
+S25,to 2026-05-05,beginning balance,3900.00
+S25,to 2026-05-05,invoiced,9300.00
+S25,to 2026-05-05,marketplace disbursement,-3802.60
+S25,to 2026-05-05,ending balance (subledger),9397.40
+S25,to 2026-05-05,ending balance (GL),9397.40
+S25,to 2026-05-05,difference,0.00
+S26,2026-07,beginning balance,0.00
+S26,2026-07,invoiced,850.71
+S26,2026-07,ending balance (subledger),850.71
+S26,2026-07,ending balance (GL),850.71
+S26,2026-07,difference,0.00
+S26,to 2026-08-05,beginning balance,850.71
+S26,to 2026-08-05,cash applied,-537.29
+S26,to 2026-08-05,invoiced,537.29
+S26,to 2026-08-05,marketplace disbursement,-850.71
+S26,to 2026-08-05,ending balance (subledger),0.00
+S26,to 2026-08-05,ending balance (GL),0.00
+S26,to 2026-08-05,difference,0.00
+S27,2026-10,beginning balance,0.00
+S27,2026-10,cash applied,-3000.00
+S27,2026-10,invoiced,3000.00
+S27,2026-10,ending balance (subledger),0.00
+S27,2026-10,ending balance (GL),0.00
+S27,2026-10,difference,0.00
+S27,2026-11,beginning balance,0.00
+S27,2026-11,ending balance (subledger),0.00
+S27,2026-11,ending balance (GL),0.00
+S27,2026-11,difference,0.00
+S27,to 2026-12-01,beginning balance,0.00
+S27,to 2026-12-01,invoiced,1255.00
+S27,to 2026-12-01,ending balance (subledger),1255.00
+S27,to 2026-12-01,ending balance (GL),1255.00
+S27,to 2026-12-01,difference,0.00
