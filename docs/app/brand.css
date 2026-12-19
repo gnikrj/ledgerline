@@ -83,3 +83,21 @@ input[type=range], input[type=radio], input[type=checkbox] { accent-color: var(-
 @media (max-width: 1440px) { .topbar__mark span, .topbar__sep { display: none; } }
 .yr__track input[type=range]:focus { outline: none; }
 .yr__track input[type=range]:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 6px; }
+
+/* clickable charts: a mark you can press is ultramarine; red past-due keeps its meaning until you point at it */
+a.hbar:not(.hbar--static) .hbar__fill:not(.is-attention) { background: var(--ultramarine); }
+a.hbar:not(.hbar--static):hover { background: transparent; }
+a.hbar:not(.hbar--static):hover .hbar__fill { background: var(--ultramarine); }
+a.hbar:not(.hbar--static):hover .hbar__label { color: var(--ultramarine); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.hbar__fill { transition: background var(--dur) var(--ease); }
+.kpi--link:hover { background: transparent; border-color: var(--ultramarine); }
+.kpi--link:hover .kpi__label { color: var(--ultramarine); }
+.list__item:hover .list__title, .list__item:hover .list__go { color: var(--ultramarine); }
+
+/* aging bars: label, amount and share on one line, the bar full width beneath it */
+a.hbar:not(.hbar--static) { grid-template-columns: 1fr auto 3em; grid-template-areas: "label value pct" "track track track"; row-gap: 6px; column-gap: var(--space-3); padding-top: var(--space-2); padding-bottom: var(--space-2); }
+a.hbar:not(.hbar--static) .hbar__label { grid-area: label; }
+a.hbar:not(.hbar--static) .hbar__value { grid-area: value; }
+a.hbar:not(.hbar--static) .hbar__pct { grid-area: pct; }
+a.hbar:not(.hbar--static) .hbar__track { grid-area: track; background: var(--color-bar-track); }
+.hbar__fill { border-radius: 0; }
