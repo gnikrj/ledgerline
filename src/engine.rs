@@ -206,6 +206,18 @@ pub struct FailedCharge {
     pub suspended: Option<NaiveDate>,
 }
 
+/// Credit left in each pool at the as-of date, after this month's usage so far (section 14.3).
+#[derive(Debug, Clone)]
+pub struct CreditPoolRow {
+    pub contract: String,
+    pub line: String,
+    pub promo: bool,
+    pub funded: Money,
+    pub remaining: Money,
+    pub expires: NaiveDate,
+    pub expired: bool,
+}
+
 /// A card customer's position against its payment threshold at the as-of date.
 #[derive(Debug, Clone)]
 pub struct PaygRow {
@@ -296,6 +308,7 @@ pub struct Run {
     pub suspended: BTreeMap<String, NaiveDate>,
     /// Card customers against their payment thresholds at the as-of date.
     pub payg: Vec<PaygRow>,
+    pub credit_pools: Vec<CreditPoolRow>,
 }
 
 pub struct RollRow {
@@ -394,6 +407,7 @@ enum Action {
 struct CustState {
     method: PaymentMethod,
     threshold_paid: u32,
+    spend_alert: Option<Money>,
 }
 
 struct PendingReview {
@@ -489,6 +503,7 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         payer: BTreeMap::new(),
         suspended: BTreeMap::new(),
         payg: vec![],
+        credit_pools: vec![],
     };
     let mut e = Engine {
         sc,
@@ -503,7 +518,7 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         provision_tracked,
         provisioned: BTreeSet::new(),
         actions: vec![],
-        cust: sc.customers.iter().map(|c| (c.id.clone(), CustState { method: c.payment_method, threshold_paid: 0 })).collect(),
+        cust: sc.customers.iter().map(|c| (c.id.clone(), CustState { method: c.payment_method, threshold_paid: 0, spend_alert: c.spend_alert })).collect(),
         card_queue: vec![],
         fail_flags: BTreeSet::new(),
         alerts_fired: BTreeSet::new(),
@@ -550,6 +565,18 @@ impl Engine<'_> {
                 threshold_invoices_paid: c.threshold_paid,
                 suspended: self.run.suspended.contains_key(id),
             });
+        }
+        for (id, cs) in &self.cstates {
+            let mut pending = Self::provisional(cs, None).usage_gross;
+            let mut left: Vec<Money> = cs.pools.iter().map(|p| if p.expired { Money::ZERO } else { p.balance }).collect();
+            for i in draw_order(&cs.pools) {
+                let take = pending.min(left[i]);
+                pending -= take;
+                left[i] -= take;
+            }
+            for (p, remaining) in cs.pools.iter().zip(left) {
+                self.run.credit_pools.push(CreditPoolRow { contract: id.clone(), line: p.line.clone(), promo: p.promo, funded: p.funded, remaining, expires: p.expires, expired: p.expired });
+            }
         }
         for id in self.cstates.keys() {
             self.run.status.insert(id.clone(), "active");
@@ -813,6 +840,7 @@ impl Engine<'_> {
                 self.on_disbursement(d, payment_id, marketplace, *amount, invoices)
             }
             EventKind::ChangePaymentMethod { customer, to, effective } => self.on_change_method(d, customer, *to, *effective),
+            EventKind::SetSpendAlert { customer, amount } => self.on_set_spend_alert(d, customer, *amount),
         }
     }
 
@@ -1219,7 +1247,7 @@ impl Engine<'_> {
     fn alerts(&mut self, day: NaiveDate) {
         let label = usage::period_of(day);
         for c in &self.sc.customers {
-            let Some(base) = c.spend_alert.filter(|b| *b > Money::ZERO) else { continue };
+            let Some(base) = self.cust.get(&c.id).and_then(|s| s.spend_alert).filter(|b| *b > Money::ZERO) else { continue };
             let spend: Money = self
                 .contracts_of(&c.id)
                 .iter()
@@ -1285,6 +1313,20 @@ impl Engine<'_> {
         } else {
             self.actions.push((eff, a));
         }
+    }
+
+    fn on_set_spend_alert(&mut self, d: NaiveDate, customer: &str, amount: Money) {
+        let Some(c) = self.cust.get_mut(customer) else {
+            self.skip(d, format!("set_spend_alert: unknown customer {customer}"));
+            return;
+        };
+        let was = c.spend_alert.unwrap_or(Money::ZERO);
+        c.spend_alert = if amount > Money::ZERO { Some(amount) } else { None };
+        // a new alert line starts its levels fresh for the current month
+        let label = usage::period_of(d);
+        self.alerts_fired.retain(|(id, period, _)| !(id == customer && *period == label));
+        let detail = if amount > Money::ZERO { format!("was {was}; alerts at 50/75/90/100% of {amount}; usage is never capped") } else { format!("was {was}; spend alerts turned off") };
+        self.blog(d, customer, "spend alert set", "customer setting".to_string(), amount, detail);
     }
 
     fn on_change_method(&mut self, d: NaiveDate, customer: &str, to: PaymentMethod, effective: NaiveDate) {

@@ -380,6 +380,13 @@ pub enum EventKind {
         to: PaymentMethod,
         effective: NaiveDate,
     },
+    /// The customer sets (or clears, with 0) their own monthly spend alert. Notifications only:
+    /// usage is never capped (section 14.6).
+    SetSpendAlert {
+        customer: String,
+        #[serde(deserialize_with = "lenient_money")]
+        amount: Money,
+    },
 }
 
 impl EventKind {
@@ -406,6 +413,7 @@ impl EventKind {
             EventKind::ChargeRetry { .. } => "charge_retry",
             EventKind::MarketplaceDisbursement { .. } => "marketplace_disbursement",
             EventKind::ChangePaymentMethod { .. } => "change_payment_method",
+            EventKind::SetSpendAlert { .. } => "set_spend_alert",
         }
     }
 }

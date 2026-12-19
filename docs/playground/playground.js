@@ -209,7 +209,7 @@
     const sel = $("pg-scenario");
     sel.innerHTML = DATA.scenarios.map((s, i) => `<option value="${i}">${esc(s.id)} · ${esc(s.title)}</option>`).join("");
     try {
-      const resp = await fetch("playground/ledgerline.wasm");
+      const resp = await fetch("playground/ledgerline.wasm?v=3");
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const { instance } = await WebAssembly.instantiate(await resp.arrayBuffer(), {});
       w = instance.exports;

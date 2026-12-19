@@ -79,7 +79,8 @@
         { label: "Date", cls: "nowrap", html: (x) => A.longDate(x.e.date) }, { label: "Event", cls: "wrap", html: (x) => esc(A.describeEvent(x.e, M)) },
         { label: "By", html: (x) => (x.you ? U.badge("you") : "") },
       ], evs)}</div></section>`;
-    return { title: c.name, crumbs: [["Customers", "#/customers"], [c.name]], work: false, sub: `${c.id}. ${s.status}.`, body };
+    const portal = c.payment_method === "card" || c.payment_method === "marketplace";
+    return { title: c.name, crumbs: [["Customers", "#/customers"], [c.name]], work: false, sub: `${c.id}. ${s.status}.`, body, actions: portal ? `<a class="btn btn--secondary" href="#/portal/${esc(c.id)}">See their billing page</a>` : "" };
   }
 
   // ---- contracts ----

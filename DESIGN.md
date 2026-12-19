@@ -658,6 +658,8 @@ the second. Several invoices in one month are normal; all are due on receipt.
 If `spend_alert` is set, the engine records a notification when gross period-to-date usage
 crosses 50%, 75%, 90% and 100% of it (each at most once per period). Alerts never cap usage.
 Trial and committed credit pools notify at 50%, 75% and 90% consumed. Output: `alerts.csv`.
+The customer can change the amount themselves with a `set_spend_alert` event (`amount` 0 turns
+alerts off); the new line takes effect that day and its levels start fresh for the current month.
 
 ### 14.7 Controls (add to rcm.csv)
 - C-37 Threshold invoicing completeness: no PAYG customer ends a day with period-to-date
@@ -684,6 +686,9 @@ Trial and committed credit pools notify at 50%, 75% and 90% consumed. Output: `a
 Implemented in `usage.rs` (daily-average rating, segments), `engine.rs` (cuts, trial pools, card
 charging and dunning, thresholds, marketplace fees and disbursements, plan and payer changes,
 alerts), `controls.rs` (C-37..C-41) and `report.rs` (`promo_ledger.csv`, `alerts.csv`,
-`billing_events.csv`, a `payer` column on `invoices.csv`). Scenarios S21–S27 add 64 checks
+`billing_events.csv`, `payg.csv`, `credit_pools.csv` with credit left after this month's usage
+so far, a `payer` column on `invoices.csv`). The console adds a customer billing page
+(`#/portal/<id>`): month-to-date usage against the customer's spend alert, plan and plan change,
+card threshold or marketplace, credits left, alerts sent, invoices and charges. Scenarios S21–S27 add 64 checks
 (167/167 overall). Out of scope, noted: card processing fees, partial card captures, refunds of
 card charges, marketplace private-offer negotiation, and currency other than USD.

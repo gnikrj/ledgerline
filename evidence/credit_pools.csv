@@ -1,0 +1,5 @@
+scenario,contract,line,kind,funded,remaining,expires,expired
+S05,K1,L1,prepaid,10000.00,0.00,2026-03-31,true
+S21,K1,L1,trial,300.00,0.00,2026-04-08,true
+S25,K1,L1,prepaid,24000.00,0.00,2026-12-31,false
+S27,K1,L1,prepaid,3000.00,0.00,2027-09-30,false

@@ -240,6 +240,23 @@ for (const [n, k] of SAMPLES) {
   check("DSO has come back down from its peak by the last month-end (collections improved)", dsos[dsos.length - 1] < Math.max(...dsos) - 15, String(dsos[dsos.length - 1]));
 }
 
+// ---- customer billing page: the customer's own setting, and credit left from the engine ----
+{
+  const r = play("Customer page: Lumen lowers its spend alert to $500, then has a busy day", [
+    { date: TODAY, type: "set_spend_alert", customer: "CU-11", amount: "500.00" },
+    A.ev.usage(TODAY, { event_id: "PORTAL-T1", contract: "K15", metric: "compute_minutes", quantity: 100000 }),
+  ]);
+  if (r) {
+    const spend = r.M.T.alerts.filter((a) => a.customer === "CU-11" && a.base === "500.00");
+    check("new alert line fires its own levels (50/75/90/100 of $500)", spend.map((a) => a.percent).join() === "50,75,90,100", spend.map((a) => a.percent).join());
+    check("setting is on the billing log", r.M.T.billing_events.some((e) => e.customer === "CU-11" && e.event === "spend alert set" && e.amount === "500.00"));
+    check("usage was not capped by the alert", r.M.T.payg.find((x) => x.customer === "CU-11").uninvoiced === "550.00", r.M.T.payg.find((x) => x.customer === "CU-11").uninvoiced);
+    const k14 = r.M.T.credit_pools.find((x) => x.contract === "K14");
+    check("credit pools come from the engine: Kestrel's commitment is used up", k14 && k14.remaining === "0.00" && k14.funded === "24000.00");
+    check("describeEvent names the setting", /spend alert at \$500\.00/.test(A.describeEvent({ type: "set_spend_alert", customer: "CU-11", amount: "500.00" }, r.M)));
+  }
+}
+
 // ---- money validation helper ----
 check("parseMoney accepts $5,000.50", A.parseMoney("$5,000.50").value === "5000.50");
 check("parseMoney rejects words", !A.parseMoney("abc").ok && !A.parseMoney("").ok && !A.parseMoney("0").ok);

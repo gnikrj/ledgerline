@@ -415,7 +415,7 @@
     load(); applyPrefs();
     $("#main").innerHTML = `<div class="empty"><strong>Loading the engine</strong>The Ledgerline engine runs in your browser as WebAssembly.</div>`;
     try {
-      const resp = await fetch("../playground/ledgerline.wasm");
+      const resp = await fetch("../playground/ledgerline.wasm?v=" + (document.querySelector("script[src*=\"app.js?v=\"]") || { src: "v=0" }).src.split("v=").pop());
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const { instance } = await WebAssembly.instantiate(await resp.arrayBuffer(), {});
       LL.run = A.runner(instance.exports, DATA.policy);

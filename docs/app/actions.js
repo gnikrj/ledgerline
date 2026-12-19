@@ -233,6 +233,7 @@
       case "charge_failed": return `Card charge failed on ${e.invoice}`;
       case "charge_retry": return `Card charge retried on ${e.invoice}`;
       case "marketplace_disbursement": return `${e.marketplace} Marketplace payout ${e.payment_id}, ${A.moneyS(e.amount)}, for ${e.invoices.join(", ")}`;
+      case "set_spend_alert": return Number(e.amount) ? `${c(e.customer)} set a spend alert at ${A.moneyS(e.amount)}` : `${c(e.customer)} turned spend alerts off`;
       case "change_payment_method": return `${c(e.customer)} now pays by ${e.to} from ${e.effective}`;
       default: return e.type;
     }

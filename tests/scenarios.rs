@@ -323,3 +323,31 @@ fn back_dated_plan_change_is_applied_prospectively() {
     );
     assert_sound(&report::assess(&sc, &options()));
 }
+
+#[test]
+fn customer_sets_their_own_spend_alert_and_levels_restart() {
+    let sc = inline(
+        r#"{ "id": "T42", "title": "customer changes spend alert", "as_of": "2026-03-01",
+          "customers": [{ "id": "C1", "name": "Test", "credit_limit": "0.00", "terms": "net 30", "payment_method": "card", "spend_alert": "100.00" }],
+          "contracts": [{ "id": "K1", "customer": "C1", "signed": "2026-02-01", "start": "2026-02-01", "end": "2026-12-31",
+            "lines": [{ "id": "L1", "kind": "usage", "metric": "m", "pricing": { "type": "flat", "unit_price": "1.00" } }] }],
+          "events": [
+            { "date": "2026-02-05", "type": "usage", "event_id": "u1", "contract": "K1", "metric": "m", "quantity": 60 },
+            { "date": "2026-02-10", "type": "set_spend_alert", "customer": "C1", "amount": "400.00" },
+            { "date": "2026-02-20", "type": "usage", "event_id": "u2", "contract": "K1", "metric": "m", "quantity": 250 },
+            { "date": "2026-02-25", "type": "set_spend_alert", "customer": "C1", "amount": "0" },
+            { "date": "2026-02-26", "type": "usage", "event_id": "u3", "contract": "K1", "metric": "m", "quantity": 500 },
+            { "date": "2026-03-01", "type": "close_period", "period": "2026-02" } ],
+          "expected": [
+            { "check": "invoice_total", "invoice": "K1-L1-2026-02", "value": "810.00" } ] }"#,
+    );
+    let a = report::assess(&sc, &options());
+    assert_sound(&a);
+    let spend: Vec<_> = a.run.alerts.iter().map(|x| (x.date, x.pct, x.base.to_string())).collect();
+    // $60 trips 50% of $100; the new $400 line starts fresh: $310 trips 50% and 75%; once turned off, nothing more fires
+    assert_eq!(
+        spend,
+        vec![(d("2026-02-05"), 50, "100.00".to_string()), (d("2026-02-20"), 50, "400.00".to_string()), (d("2026-02-20"), 75, "400.00".to_string())]
+    );
+    assert_eq!(a.run.billing_log.iter().filter(|b| b.event == "spend alert set").count(), 2);
+}

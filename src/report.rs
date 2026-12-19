@@ -307,6 +307,15 @@ fn t_payg(run: &Run) -> Table {
     tbl(&["customer", "threshold", "uninvoiced", "threshold_invoices_paid", "suspended"], rows)
 }
 
+fn t_credit_pools(run: &Run) -> Table {
+    let rows = run
+        .credit_pools
+        .iter()
+        .map(|r| vec![r.contract.clone(), r.line.clone(), if r.promo { "trial" } else { "prepaid" }.into(), r.funded.to_string(), r.remaining.to_string(), s(r.expires), r.expired.to_string()])
+        .collect();
+    tbl(&["contract", "line", "kind", "funded", "remaining", "expires", "expired"], rows)
+}
+
 fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
     let r = &a.run;
     vec![
@@ -330,6 +339,7 @@ fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
         ("alerts.csv", t_alerts(r)),
         ("billing_events.csv", t_billing_events(r)),
         ("payg.csv", t_payg(r)),
+        ("credit_pools.csv", t_credit_pools(r)),
     ]
 }
 
@@ -592,7 +602,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
     o.push_str(&format!("\n{}", walkthrough(items)));
 
     let _ = writeln!(o, "## Files\n");
-    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, promo_ledger.csv, alerts.csv, billing_events.csv, payg.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
+    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, promo_ledger.csv, alerts.csv, billing_events.csv, payg.csv, credit_pools.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
     o
 }
 
