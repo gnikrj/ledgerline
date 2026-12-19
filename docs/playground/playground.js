@@ -19,11 +19,25 @@
     "C-09": "Write-off poster ≠ approver", "C-10": "Reports tie to the GL (IPE)", "C-11": "Ratable schedules sum exactly",
     "C-12": "Trial balance ties at period end", "C-13": "AI auto-apply gate", "C-14": "AI audit trail",
     "C-15": "AI policy change approved", "C-16": "AI accuracy monitored", "C-17": "AI reviewer ≠ policy changer",
+    "C-37": "Card thresholds invoiced", "C-38": "Marketplace payouts reconciled", "C-39": "Trial credits earn no revenue",
+    "C-40": "Failed card charges followed up", "C-41": "Plan changes apply going forward",
   };
 
   // ---- the "break something" moves ------------------------------------------------------
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const evs = (s) => s.events || [];
+  const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const cardCustomers = (s) => new Set((s.customers || []).filter((c) => c.payment_method === "card").map((c) => c.id));
+  // the month-end usage invoice a card customer is charged for at the last close
+  const cardInvoiceAtLastClose = (s) => {
+    const cards = cardCustomers(s), close = evs(s).filter((e) => e.type === "close_period").pop();
+    if (!close) return null;
+    for (const k of (s.contracts || []).filter((x) => cards.has(x.customer))) {
+      const l = k.lines.find((x) => x.kind === "usage" && evs(s).some((e) => e.type === "usage" && e.contract === k.id && e.metric === x.metric && e.date.slice(0, 7) === close.period));
+      if (l) return { date: close.date, invoice: `${k.id}-${l.id}-${close.period}` };
+    }
+    return null;
+  };
   const lastDay = (period) => { const [y, m] = period.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
 
   const BREAKS = [
@@ -41,14 +55,39 @@
         s.events.splice(ci + 1, 0, { date: s.events[ci].date, type: "usage", event_id: "LATE-PLAYGROUND", contract: u.contract, metric: u.metric, quantity: u.quantity });
       } },
     { id: "creditLimit", label: "Cut every credit limit to $1,000", expect: "C-01 should hold contracts on credit review; nothing gets billed.",
-      can: (s) => (s.customers || []).length > 0,
+      // the credit check weighs committed value; usage-only and marketplace-billed contracts have none to hold
+      can: (s) => (s.contracts || []).some((k) => {
+        const c = (s.customers || []).find((x) => x.id === k.customer);
+        const fixed = k.lines.filter((l) => !["usage", "commit", "promo_credits"].includes(l.kind)).reduce((a, l) => a + Number(l.amount || 0), 0);
+        return c && c.payment_method !== "marketplace" && fixed > 1000;
+      }),
       apply: (s) => s.customers.forEach((c) => (c.credit_limit = "1000.00")) },
     { id: "sameApprover", label: "Let one person post and approve a write-off", expect: "C-09 should reject it.",
       can: (s) => evs(s).some((e) => e.type === "write_off"),
       apply: (s) => s.events.filter((e) => e.type === "write_off").forEach((e) => (e.approved_by = e.posted_by)) },
     { id: "lowConfidence", label: "Drop the AI's confidence to 60%", expect: "C-13 should send its suggestions to a person.",
-      can: (s) => evs(s).some((e) => e.type === "ai_suggestion"),
+      can: (s) => evs(s).some((e) => e.type === "ai_suggestion" && Number(e.confidence) >= Number(DATA.policy.min_confidence) && Number(e.amount) <= Number(DATA.policy.max_auto_amount)),
       apply: (s) => s.events.filter((e) => e.type === "ai_suggestion").forEach((e) => (e.confidence = "0.60")) },
+    { id: "backdatePlan", label: "Back-date a plan change two weeks", expect: "C-41 should refuse to reprice the old days: the new plan applies from the day it was asked for.",
+      can: (s) => evs(s).some((e) => e.type === "usage" && (s.contracts || []).some((k) => k.id === e.contract && k.lines.some((l) => l.kind === "usage" && l.metric === e.metric))),
+      apply: (s) => {
+        const u = s.events.filter((e) => e.type === "usage").find((e) => s.contracts.some((k) => k.id === e.contract && k.lines.some((l) => l.kind === "usage" && l.metric === e.metric)));
+        const k = s.contracts.find((x) => x.id === u.contract), l = k.lines.find((x) => x.kind === "usage" && x.metric === u.metric);
+        const pricing = l.pricing.type === "flat" ? { type: "flat", unit_price: String(Number(l.pricing.unit_price) * 2) } : clone(l.pricing);
+        const i = s.events.indexOf(u);
+        s.events.splice(i + 1, 0, { date: u.date, type: "change_plan", contract: k.id, line: l.id, effective: addDays(u.date, -14), plan: "Back-dated (playground)", pricing });
+      } },
+    { id: "shortPayout", label: "Short the marketplace payout by 10%", expect: "C-38 should flag the payout and leave the difference open in AR.",
+      can: (s) => evs(s).some((e) => e.type === "marketplace_disbursement"),
+      apply: (s) => { const e = s.events.find((x) => x.type === "marketplace_disbursement"); e.amount = (Math.round(Number(e.amount) * 90) / 100).toFixed(2); } },
+    { id: "failCharge", label: "Let a card charge fail, then wait three weeks", expect: "Dunning starts; after 14 days C-40 suspends the account and refuses its usage.",
+      can: (s) => !evs(s).some((e) => e.type === "charge_failed") && !!cardInvoiceAtLastClose(s),
+      apply: (s) => {
+        const t = cardInvoiceAtLastClose(s);
+        const ci = s.events.findIndex((e) => e.type === "close_period" && e.date === t.date);
+        s.events.splice(ci + 1, 0, { date: t.date, type: "charge_failed", invoice: t.invoice });
+        s.as_of = addDays(s.as_of > t.date ? s.as_of : t.date, 21);
+      } },
   ];
 
   // ---- engine -----------------------------------------------------------------------------
@@ -116,7 +155,6 @@
     const ds = evs(s).map((e) => e.date).concat((s.contracts || []).map((c) => c.signed)).filter(Boolean).sort();
     return { first: ds[0] || s.as_of, last: s.as_of };
   }
-  const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
   function asOfValue() {

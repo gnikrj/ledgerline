@@ -14,7 +14,7 @@ cargo run --release -- run scenarios --out evidence
 cargo run --release -- run scenarios --out evidence --as-of 2026-02-15   # replay to a past date
 ```
 
-Scenarios are JSON files in `scenarios/` (format in `DESIGN.md` section 3). Each one carries its expected results with the arithmetic shown, so any number can be checked by hand. The browser build is `playground/build.sh`; `node playground/test_console.mjs` smoke-tests the console.
+Scenarios are JSON files in `scenarios/` (format in `DESIGN.md` section 3). Each one carries its expected results with the arithmetic shown, so any number can be checked by hand. The browser build is `playground/build.sh`; `node playground/test_console.mjs` smoke-tests the console, and `node playground/test_breaks.mjs` runs every "Try to break it" button against every scenario it applies to and checks the promised control catches it.
 
 ## Usage
 

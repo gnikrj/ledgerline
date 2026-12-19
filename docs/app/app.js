@@ -197,7 +197,7 @@
 
   // ---- routing ----------------------------------------------------------------------------------------------------
   const NAV = [
-    ["overview", "Overview", "g o"], ["customers", "Customers", "g c"], ["contracts", "Contracts", "g t"], ["invoices", "Invoices and aging", "g i"], ["billing", "Usage billing", "g b"],
+    ["overview", "Overview", "g o"], ["customers", "Customers", "g c"], ["contracts", "Contracts", "g t"], ["invoices", "Invoices and aging", "g i"], ["billing", "Usage billing", "g b"], ["notifications", "Notifications", "g n"],
     ["cash", "Cash application", "g a"], ["collections", "Collections", "g l"], ["revenue", "Revenue", "g r"], ["analytics", "Analytics", "g y"], ["close", "Close", "g m"],
     ["controls", "Controls", "g k"], ["events", "Event log", "g e"],
   ];
@@ -218,6 +218,7 @@
       <span class="topbar__status" aria-live="polite"></span>
       <span class="topbar__spacer"></span>
       <div class="topbar__group">
+        ${(() => { const n = LL.notifications && LL.M ? LL.notifications(LL.M).filter((x) => x.kind !== "info").length : 0; return `<a class="btn btn--quiet btn--small" href="#/notifications" title="Notifications (shortcut: g n)" aria-label="Alerts${n ? ", " + n + " need attention" : ""}">Alerts${n ? ` <span class="nav__count">${n}</span>` : ""}</a>`; })()}
         <button class="btn btn--secondary btn--small" type="button" data-act="undo" ${state.user.length ? "" : "disabled"} title="Undo last action (shortcut: u)" aria-label="Undo last action">Undo</button>
         <span class="topbar__group" id="reset-slot"><button class="btn btn--secondary btn--small" type="button" data-act="reset">Reset demo</button></span>
         <button class="btn btn--quiet btn--small" type="button" data-act="palette" aria-label="Search and run commands" title="Ctrl+K">Search <span class="kbd">Ctrl K</span></button>
@@ -398,7 +399,7 @@
     if (["input", "select", "textarea"].includes(tag) || e.ctrlKey || e.metaKey || e.altKey || $("#palette")) return;
     if (gPending) {
       gPending = false; clearTimeout(gTimer);
-      const map = { o: "overview", c: "customers", t: "contracts", i: "invoices", a: "cash", l: "collections", r: "revenue", y: "analytics", m: "close", k: "controls", e: "events" };
+      const map = { o: "overview", c: "customers", t: "contracts", i: "invoices", a: "cash", l: "collections", r: "revenue", y: "analytics", m: "close", k: "controls", e: "events", n: "notifications", b: "billing" };
       if (map[e.key]) { e.preventDefault(); LL.go(map[e.key]); }
       return;
     }
