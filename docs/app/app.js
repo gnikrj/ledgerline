@@ -202,12 +202,21 @@
     ["controls", "Controls", "g k"], ["events", "Event log", "g e"],
   ];
   LL.NAV = NAV;
+  // the red eyebrow over each page title: what the page is for, in a few words
+  const EYEBROW = {
+    overview: "Order to cash, today", customers: "Who owes what", contracts: "What was sold", invoices: "Billed and owed",
+    billing: "Consumption billing", notifications: "For the billing team", cash: "Cash in", collections: "Getting paid",
+    revenue: "ASC 606, posted daily", analytics: "Cash cycle", close: "Month end", controls: "SOX controls",
+    events: "Every input, in order", portal: "Customer view", about: "About this demo",
+  };
   LL.route = () => { const h = location.hash.replace(/^#\/?/, "") || "overview"; const [path, qs] = h.split("?"); const parts = path.split("/").map(decodeURIComponent); const q = {}; (qs || "").split("&").filter(Boolean).forEach((kv) => { const [k, v] = kv.split("="); q[k] = decodeURIComponent(v || ""); }); return { name: parts[0], a: parts[1], b: parts[2], q, hash: h }; };
   LL.go = (h) => { if (location.hash === "#/" + h) render(); else location.hash = "#/" + h; };
 
   function renderTopbar() {
     const t = state.today;
     $("#topbar").innerHTML = `
+      <a class="topbar__mark" href="../" aria-label="Ledgerline home"><svg class="stair" viewBox="0 0 64 64" aria-hidden="true"><rect class="s1" x="0" y="40" width="20" height="24"/><rect class="s2" x="20" y="20" width="20" height="44"/><rect class="s3" x="40" y="0" width="24" height="64"/></svg><span>Ledgerline</span></a>
+      <span class="topbar__sep" aria-hidden="true">/</span>
       <a class="topbar__brand" href="#/overview" aria-label="Northbeam Data, Inc. Go to Overview">Northbeam Data, Inc. <small>demo, synthetic</small></a>
       <div class="topbar__today"><span>Today</span><strong>${esc(A.longDate(t))}</strong></div>
       <div class="topbar__group" role="group" aria-label="Move today forward">
@@ -250,7 +259,7 @@
     document.title = `${info.title} | Ledgerline console`;
     const crumbs = (info.crumbs || []).map((c) => (c[1] ? `<a href="${esc(c[1])}">${esc(c[0])}</a>` : `<span>${esc(c[0])}</span>`)).join(" / ");
     $("#main").innerHTML = `<div class="view ${info.work ? "view--work" : "view--story"}">
-      <div class="page__head"><div class="page__row"><div>${crumbs ? `<div class="crumbs">${crumbs}</div>` : ""}<h1 class="page__title">${esc(info.title)}</h1>${info.sub ? `<p class="page__sub">${info.sub}</p>` : ""}</div>${info.actions ? `<div class="btn-row">${info.actions}</div>` : ""}</div></div>
+      <div class="page__head"><div class="page__row"><div>${crumbs ? `<div class="crumbs">${crumbs}</div>` : EYEBROW[key] ? `<div class="eyebrow">${esc(EYEBROW[key])}</div>` : ""}<h1 class="page__title">${esc(info.title)}</h1>${info.sub ? `<p class="page__sub">${info.sub}</p>` : ""}</div>${info.actions ? `<div class="btn-row">${info.actions}</div>` : ""}</div></div>
       ${info.body}</div>`;
     if (info.bind) info.bind($("#main"), LL.M, route);
     if (focused) { const e = document.getElementById(focused); if (e && e.tagName) { e.focus(); if (caret != null && e.setSelectionRange) try { e.setSelectionRange(caret, caret); } catch (x) { /* not a text input */ } } }

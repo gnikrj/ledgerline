@@ -49,3 +49,37 @@
 /* Red never touches a number: attention figures stay ink and get weight instead.
    Red stays on marks (bars, dots, the row edge) and on words like "Overdue". */
 .nav__count, .is-attention, .an-sm .sm__total.is-attention { color: var(--ink); font-weight: 600; }
+
+/* ---- color, the way the main site uses it ----
+   stair mark: yellow, blue, red. Red: labels and identifiers, never numbers.
+   Ultramarine: only what you can press. Yellow: one plane per page. */
+.stair .s1 { fill: var(--backdrop); } .stair .s2 { fill: var(--ultramarine); } .stair .s3 { fill: var(--muralla); }
+.topbar__mark { display: inline-flex; align-items: center; gap: 8px; color: var(--color-ink); text-decoration: none; font-family: "Newsreader", Georgia, serif; font-size: 18px; font-weight: 450; white-space: nowrap; }
+.topbar__mark svg { width: 18px; height: 18px; flex: none; }
+.topbar__mark:hover span { color: var(--ultramarine); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.topbar__sep { color: var(--color-hairline-strong); margin: 0 2px; }
+.eyebrow { color: var(--muralla); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: var(--space-2); }
+.score-tile__id { color: var(--muralla); }
+
+/* ultramarine: the things you press */
+.nav__item { position: relative; }
+.nav__item:hover { color: var(--ultramarine); }
+.nav__item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; background: var(--ultramarine); }
+.tabs__tab:hover { color: var(--ultramarine); }
+.tabs__tab[aria-current="page"] { border-bottom-color: var(--ultramarine); }
+.chip:hover { color: var(--ultramarine); border-color: var(--ultramarine); background: transparent; }
+.chip[aria-pressed="true"], .chip[aria-pressed="true"]:hover { background: var(--ultramarine); border-color: var(--ultramarine); color: var(--on-accent); }
+.btn--primary:hover:not(:disabled) { background: var(--ultramarine); opacity: 1; }
+.btn--secondary:hover:not(:disabled), .btn--quiet:hover:not(:disabled) { color: var(--ultramarine); border-color: var(--ultramarine); background: transparent; }
+.crumbs a:hover, .table a.row-link:hover { color: var(--ultramarine); }
+input[type=range], input[type=radio], input[type=checkbox] { accent-color: var(--ultramarine); }
+
+/* warnings carry the red rule, like the landing page's callouts */
+.notice--attention, .notice--bad { border-left: 2px solid var(--muralla); }
+.topbar__brand { min-width: 0; flex: none; margin-right: var(--space-3); }
+.topbar__mark, .topbar__sep { flex: none; }
+@media (max-width: 1240px) { .topbar__brand small { display: none; } }
+@media (max-width: 900px) { .topbar__mark span, .topbar__sep { display: none; } }
+@media (max-width: 1440px) { .topbar__mark span, .topbar__sep { display: none; } }
+.yr__track input[type=range]:focus { outline: none; }
+.yr__track input[type=range]:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 6px; }

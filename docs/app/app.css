@@ -687,3 +687,12 @@ a.an-dots__row:hover { background: var(--color-tint); }
 .plan-pick__opt.is-current { border-color: var(--color-hairline-strong); background: var(--color-tint); }
 .plan-pick__opt input { margin-top: 3px; }
 .portal-alert .form-actions { margin-top: var(--space-3); }
+
+/* Analytics: replay the year, on the page's one yellow plane */
+.yr { align-items: flex-end; }
+.yr__text { flex: 1 1 280px; }
+.yr__ctl { flex: 1 1 360px; display: flex; flex-direction: column; gap: var(--space-4); }
+.yr__track { position: relative; padding-bottom: var(--space-5); }
+.yr__track input[type=range] { width: 100%; accent-color: var(--ultramarine); cursor: pointer; margin: 0; }
+.yr__ticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 16px; }
+.yr__tick { position: absolute; transform: translateX(-50%); font-size: var(--text-xs); white-space: nowrap; }

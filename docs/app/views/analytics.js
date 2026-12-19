@@ -435,9 +435,72 @@
 
   LL.anBlocks = { behavior, application };
 
+  // ---- the year slider: replay the whole page as of any month-end ------------------------------------------------------------------
+  const models = new Map();
+  function modelAt(d) {
+    const k = d + "|" + userKey(d);
+    if (models.has(k)) return models.get(k);
+    const sc = A.buildScenario(LL.company, LL.state.user, d);
+    const out = LL.run(sc, d);
+    const m = out.ok ? A.model(out, sc, d) : null;
+    models.set(k, m);
+    return m;
+  }
+  // month-ends from the first full month, then today
+  function stops(today) {
+    const first = LL.company.events.map((e) => e.date).sort()[0];
+    const out = [];
+    for (let m = A.nextMonth(A.monthOf(first)); A.monthEnd(m) < today; m = A.nextMonth(m)) out.push(A.monthEnd(m));
+    out.push(today);
+    return out;
+  }
+  LL.anAsOf = LL.anAsOf || null; // null = today
+  const asOfLabel = (d, today) => (d === today ? `Today, ${A.longDate(d)}` : A.longDate(d));
+  function yearPlane(today, at) {
+    const st = stops(today), i = Math.max(0, st.indexOf(at));
+    const playing = LL.anPlay && LL.anPlay.on;
+    const ticks = st.map((d, n) => (n === 0 || n === st.length - 1 || n % 3 === 0 ? `<span class="yr__tick" style="left:${((n / Math.max(1, st.length - 1)) * 100).toFixed(2)}%">${esc(d === today ? "Today" : A.monthName(A.monthOf(d)).slice(0, 3))}</span>` : "")).join("");
+    return `<section class="today-plane yr" aria-label="Replay the year">
+      <div class="today-plane__text yr__text"><span class="today-plane__label">Analytics as of</span>
+        <span class="today-plane__date" id="yr-label">${esc(asOfLabel(at, today))}</span>
+        <span class="today-plane__note">Drag to replay the engine at any month-end. Every number and chart below is recomputed as of that day.</span></div>
+      <div class="yr__ctl"><div class="yr__track"><label class="sr-only" for="yr-range">Analytics as of</label>
+        <input type="range" id="yr-range" min="0" max="${st.length - 1}" step="1" value="${i}" data-dates="${esc(st.join(","))}" aria-valuetext="${esc(asOfLabel(at, today))}">
+        <div class="yr__ticks" aria-hidden="true">${ticks}</div></div>
+        <div class="btn-row"><button class="btn btn--primary" type="button" data-act="anPlayYear" aria-pressed="${playing ? "true" : "false"}">${playing ? "Stop" : "Play the year"}</button>
+        ${at !== today ? `<button class="btn btn--secondary" type="button" data-act="anToday">Back to today</button>` : ""}</div></div>
+    </section>`;
+  }
+  function bindYear(root) {
+    const r = root.querySelector("#yr-range");
+    if (!r) return;
+    const dates = r.dataset.dates.split(","), today = LL.M.today;
+    r.addEventListener("input", () => { const d = dates[Number(r.value)]; root.querySelector("#yr-label").textContent = asOfLabel(d, today); });
+    r.addEventListener("change", () => { const d = dates[Number(r.value)]; LL.anAsOf = d === today ? null : d; LL._noScroll = true; LL.render(); LL._noScroll = false; const again = document.getElementById("yr-range"); if (again) again.focus(); });
+  }
+  LL.act.anToday = () => { LL.anAsOf = null; if (LL.anPlay) LL.anPlay.on = false; LL.render(); };
+  LL.act.anPlayYear = function () {
+    if (LL.anPlay && LL.anPlay.on) { LL.anPlay.on = false; LL.render(); return; }
+    const st = stops(LL.M.today);
+    let n = LL.anAsOf && st.indexOf(LL.anAsOf) >= 0 && LL.anAsOf !== st[st.length - 1] ? st.indexOf(LL.anAsOf) : 0;
+    LL.anPlay = { on: true };
+    const step = () => {
+      if (!LL.anPlay.on || LL.route().name !== "analytics") { LL.anPlay.on = false; return; }
+      const d = st[n];
+      LL.anAsOf = d === LL.M.today ? null : d;
+      if (n === st.length - 1) LL.anPlay.on = false;
+      LL.render();
+      n++;
+      if (LL.anPlay.on) setTimeout(step, 900);
+    };
+    step();
+  };
+
   // ---- page --------------------------------------------------------------------------------------------------------------------------
   LL.views.analytics = {
-    page(M) {
+    page(M0) {
+      const at = LL.anAsOf && LL.anAsOf < M0.today ? LL.anAsOf : M0.today;
+      const M = at === M0.today ? M0 : modelAt(at) || M0;
       const today = M.today;
       const monthly = monthlyPoints(today);
       const cy = cycle(M);
@@ -455,7 +518,7 @@
       const cs = cycleSection(M);
       // One period control, one row of numbers, four stories. Detail tables sit behind a toggle.
       const four = bans.length ? [bans[1], cs.medBan, bans[2], bans[3]].map((x) => `<div class="col-3">${x}</div>`).join("") : "";
-      const body = `
+      const body = yearPlane(M0.today, today) + `
         <div class="section__head an-period"><span class="section__note">Trend period</span>${chips()}</div>
         <section class="grid" aria-label="Key numbers">${four}</section>
         ${cy.html}
@@ -468,7 +531,7 @@
           ${collections(M)}
           ${tables(M, monthly)}
         </details>`;
-      return { title: "Analytics", work: false, sub: "Where cash time goes: the days between billing and applied cash, beyond a single DSO number. Every figure comes from the engine's tables.", body };
+      return { bind: bindYear, title: "Analytics", work: false, sub: "Where cash time goes: the days between billing and applied cash, beyond a single DSO number. Every figure comes from the engine's tables.", body };
     },
   };
 })();
