@@ -22,10 +22,12 @@
     const lit = M.controls.filter((c) => Number(c.exceptions) > 0).length;
     const tiles = M.controls.map((c) => {
       const on = Number(c.exceptions) > 0;
-      return `<div class="score-tile${on ? " is-lit" : ""}"><span class="score-tile__id">${esc(c.control_id)}</span>
+      const fresh = on && LL._lit && !LL._lit.has(c.control_id);
+      return `<div class="score-tile${on ? " is-lit" : ""}${fresh ? " is-new" : ""}"><span class="score-tile__id">${esc(c.control_id)}</span>
         <span class="score-tile__name">${esc(A.CONTROL_NAMES[c.control_id] || "")}</span>
         <span class="score-tile__how">${on ? `Caught ${esc(c.exceptions)}` : esc(HOW[c.control_id] || "Fires on its own when the data calls for it.")}</span></div>`;
     }).join("");
+    LL._lit = new Set(M.controls.filter((c) => Number(c.exceptions) > 0).map((c) => c.control_id));
     return `<section class="section"><div class="section__head"><h2 class="section__title">${lit} of ${M.controls.length} controls have caught something</h2><span class="section__note">Try to light the rest. Each one is a mistake the engine stops.</span></div>
       <div class="score-grid">${tiles}</div></section>`;
   }

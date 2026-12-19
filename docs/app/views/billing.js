@@ -35,6 +35,13 @@
     });
   };
 
+  // gentle growth: each meter is drawn at its last width, then eases to the new one
+  function growMeters(root) {
+    LL._meter = LL._meter || {};
+    const bars = Array.from(root.querySelectorAll(".bullet__bar--grow"));
+    requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach((b) => { b.style.width = b.dataset.to + "%"; LL._meter[b.dataset.key] = Number(b.dataset.to); })));
+  }
+
   LL.views.billing = {
     page(M) {
       const T = M.T, ev = T.billing_events || [], alerts = T.alerts || [], promo = T.promo_ledger || [];
@@ -78,7 +85,7 @@
         const next = paid === 0 ? "Rises to $5,000.00 once a threshold invoice is paid." : paid === 1 ? "Rises to $10,000.00 after the next paid threshold invoice." : "This is the top threshold.";
         return `<div class="bullet">
           <div class="bullet__head"><span class="bullet__label">${custLink(M, r.customer)}</span><span class="bullet__value">${A.money(used)} of ${A.money(cap)}</span></div>
-          <div class="bullet__track" role="img" aria-label="${esc(`${M.custName(r.customer)}: ${A.money(used)} uninvoiced of a ${A.money(cap)} threshold`)}"><span class="bullet__band" style="left:0;width:100%"></span><span class="bullet__bar${pct >= 90 ? " is-attention" : ""}" style="width:${pct}%"></span><span class="bullet__target" style="left:100%"></span></div>
+          <div class="bullet__track" role="img" aria-label="${esc(`${M.custName(r.customer)}: ${A.money(used)} uninvoiced of a ${A.money(cap)} threshold`)}"><span class="bullet__band" style="left:0;width:100%"></span><span class="bullet__bar bullet__bar--grow${pct >= 90 ? " is-attention" : ""}" data-key="${esc(r.customer)}" data-to="${pct}" style="width:${LL._meter && LL._meter[r.customer] != null ? LL._meter[r.customer] : pct}%"></span><span class="bullet__target" style="left:100%"></span></div>
           <div class="bullet__note">${off ? "Suspended for a failed charge; usage is refused." : `Uninvoiced usage today. At the line it is invoiced and charged that day. ${next}`}</div>
           ${off ? "" : `<div class="btn-row" style="margin-top:var(--space-2)"><button class="btn btn--secondary btn--small" type="button" data-act="loadTest" data-customer="${esc(r.customer)}">Add a burst of usage (about ${A.money(Math.round(cap * 0.3))})</button></div>`}
         </div>`;
@@ -128,7 +135,7 @@
         { label: "Amount", num: true, html: (r) => amt(r.amount) },
       ], newestFirst(alerts).slice(0, 25), { emptyTitle: "No alerts", emptyBody: "" }));
 
-      return { title: "Usage billing", work: true, sub: "Trials, card customers, cloud marketplaces and plan changes. Rate card is illustrative.", body: status + meterSec + who + card + mkt + changes + trials + al };
+      return { bind: growMeters, title: "Usage billing", work: true, sub: "Trials, card customers, cloud marketplaces and plan changes. Rate card is illustrative.", body: status + meterSec + who + card + mkt + changes + trials + al };
     },
   };
 })();

@@ -650,3 +650,16 @@ a.an-dots__row:hover { background: var(--color-tint); }
 .score-tile__how { font-size: var(--text-sm); color: var(--color-secondary); }
 .score-tile.is-lit { background: var(--color-good-tint); border-top-color: var(--color-good); }
 .score-tile.is-lit .score-tile__how { color: var(--color-good); font-weight: var(--weight-medium); }
+.bullet__bar--grow { transition: width 700ms var(--ease); }
+.score-tile.is-new { animation: tile-lit 900ms var(--ease); }
+@keyframes tile-lit { from { background: var(--color-surface); border-top-color: var(--color-hairline-strong); } }
+@media (prefers-reduced-motion: reduce) { .bullet__bar--grow { transition: none; } .score-tile.is-new { animation: none; } }
+
+/* the one yellow plane per page: today, on the Overview */
+.today-plane { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); background: var(--backdrop); color: #141a2a; padding: var(--space-5) var(--space-6); margin-bottom: var(--space-6); }
+.today-plane__text { display: flex; flex-direction: column; gap: var(--space-1); }
+.today-plane__label { font-size: var(--text-sm); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.today-plane__date { font-family: var(--font-display); font-size: var(--text-title); line-height: var(--leading-tight); }
+.today-plane__note { font-size: var(--text-sm); }
+.today-plane__act { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); max-width: 340px; }
+.today-plane__hint { font-size: var(--text-xs); }

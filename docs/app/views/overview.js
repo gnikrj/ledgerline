@@ -21,6 +21,64 @@
     return items;
   };
 
+  // ---- play the month: day by day to month end, consumption customers keep using the product, then close ----
+  // Daily rate per contract and metric = that contract's usage in its latest seeded month / days in that month.
+  function dailyRates() {
+    const co = LL.company, rates = [];
+    const consumption = new Set(co.customers.filter((c) => c.payment_method === "card" || c.payment_method === "marketplace").map((c) => c.id));
+    for (const k of co.contracts.filter((x) => consumption.has(x.customer))) {
+      for (const l of k.lines.filter((x) => x.metric)) {
+        const ev = co.events.filter((e) => e.type === "usage" && e.contract === k.id && e.metric === l.metric);
+        if (!ev.length) continue;
+        const m = ev.map((e) => e.date.slice(0, 7)).sort().pop();
+        const days = Number(A.monthEnd(m).slice(8, 10));
+        rates.push({ contract: k.id, metric: l.metric, perDay: Math.round(A.sum(ev.filter((e) => e.date.startsWith(m)), (e) => e.quantity) / days) });
+      }
+    }
+    return rates;
+  }
+  LL.play = { on: false };
+  LL.act.playMonth = function () {
+    if (LL.play.on) { LL.play.on = false; return; }
+    const start = LL.M, m = A.monthOf(start.today);
+    const end = A.monthEnd(m) === start.today ? A.monthEnd(A.nextMonth(m)) : A.monthEnd(m);
+    const rates = dailyRates();
+    const before = { inv: start.T.invoices.length, caught: start.caught.length, alerts: (start.T.alerts || []).length };
+    LL.play = { on: true, end };
+    const finish = () => {
+      LL.play.on = false;
+      const M = LL.M, next = M.nextToClose;
+      const wrap = (extra) => {
+        const after = LL.M, n = after.T.invoices.length - before.inv, a = (after.T.alerts || []).length - before.alerts, c = after.caught.length - before.caught;
+        LL.toast(`Played to ${A.longDate(after.today)}: ${n} invoice${n === 1 ? "" : "s"} went out, ${a} alert${a === 1 ? "" : "s"}, ${c} potential defect${c === 1 ? "" : "s"} caught.${extra || ""}`, { sticky: true });
+        LL.render();
+      };
+      if (M.today === end && next && next.status === "ready") {
+        LL.commit({ events: [{ ev: A.ev.close(M.today, { period: next.month }) }], msg: (b, a) => A.closeSummary(b, a, next.month).text, done: () => wrap(` ${A.monthName(next.month)} is closed.`) });
+      } else wrap();
+    };
+    const step = () => {
+      const M = LL.M;
+      if (!LL.play.on || M.today >= end) return finish();
+      const day = A.addDays(M.today, 1);
+      const events = rates.map((r, i) => ({ ev: A.ev.usage(day, { event_id: `PLAY-${day}-${i}`, contract: r.contract, metric: r.metric, quantity: r.perDay }), label: `Played: usage on ${r.contract}` }));
+      LL.commit({ events, today: day, done: (ok) => (ok ? setTimeout(step, 180) : finish()) });
+    };
+    LL.render();
+    step();
+  };
+
+  function todayPlane(M, att) {
+    const next = M.nextToClose, playing = LL.play && LL.play.on;
+    const close = next ? (next.status === "ready" ? `${A.monthName(next.month)} is ready to close.` : `${A.monthName(next.month)} closes ${A.longDate(next.end)}.`) : "";
+    return `<section class="today-plane" aria-label="Today">
+      <div class="today-plane__text"><span class="today-plane__label">Today</span><span class="today-plane__date">${esc(A.longDate(M.today))}</span>
+        <span class="today-plane__note">${att.length ? `${att.length} thing${att.length === 1 ? "" : "s"} need${att.length === 1 ? "s" : ""} attention.` : "Nothing needs attention."} ${esc(close)}</span></div>
+      <div class="today-plane__act"><button class="btn btn--primary" type="button" data-act="playMonth" aria-pressed="${playing ? "true" : "false"}">${playing ? "Stop" : "Play the month"}</button>
+        <span class="today-plane__hint">${playing ? "Running day by day to month end." : "Runs day by day to month end while customers keep using the product, then closes the month."}</span></div>
+    </section>`;
+  }
+
   LL.act.toCycle = () => { LL.go("analytics"); setTimeout(() => { const s = document.getElementById("cycle-throughput"); if (s) s.scrollIntoView({ block: "start" }); }, 80); };
 
   LL.views.overview = {
@@ -74,7 +132,7 @@
         : LL.ui.empty("Nothing needs attention", "Every payment is applied, nothing is badly past due, and no month is waiting to close.");
 
       const held = M.summary.controls_total - M.summary.controls_failed;
-      const body = `
+      const body = todayPlane(M, att) + `
         <section class="grid" aria-label="Key numbers">${bans}</section>
         <section class="grid section" aria-label="More numbers">${small}</section>
         <div class="grid section">
