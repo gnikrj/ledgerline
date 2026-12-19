@@ -1,0 +1,3 @@
+customer,threshold,uninvoiced,threshold_invoices_paid,suspended
+C1,1000.00,600.00,0,false
+C2,1000.00,180.00,0,true

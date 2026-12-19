@@ -1,0 +1,6 @@
+scenario,customer,threshold,uninvoiced,threshold_invoices_paid,suspended
+S21,C1,1000.00,0.00,0,false
+S23,C1,10000.00,0.00,2,false
+S24,C1,1000.00,600.00,0,false
+S24,C2,1000.00,180.00,0,true
+S26,C1,1000.00,0.00,0,false

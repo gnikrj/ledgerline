@@ -641,3 +641,12 @@ a.an-dots__row:hover { background: var(--color-tint); }
 .an-detail > summary { cursor: pointer; color: var(--color-secondary); font-weight: 600; list-style-position: inside; }
 .an-detail > summary:hover { color: var(--color-ink); }
 .an-detail[open] > summary { margin-bottom: var(--space-3); }
+
+/* controls scorecard: a tile turns "verified" once its control has caught something */
+.score-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); }
+.score-tile { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); background: var(--color-surface); border-top: 2px solid var(--color-hairline-strong); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.score-tile__id { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-secondary); }
+.score-tile__name { font-weight: var(--weight-medium); line-height: var(--leading-tight); }
+.score-tile__how { font-size: var(--text-sm); color: var(--color-secondary); }
+.score-tile.is-lit { background: var(--color-good-tint); border-top-color: var(--color-good); }
+.score-tile.is-lit .score-tile__how { color: var(--color-good); font-weight: var(--weight-medium); }

@@ -4,11 +4,37 @@
   const LL = window.LL, A = LL.A, esc = LL.esc, U = LL.ui;
   const GH = "https://github.com/gnikrj/ledgerline";
 
+  // how a visitor can make each control fire from this console
+  const HOW = {
+    "C-04": "Record usage on a contract, then send the same event again.",
+    "C-05": "Record a payment with a payment ID that is already used.",
+    "C-07": "Record usage dated in a month that is already closed.",
+    "C-09": "Approve a write-off as the person who posted it.",
+    "C-17": "Review an AI match as the person who changed the AI policy.",
+    "C-37": "Add bursts of usage for a card customer on Usage billing.",
+  };
+  const NEVER = "Can't be broken here: code that tries to won't compile.";
+  const TIE = "A tie-out. It would light only if the books stopped agreeing.";
+  for (const id of ["C-02", "C-03"]) HOW[id] = NEVER;
+  for (const id of ["C-06", "C-08", "C-10", "C-11", "C-12"]) HOW[id] = TIE;
+
+  function scorecard(M) {
+    const lit = M.controls.filter((c) => Number(c.exceptions) > 0).length;
+    const tiles = M.controls.map((c) => {
+      const on = Number(c.exceptions) > 0;
+      return `<div class="score-tile${on ? " is-lit" : ""}"><span class="score-tile__id">${esc(c.control_id)}</span>
+        <span class="score-tile__name">${esc(A.CONTROL_NAMES[c.control_id] || "")}</span>
+        <span class="score-tile__how">${on ? `Caught ${esc(c.exceptions)}` : esc(HOW[c.control_id] || "Fires on its own when the data calls for it.")}</span></div>`;
+    }).join("");
+    return `<section class="section"><div class="section__head"><h2 class="section__title">${lit} of ${M.controls.length} controls have caught something</h2><span class="section__note">Try to light the rest. Each one is a mistake the engine stops.</span></div>
+      <div class="score-grid">${tiles}</div></section>`;
+  }
+
   LL.views.controls = {
     page(M) {
       const held = M.summary.controls_total - M.summary.controls_failed;
       const pol = LL.DATA.policy;
-      const body = `
+      const body = scorecard(M) + `
         <div class="statusline" style="margin-bottom:var(--space-4)">${held === M.summary.controls_total ? U.badge(`${held} of ${M.summary.controls_total} held`, "good") : U.badge(`${M.summary.controls_failed} failed`, "bad")} <span>${M.caught.length ? `${M.caught.length} potential defect${M.caught.length === 1 ? "" : "s"} caught. ` : ""}Trial balance ${M.tbTies ? "ties" : "does not tie"}.</span></div>
         <div class="surface surface--flush">${U.table([
           { label: "ID", html: (c) => esc(c.control_id) },

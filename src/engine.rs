@@ -206,6 +206,16 @@ pub struct FailedCharge {
     pub suspended: Option<NaiveDate>,
 }
 
+/// A card customer's position against its payment threshold at the as-of date.
+#[derive(Debug, Clone)]
+pub struct PaygRow {
+    pub customer: String,
+    pub threshold: Money,
+    pub uninvoiced: Money,
+    pub threshold_invoices_paid: u32,
+    pub suspended: bool,
+}
+
 /// Days of grace after a failed card charge before the organization is suspended.
 pub const CARD_GRACE_DAYS: i64 = 14;
 
@@ -284,6 +294,8 @@ pub struct Run {
     pub payer: BTreeMap<String, &'static str>,
     /// Customers suspended at the as-of date, with the suspension date.
     pub suspended: BTreeMap<String, NaiveDate>,
+    /// Card customers against their payment thresholds at the as-of date.
+    pub payg: Vec<PaygRow>,
 }
 
 pub struct RollRow {
@@ -476,6 +488,7 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         failed_charges: vec![],
         payer: BTreeMap::new(),
         suspended: BTreeMap::new(),
+        payg: vec![],
     };
     let mut e = Engine {
         sc,
@@ -528,6 +541,16 @@ impl Engine<'_> {
     }
 
     fn finish(mut self) -> Run {
+        for (id, c) in self.cust.iter().filter(|(_, c)| c.method == PaymentMethod::Card) {
+            let uninvoiced: Money = self.contracts_of(id).iter().map(|k| Self::provisional(&self.cstates[k], None).net).sum();
+            self.run.payg.push(PaygRow {
+                customer: id.clone(),
+                threshold: card_threshold(c.threshold_paid),
+                uninvoiced,
+                threshold_invoices_paid: c.threshold_paid,
+                suspended: self.run.suspended.contains_key(id),
+            });
+        }
         for id in self.cstates.keys() {
             self.run.status.insert(id.clone(), "active");
         }
