@@ -197,7 +197,7 @@
 
   // ---- routing ----------------------------------------------------------------------------------------------------
   const NAV = [
-    ["overview", "Overview", "g o"], ["customers", "Customers", "g c"], ["contracts", "Contracts", "g t"], ["invoices", "Invoices and aging", "g i"],
+    ["overview", "Overview", "g o"], ["customers", "Customers", "g c"], ["contracts", "Contracts", "g t"], ["invoices", "Invoices and aging", "g i"], ["billing", "Usage billing", "g b"],
     ["cash", "Cash application", "g a"], ["collections", "Collections", "g l"], ["revenue", "Revenue", "g r"], ["analytics", "Analytics", "g y"], ["close", "Close", "g m"],
     ["controls", "Controls", "g k"], ["events", "Event log", "g e"],
   ];

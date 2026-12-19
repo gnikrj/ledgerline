@@ -29,7 +29,7 @@
           <dt>Auto-apply only if</dt><dd>confidence is at least ${Math.round(Number(pol.min_confidence) * 100)}%, the amount is ${A.moneyS(pol.max_auto_amount)} or less${pol.require_exact_tie ? ", it ties exactly to the open invoice" : ""}${pol.require_same_customer ? ", and the invoice belongs to the payer" : ""}</dd>
           <dt>Policy hash</dt><dd class="mono" style="word-break:break-all">${esc(M.summary.policy_hash)}</dd>
           <dt>Last change</dt><dd>${esc((pol.change_log || []).map((c) => `${c.date} by ${c.changed_by}, approved by ${c.approved_by}`).join("; "))}</dd></dl></div></section>`;
-      return { title: "Controls", work: true, sub: "Seventeen controls run on every replay.", body };
+      return { title: "Controls", work: true, sub: `${M.summary.controls_total} controls run on every replay.`, body };
     },
   };
 

@@ -1,1997 +1,3418 @@
 {
- "id": "DEMO",
- "title": "Northbeam Data, Inc.",
- "description": "Synthetic demo company for the Ledgerline operator console. Eight fictional customers on monthly, quarterly and annual billing, about a year of closed history, and the current month open. The calendar slides forward so the demo always reads as current.",
- "as_of": "2026-03-01",
- "customers": [
-  {
-   "id": "CU-01",
-   "name": "Alder Logistics",
-   "credit_limit": "800000.00",
-   "terms": "net 30"
-  },
-  {
-   "id": "CU-02",
-   "name": "Birchwood Health Group",
-   "credit_limit": "100000.00",
-   "terms": "net 30"
-  },
-  {
-   "id": "CU-03",
-   "name": "Copperline Retail",
-   "credit_limit": "150000.00",
-   "terms": "net 30"
-  },
-  {
-   "id": "CU-04",
-   "name": "Dovetail Systems",
-   "credit_limit": "150000.00",
-   "terms": "net 30"
-  },
-  {
-   "id": "CU-05",
-   "name": "Evergreen Media",
-   "credit_limit": "100000.00",
-   "terms": "net 30"
-  },
-  {
-   "id": "CU-06",
-   "name": "Fjord Mobility",
-   "credit_limit": "200000.00",
-   "terms": "net 30"
-  },
-  {
-   "id": "CU-07",
-   "name": "Granite Financial",
-   "credit_limit": "150000.00",
-   "terms": "net 30"
-  },
-  {
-   "id": "CU-08",
-   "name": "Ironbridge Energy",
-   "credit_limit": "50000.00",
-   "terms": "net 30"
-  }
- ],
- "contracts": [
-  {
-   "id": "K1",
-   "customer": "CU-01",
-   "signed": "2025-03-05",
-   "start": "2025-03-05",
-   "end": "2027-03-04",
-   "lines": [
+  "id": "DEMO",
+  "title": "Northbeam Data, Inc.",
+  "description": "Synthetic demo company for the Ledgerline operator console. Eleven fictional customers: eight on monthly, quarterly and annual billing, and three on consumption billing (a free trial that moves to card, an AWS Marketplace commit, and a pay-as-you-go card account), about a year of closed history, and the current month open. The calendar slides forward so the demo always reads as current.",
+  "as_of": "2026-03-01",
+  "customers": [
     {
-     "id": "L1",
-     "kind": "subscription",
-     "amount": "720000.00",
-     "billing": "monthly_in_advance"
+      "id": "CU-01",
+      "name": "Alder Logistics",
+      "credit_limit": "800000.00",
+      "terms": "net 30"
+    },
+    {
+      "id": "CU-02",
+      "name": "Birchwood Health Group",
+      "credit_limit": "100000.00",
+      "terms": "net 30"
+    },
+    {
+      "id": "CU-03",
+      "name": "Copperline Retail",
+      "credit_limit": "150000.00",
+      "terms": "net 30"
+    },
+    {
+      "id": "CU-04",
+      "name": "Dovetail Systems",
+      "credit_limit": "150000.00",
+      "terms": "net 30"
+    },
+    {
+      "id": "CU-05",
+      "name": "Evergreen Media",
+      "credit_limit": "100000.00",
+      "terms": "net 30"
+    },
+    {
+      "id": "CU-06",
+      "name": "Fjord Mobility",
+      "credit_limit": "200000.00",
+      "terms": "net 30"
+    },
+    {
+      "id": "CU-07",
+      "name": "Granite Financial",
+      "credit_limit": "150000.00",
+      "terms": "net 30"
+    },
+    {
+      "id": "CU-08",
+      "name": "Ironbridge Energy",
+      "credit_limit": "50000.00",
+      "terms": "net 30"
+    },
+    {
+      "id": "CU-09",
+      "name": "Harrow Labs",
+      "credit_limit": "0.00",
+      "terms": "net 30",
+      "payment_method": "card"
+    },
+    {
+      "id": "CU-10",
+      "name": "Kestrel Analytics",
+      "credit_limit": "20000.00",
+      "terms": "net 35",
+      "payment_method": "marketplace",
+      "marketplace": {
+        "name": "AWS",
+        "fee_pct": "3.0",
+        "disbursement_day": 5
+      }
+    },
+    {
+      "id": "CU-11",
+      "name": "Lumen Robotics",
+      "credit_limit": "0.00",
+      "terms": "net 30",
+      "payment_method": "card",
+      "spend_alert": "6000.00"
     }
-   ]
-  },
-  {
-   "id": "K2",
-   "customer": "CU-02",
-   "signed": "2025-03-01",
-   "start": "2025-03-01",
-   "end": "2027-02-28",
-   "lines": [
+  ],
+  "contracts": [
     {
-     "id": "L1",
-     "kind": "subscription",
-     "amount": "72000.00",
-     "billing": "monthly_in_advance"
-    }
-   ]
-  },
-  {
-   "id": "K3",
-   "customer": "CU-03",
-   "signed": "2025-03-01",
-   "start": "2025-03-01",
-   "end": "2026-12-31",
-   "lines": [
-    {
-     "id": "L1",
-     "kind": "usage",
-     "metric": "api_calls",
-     "pricing": {
-      "type": "tiered",
-      "tiers": [
-       {
-        "up_to": 500000,
-        "unit_price": "0.004"
-       },
-       {
-        "up_to": 2000000,
-        "unit_price": "0.003"
-       },
-       {
-        "up_to": null,
-        "unit_price": "0.0025"
-       }
+      "id": "K1",
+      "customer": "CU-01",
+      "signed": "2025-03-05",
+      "start": "2025-03-05",
+      "end": "2027-03-04",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "subscription",
+          "amount": "720000.00",
+          "billing": "monthly_in_advance"
+        }
       ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "K4",
-   "customer": "CU-04",
-   "signed": "2025-03-01",
-   "start": "2025-03-01",
-   "end": "2026-12-31",
-   "lines": [
-    {
-     "id": "L1",
-     "kind": "commit",
-     "amount": "12000.00",
-     "metric": "records",
-     "pricing": {
-      "type": "flat",
-      "unit_price": "0.001"
-     }
-    }
-   ]
-  },
-  {
-   "id": "K5",
-   "customer": "CU-05",
-   "signed": "2026-01-10",
-   "start": "2026-01-10",
-   "end": "2026-12-31",
-   "lines": [
-    {
-     "id": "L1",
-     "kind": "prepaid_credits",
-     "amount": "24000.00",
-     "expires": "2026-12-31"
     },
     {
-     "id": "L2",
-     "kind": "usage",
-     "metric": "streams",
-     "pricing": {
-      "type": "flat",
-      "unit_price": "0.01"
-     }
-    }
-   ]
-  },
-  {
-   "id": "K6",
-   "customer": "CU-06",
-   "signed": "2026-02-01",
-   "start": "2026-02-01",
-   "end": "2027-01-31",
-   "lines": [
-    {
-     "id": "L1",
-     "kind": "data_access",
-     "amount": "120000.00",
-     "billing": "monthly_in_advance"
+      "id": "K2",
+      "customer": "CU-02",
+      "signed": "2025-03-01",
+      "start": "2025-03-01",
+      "end": "2027-02-28",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "subscription",
+          "amount": "72000.00",
+          "billing": "monthly_in_advance"
+        }
+      ]
     },
     {
-     "id": "L2",
-     "kind": "data_license",
-     "amount": "30000.00"
-    }
-   ]
-  },
-  {
-   "id": "K7",
-   "customer": "CU-07",
-   "signed": "2026-01-01",
-   "start": "2026-01-01",
-   "end": "2026-12-31",
-   "lines": [
-    {
-     "id": "L1",
-     "kind": "subscription",
-     "amount": "48000.00",
-     "billing": "quarterly_in_advance",
-     "ssp": "40000.00"
+      "id": "K3",
+      "customer": "CU-03",
+      "signed": "2025-03-01",
+      "start": "2025-03-01",
+      "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "usage",
+          "metric": "api_calls",
+          "pricing": {
+            "type": "tiered",
+            "tiers": [
+              {
+                "up_to": 500000,
+                "unit_price": "0.004"
+              },
+              {
+                "up_to": 2000000,
+                "unit_price": "0.003"
+              },
+              {
+                "up_to": null,
+                "unit_price": "0.0025"
+              }
+            ]
+          }
+        }
+      ]
     },
     {
-     "id": "L2",
-     "kind": "services",
-     "amount": "12000.00",
-     "ssp": "20000.00"
-    }
-   ]
-  },
-  {
-   "id": "K8",
-   "customer": "CU-08",
-   "signed": "2026-03-01",
-   "start": "2026-03-01",
-   "end": "2027-02-28",
-   "lines": [
-    {
-     "id": "L1",
-     "kind": "subscription",
-     "amount": "120000.00",
-     "billing": "annual_in_advance"
-    }
-   ]
-  },
-  {
-   "id": "K9",
-   "customer": "CU-05",
-   "signed": "2025-03-10",
-   "start": "2025-03-10",
-   "end": "2025-12-31",
-   "lines": [
-    {
-     "id": "L1",
-     "kind": "prepaid_credits",
-     "amount": "18000.00",
-     "expires": "2025-12-31"
+      "id": "K4",
+      "customer": "CU-04",
+      "signed": "2025-03-01",
+      "start": "2025-03-01",
+      "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "commit",
+          "amount": "12000.00",
+          "metric": "records",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.001"
+          }
+        }
+      ]
     },
     {
-     "id": "L2",
-     "kind": "usage",
-     "metric": "streams",
-     "pricing": {
-      "type": "flat",
-      "unit_price": "0.01"
-     }
-    }
-   ]
-  },
-  {
-   "id": "K10",
-   "customer": "CU-06",
-   "signed": "2025-06-02",
-   "start": "2025-06-02",
-   "end": "2025-12-31",
-   "lines": [
+      "id": "K5",
+      "customer": "CU-05",
+      "signed": "2026-01-10",
+      "start": "2026-01-10",
+      "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "prepaid_credits",
+          "amount": "24000.00",
+          "expires": "2026-12-31"
+        },
+        {
+          "id": "L2",
+          "kind": "usage",
+          "metric": "streams",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.01"
+          }
+        }
+      ]
+    },
     {
-     "id": "L1",
-     "kind": "data_license",
-     "amount": "18000.00"
-    }
-   ]
-  },
-  {
-   "id": "K11",
-   "customer": "CU-08",
-   "signed": "2025-05-01",
-   "start": "2025-05-01",
-   "end": "2026-04-30",
-   "lines": [
+      "id": "K6",
+      "customer": "CU-06",
+      "signed": "2026-02-01",
+      "start": "2026-02-01",
+      "end": "2027-01-31",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "data_access",
+          "amount": "120000.00",
+          "billing": "monthly_in_advance"
+        },
+        {
+          "id": "L2",
+          "kind": "data_license",
+          "amount": "30000.00"
+        }
+      ]
+    },
     {
-     "id": "L1",
-     "kind": "subscription",
-     "amount": "40000.00",
-     "billing": "annual_in_advance"
-    }
-   ]
-  },
-  {
-   "id": "K12",
-   "customer": "CU-03",
-   "signed": "2026-02-16",
-   "start": "2026-02-16",
-   "end": "2027-02-15",
-   "lines": [
+      "id": "K7",
+      "customer": "CU-07",
+      "signed": "2026-01-01",
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "subscription",
+          "amount": "48000.00",
+          "billing": "quarterly_in_advance",
+          "ssp": "40000.00"
+        },
+        {
+          "id": "L2",
+          "kind": "services",
+          "amount": "12000.00",
+          "ssp": "20000.00"
+        }
+      ]
+    },
     {
-     "id": "L1",
-     "kind": "subscription",
-     "amount": "48000.00",
-     "billing": "annual_in_advance"
+      "id": "K8",
+      "customer": "CU-08",
+      "signed": "2026-03-01",
+      "start": "2026-03-01",
+      "end": "2027-02-28",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "subscription",
+          "amount": "120000.00",
+          "billing": "annual_in_advance"
+        }
+      ]
+    },
+    {
+      "id": "K9",
+      "customer": "CU-05",
+      "signed": "2025-03-10",
+      "start": "2025-03-10",
+      "end": "2025-12-31",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "prepaid_credits",
+          "amount": "18000.00",
+          "expires": "2025-12-31"
+        },
+        {
+          "id": "L2",
+          "kind": "usage",
+          "metric": "streams",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "K10",
+      "customer": "CU-06",
+      "signed": "2025-06-02",
+      "start": "2025-06-02",
+      "end": "2025-12-31",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "data_license",
+          "amount": "18000.00"
+        }
+      ]
+    },
+    {
+      "id": "K11",
+      "customer": "CU-08",
+      "signed": "2025-05-01",
+      "start": "2025-05-01",
+      "end": "2026-04-30",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "subscription",
+          "amount": "40000.00",
+          "billing": "annual_in_advance"
+        }
+      ]
+    },
+    {
+      "id": "K12",
+      "customer": "CU-03",
+      "signed": "2026-02-16",
+      "start": "2026-02-16",
+      "end": "2027-02-15",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "subscription",
+          "amount": "48000.00",
+          "billing": "annual_in_advance"
+        }
+      ]
+    },
+    {
+      "id": "K13",
+      "customer": "CU-09",
+      "signed": "2026-01-12",
+      "start": "2026-01-12",
+      "end": "2027-01-11",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "promo_credits",
+          "amount": "300.00",
+          "expires": "2026-02-10"
+        },
+        {
+          "id": "L2",
+          "kind": "usage",
+          "metric": "compute_minutes",
+          "plan": "Basic",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.0040"
+          }
+        },
+        {
+          "id": "L3",
+          "kind": "usage",
+          "metric": "storage_gb",
+          "pricing": {
+            "type": "daily_average",
+            "unit_price": "0.024"
+          }
+        }
+      ]
+    },
+    {
+      "id": "K14",
+      "customer": "CU-10",
+      "signed": "2025-10-01",
+      "start": "2025-10-01",
+      "end": "2026-09-30",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "prepaid_credits",
+          "amount": "24000.00",
+          "expires": "2026-09-30"
+        },
+        {
+          "id": "L2",
+          "kind": "usage",
+          "metric": "compute_minutes",
+          "plan": "Enterprise",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.0070"
+          }
+        },
+        {
+          "id": "L3",
+          "kind": "usage",
+          "metric": "storage_gb",
+          "pricing": {
+            "type": "daily_average",
+            "unit_price": "0.024"
+          }
+        }
+      ]
+    },
+    {
+      "id": "K15",
+      "customer": "CU-11",
+      "signed": "2025-12-01",
+      "start": "2025-12-01",
+      "end": "2026-11-30",
+      "lines": [
+        {
+          "id": "L1",
+          "kind": "usage",
+          "metric": "compute_minutes",
+          "plan": "Scale",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.0055"
+          }
+        }
+      ]
     }
-   ]
+  ],
+  "events": [
+    {
+      "date": "2025-03-04",
+      "type": "provision",
+      "contract": "K2"
+    },
+    {
+      "date": "2025-03-05",
+      "type": "provision",
+      "contract": "K3"
+    },
+    {
+      "date": "2025-03-06",
+      "type": "provision",
+      "contract": "K1"
+    },
+    {
+      "date": "2025-03-06",
+      "type": "provision",
+      "contract": "K4"
+    },
+    {
+      "date": "2025-03-07",
+      "type": "usage",
+      "event_id": "U-101",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 93600
+    },
+    {
+      "date": "2025-03-09",
+      "type": "usage",
+      "event_id": "U-104",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 1768000
+    },
+    {
+      "date": "2025-03-12",
+      "type": "usage",
+      "event_id": "U-107",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 45000
+    },
+    {
+      "date": "2025-03-12",
+      "type": "provision",
+      "contract": "K9"
+    },
+    {
+      "date": "2025-03-16",
+      "type": "usage",
+      "event_id": "U-102",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 98800
+    },
+    {
+      "date": "2025-03-18",
+      "type": "usage",
+      "event_id": "U-105",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 1716000
+    },
+    {
+      "date": "2025-03-19",
+      "type": "payment",
+      "payment_id": "P-0001",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": [
+        "K2-L1-2025-03"
+      ]
+    },
+    {
+      "date": "2025-03-24",
+      "type": "usage",
+      "event_id": "U-108",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 45000
+    },
+    {
+      "date": "2025-03-25",
+      "type": "usage",
+      "event_id": "U-103",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 67600
+    },
+    {
+      "date": "2025-03-25",
+      "type": "payment",
+      "payment_id": "P-0002",
+      "customer": "CU-05",
+      "amount": "18000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-03-25",
+      "type": "ai_suggestion",
+      "payment_id": "P-0002",
+      "invoice": "K9-L1-2025-03",
+      "amount": "18000.00",
+      "confidence": "0.94",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2025-03-26",
+      "type": "usage",
+      "event_id": "U-106",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 1716000
+    },
+    {
+      "date": "2025-03-31",
+      "type": "close_period",
+      "period": "2025-03"
+    },
+    {
+      "date": "2025-04-07",
+      "type": "usage",
+      "event_id": "U-109",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 108000
+    },
+    {
+      "date": "2025-04-09",
+      "type": "usage",
+      "event_id": "U-112",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 1972000
+    },
+    {
+      "date": "2025-04-11",
+      "type": "payment",
+      "payment_id": "P-0003",
+      "customer": "CU-01",
+      "amount": "30000.00",
+      "remittance": [
+        "K1-L1-2025-03"
+      ]
+    },
+    {
+      "date": "2025-04-12",
+      "type": "usage",
+      "event_id": "U-115",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 50000
+    },
+    {
+      "date": "2025-04-16",
+      "type": "usage",
+      "event_id": "U-110",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 114000
+    },
+    {
+      "date": "2025-04-18",
+      "type": "usage",
+      "event_id": "U-113",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 1914000
+    },
+    {
+      "date": "2025-04-19",
+      "type": "payment",
+      "payment_id": "P-0004",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": [
+        "K2-L1-2025-04"
+      ]
+    },
+    {
+      "date": "2025-04-24",
+      "type": "usage",
+      "event_id": "U-116",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 50000
+    },
+    {
+      "date": "2025-04-25",
+      "type": "usage",
+      "event_id": "U-111",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 78000
+    },
+    {
+      "date": "2025-04-26",
+      "type": "usage",
+      "event_id": "U-114",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 1914000
+    },
+    {
+      "date": "2025-04-30",
+      "type": "close_period",
+      "period": "2025-04"
+    },
+    {
+      "date": "2025-05-01",
+      "type": "payment",
+      "payment_id": "P-0005",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-05-01",
+      "type": "ai_suggestion",
+      "payment_id": "P-0005",
+      "invoice": "K4-L1-2025-03",
+      "amount": "12000.00",
+      "confidence": "0.95",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2025-05-02",
+      "type": "payment",
+      "payment_id": "P-0006",
+      "customer": "CU-03",
+      "amount": "1040.00",
+      "remittance": [
+        "K3-L1-2025-03"
+      ]
+    },
+    {
+      "date": "2025-05-03",
+      "type": "provision",
+      "contract": "K11"
+    },
+    {
+      "date": "2025-05-07",
+      "type": "usage",
+      "event_id": "U-117",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 118800
+    },
+    {
+      "date": "2025-05-09",
+      "type": "usage",
+      "event_id": "U-120",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2176000
+    },
+    {
+      "date": "2025-05-12",
+      "type": "usage",
+      "event_id": "U-123",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 55000
+    },
+    {
+      "date": "2025-05-13",
+      "type": "payment",
+      "payment_id": "P-0007",
+      "customer": "CU-01",
+      "amount": "30000.00",
+      "remittance": [
+        "K1-L1-2025-04"
+      ]
+    },
+    {
+      "date": "2025-05-16",
+      "type": "usage",
+      "event_id": "U-118",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 125400
+    },
+    {
+      "date": "2025-05-18",
+      "type": "usage",
+      "event_id": "U-121",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2112000
+    },
+    {
+      "date": "2025-05-24",
+      "type": "usage",
+      "event_id": "U-124",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 55000
+    },
+    {
+      "date": "2025-05-25",
+      "type": "usage",
+      "event_id": "U-119",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 85800
+    },
+    {
+      "date": "2025-05-25",
+      "type": "payment",
+      "payment_id": "P-0008",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-05-25",
+      "type": "ai_suggestion",
+      "payment_id": "P-0008",
+      "invoice": "K2-L1-2025-05",
+      "amount": "3000.00",
+      "confidence": "0.93",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2025-05-26",
+      "type": "usage",
+      "event_id": "U-122",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2112000
+    },
+    {
+      "date": "2025-05-31",
+      "type": "payment",
+      "payment_id": "P-0009",
+      "customer": "CU-03",
+      "amount": "1200.00",
+      "remittance": [
+        "K3-L1-2025-04"
+      ]
+    },
+    {
+      "date": "2025-05-31",
+      "type": "close_period",
+      "period": "2025-05"
+    },
+    {
+      "date": "2025-06-04",
+      "type": "provision",
+      "contract": "K10"
+    },
+    {
+      "date": "2025-06-04",
+      "type": "payment",
+      "payment_id": "P-0010",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": [
+        "K4-L1-2025-04"
+      ]
+    },
+    {
+      "date": "2025-06-07",
+      "type": "usage",
+      "event_id": "U-125",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 129600
+    },
+    {
+      "date": "2025-06-09",
+      "type": "usage",
+      "event_id": "U-128",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2244000
+    },
+    {
+      "date": "2025-06-12",
+      "type": "usage",
+      "event_id": "U-131",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 60000
+    },
+    {
+      "date": "2025-06-12",
+      "type": "payment",
+      "payment_id": "P-0011",
+      "customer": "CU-01",
+      "amount": "30000.00",
+      "remittance": [
+        "K1-L1-2025-05"
+      ]
+    },
+    {
+      "date": "2025-06-16",
+      "type": "usage",
+      "event_id": "U-126",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 136800
+    },
+    {
+      "date": "2025-06-16",
+      "type": "deliver_data",
+      "contract": "K10",
+      "line": "L1"
+    },
+    {
+      "date": "2025-06-18",
+      "type": "usage",
+      "event_id": "U-129",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2178000
+    },
+    {
+      "date": "2025-06-22",
+      "type": "payment",
+      "payment_id": "P-0012",
+      "customer": "CU-08",
+      "amount": "40000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-06-22",
+      "type": "ai_suggestion",
+      "payment_id": "P-0012",
+      "invoice": "K11-L1-2025-05",
+      "amount": "40000.00",
+      "confidence": "0.91",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2025-06-23",
+      "type": "payment",
+      "payment_id": "P-0013",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": [
+        "K2-L1-2025-06"
+      ]
+    },
+    {
+      "date": "2025-06-24",
+      "type": "usage",
+      "event_id": "U-132",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 60000
+    },
+    {
+      "date": "2025-06-25",
+      "type": "usage",
+      "event_id": "U-127",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 93600
+    },
+    {
+      "date": "2025-06-26",
+      "type": "usage",
+      "event_id": "U-130",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2178000
+    },
+    {
+      "date": "2025-06-30",
+      "type": "close_period",
+      "period": "2025-06"
+    },
+    {
+      "date": "2025-07-03",
+      "type": "payment",
+      "payment_id": "P-0014",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": [
+        "K4-L1-2025-05"
+      ]
+    },
+    {
+      "date": "2025-07-04",
+      "type": "payment",
+      "payment_id": "P-0015",
+      "customer": "CU-03",
+      "amount": "1320.00",
+      "remittance": [
+        "K3-L1-2025-05"
+      ]
+    },
+    {
+      "date": "2025-07-07",
+      "type": "usage",
+      "event_id": "U-133",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 140400
+    },
+    {
+      "date": "2025-07-09",
+      "type": "usage",
+      "event_id": "U-136",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2380000
+    },
+    {
+      "date": "2025-07-12",
+      "type": "usage",
+      "event_id": "U-139",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 65000
+    },
+    {
+      "date": "2025-07-16",
+      "type": "usage",
+      "event_id": "U-134",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 148200
+    },
+    {
+      "date": "2025-07-17",
+      "type": "payment",
+      "payment_id": "P-0016",
+      "customer": "CU-01",
+      "amount": "30000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-07-17",
+      "type": "ai_suggestion",
+      "payment_id": "P-0016",
+      "invoice": "K1-L1-2025-06",
+      "amount": "30000.00",
+      "confidence": "0.92",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2025-07-18",
+      "type": "usage",
+      "event_id": "U-137",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2310000
+    },
+    {
+      "date": "2025-07-20",
+      "type": "payment",
+      "payment_id": "P-0017",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-07-20",
+      "type": "ai_suggestion",
+      "payment_id": "P-0017",
+      "invoice": "K2-L1-2025-07",
+      "amount": "3000.00",
+      "confidence": "0.96",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2025-07-24",
+      "type": "usage",
+      "event_id": "U-140",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 65000
+    },
+    {
+      "date": "2025-07-24",
+      "type": "payment",
+      "payment_id": "P-0018",
+      "customer": "CU-06",
+      "amount": "18000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-07-24",
+      "type": "ai_suggestion",
+      "payment_id": "P-0018",
+      "invoice": "K10-L1-2025-06",
+      "amount": "18000.00",
+      "confidence": "0.95",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2025-07-25",
+      "type": "usage",
+      "event_id": "U-135",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 101400
+    },
+    {
+      "date": "2025-07-26",
+      "type": "usage",
+      "event_id": "U-138",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2310000
+    },
+    {
+      "date": "2025-07-31",
+      "type": "close_period",
+      "period": "2025-07"
+    },
+    {
+      "date": "2025-08-04",
+      "type": "payment",
+      "payment_id": "P-0019",
+      "customer": "CU-03",
+      "amount": "1440.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-08-04",
+      "type": "ai_suggestion",
+      "payment_id": "P-0019",
+      "invoice": "K3-L1-2025-06",
+      "amount": "1440.00",
+      "confidence": "0.97",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2025-08-07",
+      "type": "usage",
+      "event_id": "U-141",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 151200
+    },
+    {
+      "date": "2025-08-09",
+      "type": "usage",
+      "event_id": "U-144",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2516000
+    },
+    {
+      "date": "2025-08-12",
+      "type": "usage",
+      "event_id": "U-147",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 67500
+    },
+    {
+      "date": "2025-08-16",
+      "type": "usage",
+      "event_id": "U-142",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 159600
+    },
+    {
+      "date": "2025-08-18",
+      "type": "usage",
+      "event_id": "U-145",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2442000
+    },
+    {
+      "date": "2025-08-18",
+      "type": "payment",
+      "payment_id": "P-0020",
+      "customer": "CU-04",
+      "amount": "11400.00",
+      "remittance": [
+        "K4-L1-2025-06"
+      ],
+      "reason": "Disputed record count"
+    },
+    {
+      "date": "2025-08-24",
+      "type": "usage",
+      "event_id": "U-148",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 67500
+    },
+    {
+      "date": "2025-08-25",
+      "type": "usage",
+      "event_id": "U-143",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 109200
+    },
+    {
+      "date": "2025-08-26",
+      "type": "usage",
+      "event_id": "U-146",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2442000
+    },
+    {
+      "date": "2025-08-31",
+      "type": "close_period",
+      "period": "2025-08"
+    },
+    {
+      "date": "2025-09-04",
+      "type": "payment",
+      "payment_id": "P-0021",
+      "customer": "CU-01",
+      "amount": "30000.00",
+      "remittance": [
+        "K1-L1-2025-07"
+      ]
+    },
+    {
+      "date": "2025-09-05",
+      "type": "payment",
+      "payment_id": "P-0022",
+      "customer": "CU-03",
+      "amount": "1560.00",
+      "remittance": [
+        "K3-L1-2025-07"
+      ]
+    },
+    {
+      "date": "2025-09-07",
+      "type": "usage",
+      "event_id": "U-149",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 169200
+    },
+    {
+      "date": "2025-09-09",
+      "type": "usage",
+      "event_id": "U-152",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2652000
+    },
+    {
+      "date": "2025-09-12",
+      "type": "usage",
+      "event_id": "U-155",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-09-16",
+      "type": "usage",
+      "event_id": "U-150",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 178600
+    },
+    {
+      "date": "2025-09-17",
+      "type": "resolve_dispute",
+      "invoice": "K4-L1-2025-06",
+      "outcome": "collect"
+    },
+    {
+      "date": "2025-09-18",
+      "type": "usage",
+      "event_id": "U-153",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2574000
+    },
+    {
+      "date": "2025-09-22",
+      "type": "modify",
+      "contract": "K1",
+      "line": "L1",
+      "new_amount": "792000.00",
+      "effective": "2025-10-05"
+    },
+    {
+      "date": "2025-09-22",
+      "type": "payment",
+      "payment_id": "P-0023",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-09-22",
+      "type": "ai_suggestion",
+      "payment_id": "P-0023",
+      "invoice": "K2-L1-2025-08",
+      "amount": "3000.00",
+      "confidence": "0.74",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals two open invoices from the same customer. The model picked the newer one because the memo is blank."
+    },
+    {
+      "date": "2025-09-24",
+      "type": "usage",
+      "event_id": "U-156",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-09-24",
+      "type": "review",
+      "payment_id": "P-0023",
+      "invoice": "K2-L1-2025-08",
+      "decision": "reject",
+      "reviewer": "Pat Morgan"
+    },
+    {
+      "date": "2025-09-25",
+      "type": "usage",
+      "event_id": "U-151",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 122200
+    },
+    {
+      "date": "2025-09-26",
+      "type": "usage",
+      "event_id": "U-154",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2574000
+    },
+    {
+      "date": "2025-09-26",
+      "type": "match",
+      "payment_id": "P-0023",
+      "invoice": "K2-L1-2025-09"
+    },
+    {
+      "date": "2025-09-27",
+      "type": "payment",
+      "payment_id": "P-0024",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": [
+        "K2-L1-2025-08"
+      ]
+    },
+    {
+      "date": "2025-09-30",
+      "type": "close_period",
+      "period": "2025-09"
+    },
+    {
+      "date": "2025-10-02",
+      "type": "payment",
+      "payment_id": "P-0025",
+      "customer": "CU-04",
+      "amount": "600.00",
+      "remittance": [
+        "K4-L1-2025-06"
+      ]
+    },
+    {
+      "date": "2025-10-07",
+      "type": "usage",
+      "event_id": "U-157",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 187200
+    },
+    {
+      "date": "2025-10-07",
+      "type": "payment",
+      "payment_id": "P-0026",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": [
+        "K4-L1-2025-07"
+      ]
+    },
+    {
+      "date": "2025-10-07",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-10-07",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-10-07",
+      "type": "usage",
+      "event_id": "K14-gb-2025-10-07",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-10-09",
+      "type": "usage",
+      "event_id": "U-160",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2856000
+    },
+    {
+      "date": "2025-10-09",
+      "type": "payment",
+      "payment_id": "P-0027",
+      "customer": "CU-01",
+      "amount": "30000.00",
+      "remittance": [
+        "K1-L1-2025-08"
+      ]
+    },
+    {
+      "date": "2025-10-10",
+      "type": "payment",
+      "payment_id": "P-0028",
+      "customer": "CU-03",
+      "amount": "1530.00",
+      "remittance": [
+        "K3-L1-2025-08"
+      ],
+      "reason": "Rate lower than the contract"
+    },
+    {
+      "date": "2025-10-12",
+      "type": "usage",
+      "event_id": "U-163",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 75000
+    },
+    {
+      "date": "2025-10-13",
+      "type": "dispute",
+      "invoice": "K3-L1-2025-08",
+      "reason": "Rate lower than the contract"
+    },
+    {
+      "date": "2025-10-14",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-10-14",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-10-14",
+      "type": "usage",
+      "event_id": "K14-gb-2025-10-14",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-10-16",
+      "type": "usage",
+      "event_id": "U-158",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 197600
+    },
+    {
+      "date": "2025-10-18",
+      "type": "usage",
+      "event_id": "U-161",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2772000
+    },
+    {
+      "date": "2025-10-21",
+      "type": "payment",
+      "payment_id": "P-0029",
+      "customer": "CU-02",
+      "amount": "2950.00",
+      "remittance": [
+        "K2-L1-2025-10"
+      ]
+    },
+    {
+      "date": "2025-10-21",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-10-21",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-10-21",
+      "type": "usage",
+      "event_id": "K14-gb-2025-10-21",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-10-24",
+      "type": "usage",
+      "event_id": "U-164",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 75000
+    },
+    {
+      "date": "2025-10-25",
+      "type": "usage",
+      "event_id": "U-159",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 135200
+    },
+    {
+      "date": "2025-10-26",
+      "type": "usage",
+      "event_id": "U-162",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2772000
+    },
+    {
+      "date": "2025-10-27",
+      "type": "resolve_dispute",
+      "invoice": "K3-L1-2025-08",
+      "outcome": "credit",
+      "amount": "150.00"
+    },
+    {
+      "date": "2025-10-28",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-10-28",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-10-28",
+      "type": "usage",
+      "event_id": "K14-gb-2025-10-28",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-10-31",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-10-31",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 120000
+    },
+    {
+      "date": "2025-10-31",
+      "type": "usage",
+      "event_id": "K14-gb-2025-10-31",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 30000
+    },
+    {
+      "date": "2025-10-31",
+      "type": "close_period",
+      "period": "2025-10"
+    },
+    {
+      "date": "2025-11-05",
+      "type": "marketplace_disbursement",
+      "payment_id": "AWS-2025-11",
+      "marketplace": "AWS",
+      "amount": "23280.00",
+      "invoices": [
+        "K14-L1-2025-10"
+      ]
+    },
+    {
+      "date": "2025-11-07",
+      "type": "usage",
+      "event_id": "U-165",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 201600
+    },
+    {
+      "date": "2025-11-07",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-11-07",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-11-07",
+      "type": "usage",
+      "event_id": "K14-gb-2025-11-07",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-11-09",
+      "type": "usage",
+      "event_id": "U-168",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 3026000
+    },
+    {
+      "date": "2025-11-09",
+      "type": "payment",
+      "payment_id": "P-0030",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": [
+        "K4-L1-2025-08"
+      ]
+    },
+    {
+      "date": "2025-11-10",
+      "type": "payment",
+      "payment_id": "P-0031",
+      "customer": "CU-01",
+      "amount": "30000.00",
+      "remittance": [
+        "K1-L1-2025-09"
+      ]
+    },
+    {
+      "date": "2025-11-12",
+      "type": "usage",
+      "event_id": "U-171",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 80000
+    },
+    {
+      "date": "2025-11-14",
+      "type": "payment",
+      "payment_id": "P-0032",
+      "customer": "CU-03",
+      "amount": "1880.00",
+      "remittance": [
+        "K3-L1-2025-09"
+      ]
+    },
+    {
+      "date": "2025-11-14",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-11-14",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-11-14",
+      "type": "usage",
+      "event_id": "K14-gb-2025-11-14",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-11-16",
+      "type": "usage",
+      "event_id": "U-166",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 212800
+    },
+    {
+      "date": "2025-11-18",
+      "type": "usage",
+      "event_id": "U-169",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2937000
+    },
+    {
+      "date": "2025-11-19",
+      "type": "payment",
+      "payment_id": "P-0033",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": [
+        "K2-L1-2025-11"
+      ]
+    },
+    {
+      "date": "2025-11-21",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-11-21",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-11-21",
+      "type": "usage",
+      "event_id": "K14-gb-2025-11-21",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-11-24",
+      "type": "usage",
+      "event_id": "U-172",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 80000
+    },
+    {
+      "date": "2025-11-25",
+      "type": "usage",
+      "event_id": "U-167",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 145600
+    },
+    {
+      "date": "2025-11-26",
+      "type": "usage",
+      "event_id": "U-170",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 2937000
+    },
+    {
+      "date": "2025-11-28",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-11-28",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-11-28",
+      "type": "usage",
+      "event_id": "K14-gb-2025-11-28",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-11-30",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-11-30",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 80000
+    },
+    {
+      "date": "2025-11-30",
+      "type": "usage",
+      "event_id": "K14-gb-2025-11-30",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 20000
+    },
+    {
+      "date": "2025-11-30",
+      "type": "close_period",
+      "period": "2025-11"
+    },
+    {
+      "date": "2025-12-07",
+      "type": "usage",
+      "event_id": "U-173",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 212400
+    },
+    {
+      "date": "2025-12-07",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-12-07",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-12-07",
+      "type": "usage",
+      "event_id": "K14-gb-2025-12-07",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-12-07",
+      "type": "usage",
+      "event_id": "K15-cpu-2025-12-07",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2025-12-09",
+      "type": "usage",
+      "event_id": "U-176",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 3230000
+    },
+    {
+      "date": "2025-12-12",
+      "type": "usage",
+      "event_id": "U-179",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 85000
+    },
+    {
+      "date": "2025-12-14",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-12-14",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-12-14",
+      "type": "usage",
+      "event_id": "K14-gb-2025-12-14",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-12-14",
+      "type": "usage",
+      "event_id": "K15-cpu-2025-12-14",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2025-12-16",
+      "type": "usage",
+      "event_id": "U-174",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 224200
+    },
+    {
+      "date": "2025-12-17",
+      "type": "payment",
+      "payment_id": "P-0034",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": []
+    },
+    {
+      "date": "2025-12-17",
+      "type": "ai_suggestion",
+      "payment_id": "P-0034",
+      "invoice": "K4-L1-2025-09",
+      "amount": "12000.00",
+      "confidence": "0.83",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice and the payer usually pays on this cycle. The memo does not name the invoice, so the match rests on amount and timing."
+    },
+    {
+      "date": "2025-12-18",
+      "type": "usage",
+      "event_id": "U-177",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 3135000
+    },
+    {
+      "date": "2025-12-18",
+      "type": "payment",
+      "payment_id": "P-0035",
+      "customer": "CU-01",
+      "amount": "33000.00",
+      "remittance": [
+        "K1-L1-2025-10"
+      ]
+    },
+    {
+      "date": "2025-12-19",
+      "type": "review",
+      "payment_id": "P-0034",
+      "invoice": "K4-L1-2025-09",
+      "decision": "approve",
+      "reviewer": "Pat Morgan"
+    },
+    {
+      "date": "2025-12-19",
+      "type": "payment",
+      "payment_id": "P-0036",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": [
+        "K2-L1-2025-12"
+      ]
+    },
+    {
+      "date": "2025-12-21",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-12-21",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-12-21",
+      "type": "usage",
+      "event_id": "K14-gb-2025-12-21",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-12-21",
+      "type": "usage",
+      "event_id": "K15-cpu-2025-12-21",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2025-12-22",
+      "type": "payment",
+      "payment_id": "P-0037",
+      "customer": "CU-03",
+      "amount": "2060.00",
+      "remittance": [
+        "K3-L1-2025-10"
+      ]
+    },
+    {
+      "date": "2025-12-24",
+      "type": "usage",
+      "event_id": "U-180",
+      "contract": "K9",
+      "metric": "streams",
+      "quantity": 85000
+    },
+    {
+      "date": "2025-12-25",
+      "type": "usage",
+      "event_id": "U-175",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 153400
+    },
+    {
+      "date": "2025-12-26",
+      "type": "usage",
+      "event_id": "U-178",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 3135000
+    },
+    {
+      "date": "2025-12-28",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-12-28",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2025-12-28",
+      "type": "usage",
+      "event_id": "K14-gb-2025-12-28",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2025-12-28",
+      "type": "usage",
+      "event_id": "K15-cpu-2025-12-28",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2025-12-31",
+      "type": "usage",
+      "event_id": "K14-cpu-2025-12-31",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 120000
+    },
+    {
+      "date": "2025-12-31",
+      "type": "usage",
+      "event_id": "K14-gb-2025-12-31",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 30000
+    },
+    {
+      "date": "2025-12-31",
+      "type": "usage",
+      "event_id": "K15-cpu-2025-12-31",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 90000
+    },
+    {
+      "date": "2025-12-31",
+      "type": "close_period",
+      "period": "2025-12"
+    },
+    {
+      "date": "2026-01-03",
+      "type": "provision",
+      "contract": "K7"
+    },
+    {
+      "date": "2026-01-05",
+      "type": "payment",
+      "payment_id": "P-0038",
+      "customer": "CU-01",
+      "amount": "33000.00",
+      "remittance": [
+        "K1-L1-2025-11"
+      ]
+    },
+    {
+      "date": "2026-01-07",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-01-07",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2026-01-07",
+      "type": "usage",
+      "event_id": "K14-gb-2026-01-07",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2026-01-07",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-01-07",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2026-01-09",
+      "type": "usage",
+      "event_id": "U-0001",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 210000
+    },
+    {
+      "date": "2026-01-10",
+      "type": "usage",
+      "event_id": "U-0004",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 3100000
+    },
+    {
+      "date": "2026-01-11",
+      "type": "payment",
+      "payment_id": "P-0039",
+      "customer": "CU-03",
+      "amount": "2180.00",
+      "remittance": []
+    },
+    {
+      "date": "2026-01-11",
+      "type": "ai_suggestion",
+      "payment_id": "P-0039",
+      "invoice": "K3-L1-2025-11",
+      "amount": "2180.00",
+      "confidence": "0.94",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
+    },
+    {
+      "date": "2026-01-12",
+      "type": "provision",
+      "contract": "K5"
+    },
+    {
+      "date": "2026-01-12",
+      "type": "payment",
+      "payment_id": "P-0040",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": [
+        "K4-L1-2025-10"
+      ]
+    },
+    {
+      "date": "2026-01-12",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-12",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-12",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-12",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-13",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-13",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-13",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-13",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-14",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-14",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-14",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-14",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-14",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-01-14",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2026-01-14",
+      "type": "usage",
+      "event_id": "K14-gb-2026-01-14",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2026-01-14",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-01-14",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2026-01-15",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-15",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-15",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-15",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-16",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-16",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-16",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-16",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-17",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-17",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-17",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-17",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-18",
+      "type": "usage",
+      "event_id": "U-0002",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 230000
+    },
+    {
+      "date": "2026-01-18",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-18",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-18",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-18",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-19",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-19",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-19",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-19",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-20",
+      "type": "usage",
+      "event_id": "U-0005",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 3000000
+    },
+    {
+      "date": "2026-01-20",
+      "type": "usage",
+      "event_id": "U-0007",
+      "contract": "K5",
+      "metric": "streams",
+      "quantity": 300000
+    },
+    {
+      "date": "2026-01-20",
+      "type": "payment",
+      "payment_id": "P-1003",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": [
+        "K2-L1-2026-01"
+      ]
+    },
+    {
+      "date": "2026-01-20",
+      "type": "write_off",
+      "invoice": "K2-L1-2025-10",
+      "amount": "50.00",
+      "posted_by": "Dana Whitfield",
+      "approved_by": "Robin Ellis"
+    },
+    {
+      "date": "2026-01-20",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-20",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-20",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-20",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-21",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-21",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-21",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-21",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-21",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-01-21",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2026-01-21",
+      "type": "usage",
+      "event_id": "K14-gb-2026-01-21",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2026-01-21",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-01-21",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2026-01-22",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-22",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-22",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-22",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-23",
+      "type": "payment",
+      "payment_id": "P-0041",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": [
+        "K4-L1-2025-11"
+      ]
+    },
+    {
+      "date": "2026-01-23",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-23",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-23",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-23",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-24",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-24",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-24",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-24",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-25",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-25",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-25",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-25",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-26",
+      "type": "usage",
+      "event_id": "U-0008",
+      "contract": "K5",
+      "metric": "streams",
+      "quantity": 500000
+    },
+    {
+      "date": "2026-01-26",
+      "type": "payment",
+      "payment_id": "P-0042",
+      "customer": "CU-01",
+      "amount": "33000.00",
+      "remittance": []
+    },
+    {
+      "date": "2026-01-26",
+      "type": "ai_suggestion",
+      "payment_id": "P-0042",
+      "invoice": "K1-L1-2025-12",
+      "amount": "33000.00",
+      "confidence": "0.86",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the open invoice and the payer usually pays on this cycle. The memo does not name the invoice, so the match rests on amount and timing."
+    },
+    {
+      "date": "2026-01-26",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-26",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-26",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-26",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-27",
+      "type": "usage",
+      "event_id": "U-0003",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 180000
+    },
+    {
+      "date": "2026-01-27",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-27",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-27",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-27",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-28",
+      "type": "review",
+      "payment_id": "P-0042",
+      "invoice": "K1-L1-2025-12",
+      "decision": "approve",
+      "reviewer": "Pat Morgan"
+    },
+    {
+      "date": "2026-01-28",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-28",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-28",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-28",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-28",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-01-28",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2026-01-28",
+      "type": "usage",
+      "event_id": "K14-gb-2026-01-28",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2026-01-28",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-01-28",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2026-01-29",
+      "type": "usage",
+      "event_id": "U-0006",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 3100000
+    },
+    {
+      "date": "2026-01-29",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-29",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-29",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-29",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-30",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-30",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-30",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-30",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-31",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-01-31",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-01-31",
+      "type": "usage",
+      "event_id": "K13-gb-2026-01-31",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-01-31",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-01-31",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 120000
+    },
+    {
+      "date": "2026-01-31",
+      "type": "usage",
+      "event_id": "K14-gb-2026-01-31",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 30000
+    },
+    {
+      "date": "2026-01-31",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-01-31",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 90000
+    },
+    {
+      "date": "2026-01-31",
+      "type": "close_period",
+      "period": "2026-01"
+    },
+    {
+      "date": "2026-02-01",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-01",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-01",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-01",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-02",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-02",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-02",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-02",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-03",
+      "type": "provision",
+      "contract": "K6"
+    },
+    {
+      "date": "2026-02-03",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-03",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-03",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-03",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-04",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-04",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-04",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-04",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-05",
+      "type": "payment",
+      "payment_id": "P-0043",
+      "customer": "CU-03",
+      "amount": "2270.00",
+      "remittance": [
+        "K3-L1-2025-12"
+      ]
+    },
+    {
+      "date": "2026-02-05",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-05",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-05",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-05",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-05",
+      "type": "marketplace_disbursement",
+      "payment_id": "AWS-2026-02",
+      "marketplace": "AWS",
+      "amount": "2380.00",
+      "invoices": [
+        "K14-L2-2025-12",
+        "K14-L3-2025-12"
+      ]
+    },
+    {
+      "date": "2026-02-06",
+      "type": "usage",
+      "event_id": "U-0009",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 300000
+    },
+    {
+      "date": "2026-02-06",
+      "type": "payment",
+      "payment_id": "P-1004",
+      "customer": "CU-05",
+      "amount": "24000.00",
+      "remittance": [
+        "K5-L1-2026-01"
+      ]
+    },
+    {
+      "date": "2026-02-06",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-06",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-06",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-06",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-07",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-07",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-07",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-07",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-07",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-02-07",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2026-02-07",
+      "type": "usage",
+      "event_id": "K14-gb-2026-02-07",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2026-02-07",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-02-07",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2026-02-08",
+      "type": "usage",
+      "event_id": "U-0012",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 4500000
+    },
+    {
+      "date": "2026-02-08",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-08",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-08",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-08",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-09",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-09",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-09",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-09",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-10",
+      "type": "usage",
+      "event_id": "U-0015",
+      "contract": "K5",
+      "metric": "streams",
+      "quantity": 400000
+    },
+    {
+      "date": "2026-02-10",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-10",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-10",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-10",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-11",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-11",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-11",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-11",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-12",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-12",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-12",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-12",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-13",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-13",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-13",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-13",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-14",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-14",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-14",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-14",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-14",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-02-14",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2026-02-14",
+      "type": "usage",
+      "event_id": "K14-gb-2026-02-14",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2026-02-14",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-02-14",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2026-02-15",
+      "type": "usage",
+      "event_id": "U-0010",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 350000
+    },
+    {
+      "date": "2026-02-15",
+      "type": "deliver_data",
+      "contract": "K6",
+      "line": "L2"
+    },
+    {
+      "date": "2026-02-15",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-15",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 4000
+    },
+    {
+      "date": "2026-02-15",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-15",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-16",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-16",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-16",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-16",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-16",
+      "type": "change_plan",
+      "contract": "K13",
+      "line": "L2",
+      "effective": "2026-02-16",
+      "plan": "Scale",
+      "pricing": {
+        "type": "flat",
+        "unit_price": "0.0055"
+      }
+    },
+    {
+      "date": "2026-02-17",
+      "type": "usage",
+      "event_id": "U-0013",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 5000000
+    },
+    {
+      "date": "2026-02-17",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-17",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-17",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-17",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-18",
+      "type": "provision",
+      "contract": "K12"
+    },
+    {
+      "date": "2026-02-18",
+      "type": "payment",
+      "payment_id": "P-1001",
+      "customer": "CU-01",
+      "amount": "33000.00",
+      "remittance": [
+        "K1-L1-2026-01"
+      ]
+    },
+    {
+      "date": "2026-02-18",
+      "type": "payment",
+      "payment_id": "P-1002",
+      "customer": "CU-07",
+      "amount": "12000.00",
+      "remittance": [
+        "K7-L1-2026-01"
+      ]
+    },
+    {
+      "date": "2026-02-18",
+      "type": "payment",
+      "payment_id": "P-0044",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": [
+        "K4-L1-2025-12"
+      ]
+    },
+    {
+      "date": "2026-02-18",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-18",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-18",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-18",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-19",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-19",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-19",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-19",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-20",
+      "type": "services_complete",
+      "contract": "K7",
+      "line": "L2"
+    },
+    {
+      "date": "2026-02-20",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-20",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-20",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-20",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-21",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-21",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-21",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-21",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-21",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-02-21",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2026-02-21",
+      "type": "usage",
+      "event_id": "K14-gb-2026-02-21",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2026-02-21",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-02-21",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 490000
+    },
+    {
+      "date": "2026-02-21",
+      "type": "charge_failed",
+      "invoice": "K15-L1-2026-02-S1"
+    },
+    {
+      "date": "2026-02-22",
+      "type": "usage",
+      "event_id": "U-0016",
+      "contract": "K5",
+      "metric": "streams",
+      "quantity": 500000
+    },
+    {
+      "date": "2026-02-22",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-22",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-22",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-22",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-23",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-23",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-23",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-23",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-24",
+      "type": "usage",
+      "event_id": "U-0011",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 260000
+    },
+    {
+      "date": "2026-02-24",
+      "type": "payment",
+      "payment_id": "P-1008",
+      "customer": "CU-04",
+      "amount": "12000.00",
+      "remittance": [
+        "K4-L1-2026-01"
+      ]
+    },
+    {
+      "date": "2026-02-24",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-24",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-24",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-24",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-24",
+      "type": "charge_retry",
+      "invoice": "K15-L1-2026-02-S1"
+    },
+    {
+      "date": "2026-02-25",
+      "type": "usage",
+      "event_id": "U-0014",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 4500000
+    },
+    {
+      "date": "2026-02-25",
+      "type": "payment",
+      "payment_id": "P-1007",
+      "customer": "CU-03",
+      "amount": "2360.00",
+      "remittance": [
+        "K3-L1-2026-01"
+      ]
+    },
+    {
+      "date": "2026-02-25",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-25",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-25",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-25",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-26",
+      "type": "payment",
+      "payment_id": "P-1006",
+      "customer": "CU-02",
+      "amount": "2850.00",
+      "remittance": [
+        "K2-L1-2026-02"
+      ],
+      "reason": "Credit for the Feb 12 outage, per SLA"
+    },
+    {
+      "date": "2026-02-26",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-26",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-26",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-26",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-27",
+      "type": "payment",
+      "payment_id": "P-1010",
+      "customer": "CU-04",
+      "amount": "14000.00",
+      "remittance": []
+    },
+    {
+      "date": "2026-02-27",
+      "type": "payment",
+      "payment_id": "P-1005",
+      "customer": "CU-06",
+      "amount": "10000.00",
+      "remittance": [
+        "K6-L1-2026-02"
+      ]
+    },
+    {
+      "date": "2026-02-27",
+      "type": "payment",
+      "payment_id": "P-1009",
+      "customer": "CU-06",
+      "amount": "30000.00",
+      "remittance": []
+    },
+    {
+      "date": "2026-02-27",
+      "type": "ai_suggestion",
+      "payment_id": "P-1009",
+      "invoice": "K6-L2-2026-02",
+      "amount": "30000.00",
+      "confidence": "0.96",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the data license invoice to the cent, same customer, and the bank memo mentions the Feb delivery."
+    },
+    {
+      "date": "2026-02-27",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-27",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-27",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-27",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-28",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-28",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
+      "date": "2026-02-28",
+      "type": "usage",
+      "event_id": "K13-gb-2026-02-28",
+      "contract": "K13",
+      "metric": "storage_gb",
+      "quantity": 200
+    },
+    {
+      "date": "2026-02-28",
+      "type": "usage",
+      "event_id": "K14-cpu-2026-02-28",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "quantity": 280000
+    },
+    {
+      "date": "2026-02-28",
+      "type": "usage",
+      "event_id": "K14-gb-2026-02-28",
+      "contract": "K14",
+      "metric": "storage_gb",
+      "quantity": 70000
+    },
+    {
+      "date": "2026-02-28",
+      "type": "usage",
+      "event_id": "K15-cpu-2026-02-28",
+      "contract": "K15",
+      "metric": "compute_minutes",
+      "quantity": 210000
+    },
+    {
+      "date": "2026-02-28",
+      "type": "close_period",
+      "period": "2026-02"
+    },
+    {
+      "date": "2026-03-01",
+      "type": "usage",
+      "event_id": "U-0017",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 250000
+    },
+    {
+      "date": "2026-03-01",
+      "type": "usage",
+      "event_id": "U-0020",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 4000000
+    },
+    {
+      "date": "2026-03-01",
+      "type": "usage",
+      "event_id": "U-0022",
+      "contract": "K5",
+      "metric": "streams",
+      "quantity": 450000
+    },
+    {
+      "date": "2026-03-01",
+      "type": "usage",
+      "event_id": "U-0018",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 270000
+    },
+    {
+      "date": "2026-03-01",
+      "type": "usage",
+      "event_id": "U-0021",
+      "contract": "K4",
+      "metric": "records",
+      "quantity": 3900000
+    },
+    {
+      "date": "2026-03-01",
+      "type": "usage",
+      "event_id": "U-0019",
+      "contract": "K3",
+      "metric": "api_calls",
+      "quantity": 190000
+    },
+    {
+      "date": "2026-03-01",
+      "type": "usage",
+      "event_id": "U-0023",
+      "contract": "K5",
+      "metric": "streams",
+      "quantity": 550000
+    },
+    {
+      "date": "2026-03-01",
+      "type": "payment",
+      "payment_id": "P-1011",
+      "customer": "CU-02",
+      "amount": "3000.00",
+      "remittance": []
+    },
+    {
+      "date": "2026-03-01",
+      "type": "ai_suggestion",
+      "payment_id": "P-1011",
+      "invoice": "K2-L1-2026-03",
+      "amount": "3000.00",
+      "confidence": "0.78",
+      "model": "demo-matcher-1",
+      "prompt_version": "cashapp-v3",
+      "rationale": "Amount equals the March invoice and the payer sent it in March. No remittance advice, so the match rests on amount and timing."
+    }
+  ],
+  "expected": [],
+  "console": {
+    "note": "Illustrative targets for the console's bullet graphs. Not part of the engine.",
+    "targets": {
+      "dso_days": 45,
+      "current_pct": 85,
+      "ai_auto_rate_pct": 70
+    }
   }
- ],
- "events": [
-  {
-   "date": "2025-03-04",
-   "type": "provision",
-   "contract": "K2"
-  },
-  {
-   "date": "2025-03-05",
-   "type": "provision",
-   "contract": "K3"
-  },
-  {
-   "date": "2025-03-06",
-   "type": "provision",
-   "contract": "K1"
-  },
-  {
-   "date": "2025-03-06",
-   "type": "provision",
-   "contract": "K4"
-  },
-  {
-   "date": "2025-03-07",
-   "type": "usage",
-   "event_id": "U-101",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 93600
-  },
-  {
-   "date": "2025-03-09",
-   "type": "usage",
-   "event_id": "U-104",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 1768000
-  },
-  {
-   "date": "2025-03-12",
-   "type": "usage",
-   "event_id": "U-107",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 45000
-  },
-  {
-   "date": "2025-03-12",
-   "type": "provision",
-   "contract": "K9"
-  },
-  {
-   "date": "2025-03-16",
-   "type": "usage",
-   "event_id": "U-102",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 98800
-  },
-  {
-   "date": "2025-03-18",
-   "type": "usage",
-   "event_id": "U-105",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 1716000
-  },
-  {
-   "date": "2025-03-19",
-   "type": "payment",
-   "payment_id": "P-0001",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": [
-    "K2-L1-2025-03"
-   ]
-  },
-  {
-   "date": "2025-03-24",
-   "type": "usage",
-   "event_id": "U-108",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 45000
-  },
-  {
-   "date": "2025-03-25",
-   "type": "usage",
-   "event_id": "U-103",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 67600
-  },
-  {
-   "date": "2025-03-25",
-   "type": "payment",
-   "payment_id": "P-0002",
-   "customer": "CU-05",
-   "amount": "18000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-03-25",
-   "type": "ai_suggestion",
-   "payment_id": "P-0002",
-   "invoice": "K9-L1-2025-03",
-   "amount": "18000.00",
-   "confidence": "0.94",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2025-03-26",
-   "type": "usage",
-   "event_id": "U-106",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 1716000
-  },
-  {
-   "date": "2025-03-31",
-   "type": "close_period",
-   "period": "2025-03"
-  },
-  {
-   "date": "2025-04-07",
-   "type": "usage",
-   "event_id": "U-109",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 108000
-  },
-  {
-   "date": "2025-04-09",
-   "type": "usage",
-   "event_id": "U-112",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 1972000
-  },
-  {
-   "date": "2025-04-11",
-   "type": "payment",
-   "payment_id": "P-0003",
-   "customer": "CU-01",
-   "amount": "30000.00",
-   "remittance": [
-    "K1-L1-2025-03"
-   ]
-  },
-  {
-   "date": "2025-04-12",
-   "type": "usage",
-   "event_id": "U-115",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 50000
-  },
-  {
-   "date": "2025-04-16",
-   "type": "usage",
-   "event_id": "U-110",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 114000
-  },
-  {
-   "date": "2025-04-18",
-   "type": "usage",
-   "event_id": "U-113",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 1914000
-  },
-  {
-   "date": "2025-04-19",
-   "type": "payment",
-   "payment_id": "P-0004",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": [
-    "K2-L1-2025-04"
-   ]
-  },
-  {
-   "date": "2025-04-24",
-   "type": "usage",
-   "event_id": "U-116",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 50000
-  },
-  {
-   "date": "2025-04-25",
-   "type": "usage",
-   "event_id": "U-111",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 78000
-  },
-  {
-   "date": "2025-04-26",
-   "type": "usage",
-   "event_id": "U-114",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 1914000
-  },
-  {
-   "date": "2025-04-30",
-   "type": "close_period",
-   "period": "2025-04"
-  },
-  {
-   "date": "2025-05-01",
-   "type": "payment",
-   "payment_id": "P-0005",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-05-01",
-   "type": "ai_suggestion",
-   "payment_id": "P-0005",
-   "invoice": "K4-L1-2025-03",
-   "amount": "12000.00",
-   "confidence": "0.95",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2025-05-02",
-   "type": "payment",
-   "payment_id": "P-0006",
-   "customer": "CU-03",
-   "amount": "1040.00",
-   "remittance": [
-    "K3-L1-2025-03"
-   ]
-  },
-  {
-   "date": "2025-05-03",
-   "type": "provision",
-   "contract": "K11"
-  },
-  {
-   "date": "2025-05-07",
-   "type": "usage",
-   "event_id": "U-117",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 118800
-  },
-  {
-   "date": "2025-05-09",
-   "type": "usage",
-   "event_id": "U-120",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2176000
-  },
-  {
-   "date": "2025-05-12",
-   "type": "usage",
-   "event_id": "U-123",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 55000
-  },
-  {
-   "date": "2025-05-13",
-   "type": "payment",
-   "payment_id": "P-0007",
-   "customer": "CU-01",
-   "amount": "30000.00",
-   "remittance": [
-    "K1-L1-2025-04"
-   ]
-  },
-  {
-   "date": "2025-05-16",
-   "type": "usage",
-   "event_id": "U-118",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 125400
-  },
-  {
-   "date": "2025-05-18",
-   "type": "usage",
-   "event_id": "U-121",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2112000
-  },
-  {
-   "date": "2025-05-24",
-   "type": "usage",
-   "event_id": "U-124",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 55000
-  },
-  {
-   "date": "2025-05-25",
-   "type": "usage",
-   "event_id": "U-119",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 85800
-  },
-  {
-   "date": "2025-05-25",
-   "type": "payment",
-   "payment_id": "P-0008",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-05-25",
-   "type": "ai_suggestion",
-   "payment_id": "P-0008",
-   "invoice": "K2-L1-2025-05",
-   "amount": "3000.00",
-   "confidence": "0.93",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2025-05-26",
-   "type": "usage",
-   "event_id": "U-122",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2112000
-  },
-  {
-   "date": "2025-05-31",
-   "type": "payment",
-   "payment_id": "P-0009",
-   "customer": "CU-03",
-   "amount": "1200.00",
-   "remittance": [
-    "K3-L1-2025-04"
-   ]
-  },
-  {
-   "date": "2025-05-31",
-   "type": "close_period",
-   "period": "2025-05"
-  },
-  {
-   "date": "2025-06-04",
-   "type": "provision",
-   "contract": "K10"
-  },
-  {
-   "date": "2025-06-04",
-   "type": "payment",
-   "payment_id": "P-0010",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": [
-    "K4-L1-2025-04"
-   ]
-  },
-  {
-   "date": "2025-06-07",
-   "type": "usage",
-   "event_id": "U-125",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 129600
-  },
-  {
-   "date": "2025-06-09",
-   "type": "usage",
-   "event_id": "U-128",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2244000
-  },
-  {
-   "date": "2025-06-12",
-   "type": "usage",
-   "event_id": "U-131",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 60000
-  },
-  {
-   "date": "2025-06-12",
-   "type": "payment",
-   "payment_id": "P-0011",
-   "customer": "CU-01",
-   "amount": "30000.00",
-   "remittance": [
-    "K1-L1-2025-05"
-   ]
-  },
-  {
-   "date": "2025-06-16",
-   "type": "usage",
-   "event_id": "U-126",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 136800
-  },
-  {
-   "date": "2025-06-16",
-   "type": "deliver_data",
-   "contract": "K10",
-   "line": "L1"
-  },
-  {
-   "date": "2025-06-18",
-   "type": "usage",
-   "event_id": "U-129",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2178000
-  },
-  {
-   "date": "2025-06-22",
-   "type": "payment",
-   "payment_id": "P-0012",
-   "customer": "CU-08",
-   "amount": "40000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-06-22",
-   "type": "ai_suggestion",
-   "payment_id": "P-0012",
-   "invoice": "K11-L1-2025-05",
-   "amount": "40000.00",
-   "confidence": "0.91",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2025-06-23",
-   "type": "payment",
-   "payment_id": "P-0013",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": [
-    "K2-L1-2025-06"
-   ]
-  },
-  {
-   "date": "2025-06-24",
-   "type": "usage",
-   "event_id": "U-132",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 60000
-  },
-  {
-   "date": "2025-06-25",
-   "type": "usage",
-   "event_id": "U-127",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 93600
-  },
-  {
-   "date": "2025-06-26",
-   "type": "usage",
-   "event_id": "U-130",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2178000
-  },
-  {
-   "date": "2025-06-30",
-   "type": "close_period",
-   "period": "2025-06"
-  },
-  {
-   "date": "2025-07-03",
-   "type": "payment",
-   "payment_id": "P-0014",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": [
-    "K4-L1-2025-05"
-   ]
-  },
-  {
-   "date": "2025-07-04",
-   "type": "payment",
-   "payment_id": "P-0015",
-   "customer": "CU-03",
-   "amount": "1320.00",
-   "remittance": [
-    "K3-L1-2025-05"
-   ]
-  },
-  {
-   "date": "2025-07-07",
-   "type": "usage",
-   "event_id": "U-133",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 140400
-  },
-  {
-   "date": "2025-07-09",
-   "type": "usage",
-   "event_id": "U-136",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2380000
-  },
-  {
-   "date": "2025-07-12",
-   "type": "usage",
-   "event_id": "U-139",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 65000
-  },
-  {
-   "date": "2025-07-16",
-   "type": "usage",
-   "event_id": "U-134",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 148200
-  },
-  {
-   "date": "2025-07-17",
-   "type": "payment",
-   "payment_id": "P-0016",
-   "customer": "CU-01",
-   "amount": "30000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-07-17",
-   "type": "ai_suggestion",
-   "payment_id": "P-0016",
-   "invoice": "K1-L1-2025-06",
-   "amount": "30000.00",
-   "confidence": "0.92",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2025-07-18",
-   "type": "usage",
-   "event_id": "U-137",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2310000
-  },
-  {
-   "date": "2025-07-20",
-   "type": "payment",
-   "payment_id": "P-0017",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-07-20",
-   "type": "ai_suggestion",
-   "payment_id": "P-0017",
-   "invoice": "K2-L1-2025-07",
-   "amount": "3000.00",
-   "confidence": "0.96",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2025-07-24",
-   "type": "usage",
-   "event_id": "U-140",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 65000
-  },
-  {
-   "date": "2025-07-24",
-   "type": "payment",
-   "payment_id": "P-0018",
-   "customer": "CU-06",
-   "amount": "18000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-07-24",
-   "type": "ai_suggestion",
-   "payment_id": "P-0018",
-   "invoice": "K10-L1-2025-06",
-   "amount": "18000.00",
-   "confidence": "0.95",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2025-07-25",
-   "type": "usage",
-   "event_id": "U-135",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 101400
-  },
-  {
-   "date": "2025-07-26",
-   "type": "usage",
-   "event_id": "U-138",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2310000
-  },
-  {
-   "date": "2025-07-31",
-   "type": "close_period",
-   "period": "2025-07"
-  },
-  {
-   "date": "2025-08-04",
-   "type": "payment",
-   "payment_id": "P-0019",
-   "customer": "CU-03",
-   "amount": "1440.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-08-04",
-   "type": "ai_suggestion",
-   "payment_id": "P-0019",
-   "invoice": "K3-L1-2025-06",
-   "amount": "1440.00",
-   "confidence": "0.97",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2025-08-07",
-   "type": "usage",
-   "event_id": "U-141",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 151200
-  },
-  {
-   "date": "2025-08-09",
-   "type": "usage",
-   "event_id": "U-144",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2516000
-  },
-  {
-   "date": "2025-08-12",
-   "type": "usage",
-   "event_id": "U-147",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 67500
-  },
-  {
-   "date": "2025-08-16",
-   "type": "usage",
-   "event_id": "U-142",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 159600
-  },
-  {
-   "date": "2025-08-18",
-   "type": "usage",
-   "event_id": "U-145",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2442000
-  },
-  {
-   "date": "2025-08-18",
-   "type": "payment",
-   "payment_id": "P-0020",
-   "customer": "CU-04",
-   "amount": "11400.00",
-   "remittance": [
-    "K4-L1-2025-06"
-   ],
-   "reason": "Disputed record count"
-  },
-  {
-   "date": "2025-08-24",
-   "type": "usage",
-   "event_id": "U-148",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 67500
-  },
-  {
-   "date": "2025-08-25",
-   "type": "usage",
-   "event_id": "U-143",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 109200
-  },
-  {
-   "date": "2025-08-26",
-   "type": "usage",
-   "event_id": "U-146",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2442000
-  },
-  {
-   "date": "2025-08-31",
-   "type": "close_period",
-   "period": "2025-08"
-  },
-  {
-   "date": "2025-09-04",
-   "type": "payment",
-   "payment_id": "P-0021",
-   "customer": "CU-01",
-   "amount": "30000.00",
-   "remittance": [
-    "K1-L1-2025-07"
-   ]
-  },
-  {
-   "date": "2025-09-05",
-   "type": "payment",
-   "payment_id": "P-0022",
-   "customer": "CU-03",
-   "amount": "1560.00",
-   "remittance": [
-    "K3-L1-2025-07"
-   ]
-  },
-  {
-   "date": "2025-09-07",
-   "type": "usage",
-   "event_id": "U-149",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 169200
-  },
-  {
-   "date": "2025-09-09",
-   "type": "usage",
-   "event_id": "U-152",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2652000
-  },
-  {
-   "date": "2025-09-12",
-   "type": "usage",
-   "event_id": "U-155",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 70000
-  },
-  {
-   "date": "2025-09-16",
-   "type": "usage",
-   "event_id": "U-150",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 178600
-  },
-  {
-   "date": "2025-09-17",
-   "type": "resolve_dispute",
-   "invoice": "K4-L1-2025-06",
-   "outcome": "collect"
-  },
-  {
-   "date": "2025-09-18",
-   "type": "usage",
-   "event_id": "U-153",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2574000
-  },
-  {
-   "date": "2025-09-22",
-   "type": "modify",
-   "contract": "K1",
-   "line": "L1",
-   "new_amount": "792000.00",
-   "effective": "2025-10-05"
-  },
-  {
-   "date": "2025-09-22",
-   "type": "payment",
-   "payment_id": "P-0023",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-09-22",
-   "type": "ai_suggestion",
-   "payment_id": "P-0023",
-   "invoice": "K2-L1-2025-08",
-   "amount": "3000.00",
-   "confidence": "0.74",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals two open invoices from the same customer. The model picked the newer one because the memo is blank."
-  },
-  {
-   "date": "2025-09-24",
-   "type": "usage",
-   "event_id": "U-156",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 70000
-  },
-  {
-   "date": "2025-09-24",
-   "type": "review",
-   "payment_id": "P-0023",
-   "invoice": "K2-L1-2025-08",
-   "decision": "reject",
-   "reviewer": "Pat Morgan"
-  },
-  {
-   "date": "2025-09-25",
-   "type": "usage",
-   "event_id": "U-151",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 122200
-  },
-  {
-   "date": "2025-09-26",
-   "type": "usage",
-   "event_id": "U-154",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2574000
-  },
-  {
-   "date": "2025-09-26",
-   "type": "match",
-   "payment_id": "P-0023",
-   "invoice": "K2-L1-2025-09"
-  },
-  {
-   "date": "2025-09-27",
-   "type": "payment",
-   "payment_id": "P-0024",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": [
-    "K2-L1-2025-08"
-   ]
-  },
-  {
-   "date": "2025-09-30",
-   "type": "close_period",
-   "period": "2025-09"
-  },
-  {
-   "date": "2025-10-02",
-   "type": "payment",
-   "payment_id": "P-0025",
-   "customer": "CU-04",
-   "amount": "600.00",
-   "remittance": [
-    "K4-L1-2025-06"
-   ]
-  },
-  {
-   "date": "2025-10-07",
-   "type": "usage",
-   "event_id": "U-157",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 187200
-  },
-  {
-   "date": "2025-10-07",
-   "type": "payment",
-   "payment_id": "P-0026",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": [
-    "K4-L1-2025-07"
-   ]
-  },
-  {
-   "date": "2025-10-09",
-   "type": "usage",
-   "event_id": "U-160",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2856000
-  },
-  {
-   "date": "2025-10-09",
-   "type": "payment",
-   "payment_id": "P-0027",
-   "customer": "CU-01",
-   "amount": "30000.00",
-   "remittance": [
-    "K1-L1-2025-08"
-   ]
-  },
-  {
-   "date": "2025-10-10",
-   "type": "payment",
-   "payment_id": "P-0028",
-   "customer": "CU-03",
-   "amount": "1530.00",
-   "remittance": [
-    "K3-L1-2025-08"
-   ],
-   "reason": "Rate lower than the contract"
-  },
-  {
-   "date": "2025-10-12",
-   "type": "usage",
-   "event_id": "U-163",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 75000
-  },
-  {
-   "date": "2025-10-13",
-   "type": "dispute",
-   "invoice": "K3-L1-2025-08",
-   "reason": "Rate lower than the contract"
-  },
-  {
-   "date": "2025-10-16",
-   "type": "usage",
-   "event_id": "U-158",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 197600
-  },
-  {
-   "date": "2025-10-18",
-   "type": "usage",
-   "event_id": "U-161",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2772000
-  },
-  {
-   "date": "2025-10-21",
-   "type": "payment",
-   "payment_id": "P-0029",
-   "customer": "CU-02",
-   "amount": "2950.00",
-   "remittance": [
-    "K2-L1-2025-10"
-   ]
-  },
-  {
-   "date": "2025-10-24",
-   "type": "usage",
-   "event_id": "U-164",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 75000
-  },
-  {
-   "date": "2025-10-25",
-   "type": "usage",
-   "event_id": "U-159",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 135200
-  },
-  {
-   "date": "2025-10-26",
-   "type": "usage",
-   "event_id": "U-162",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2772000
-  },
-  {
-   "date": "2025-10-27",
-   "type": "resolve_dispute",
-   "invoice": "K3-L1-2025-08",
-   "outcome": "credit",
-   "amount": "150.00"
-  },
-  {
-   "date": "2025-10-31",
-   "type": "close_period",
-   "period": "2025-10"
-  },
-  {
-   "date": "2025-11-07",
-   "type": "usage",
-   "event_id": "U-165",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 201600
-  },
-  {
-   "date": "2025-11-09",
-   "type": "usage",
-   "event_id": "U-168",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 3026000
-  },
-  {
-   "date": "2025-11-09",
-   "type": "payment",
-   "payment_id": "P-0030",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": [
-    "K4-L1-2025-08"
-   ]
-  },
-  {
-   "date": "2025-11-10",
-   "type": "payment",
-   "payment_id": "P-0031",
-   "customer": "CU-01",
-   "amount": "30000.00",
-   "remittance": [
-    "K1-L1-2025-09"
-   ]
-  },
-  {
-   "date": "2025-11-12",
-   "type": "usage",
-   "event_id": "U-171",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 80000
-  },
-  {
-   "date": "2025-11-14",
-   "type": "payment",
-   "payment_id": "P-0032",
-   "customer": "CU-03",
-   "amount": "1880.00",
-   "remittance": [
-    "K3-L1-2025-09"
-   ]
-  },
-  {
-   "date": "2025-11-16",
-   "type": "usage",
-   "event_id": "U-166",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 212800
-  },
-  {
-   "date": "2025-11-18",
-   "type": "usage",
-   "event_id": "U-169",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2937000
-  },
-  {
-   "date": "2025-11-19",
-   "type": "payment",
-   "payment_id": "P-0033",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": [
-    "K2-L1-2025-11"
-   ]
-  },
-  {
-   "date": "2025-11-24",
-   "type": "usage",
-   "event_id": "U-172",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 80000
-  },
-  {
-   "date": "2025-11-25",
-   "type": "usage",
-   "event_id": "U-167",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 145600
-  },
-  {
-   "date": "2025-11-26",
-   "type": "usage",
-   "event_id": "U-170",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 2937000
-  },
-  {
-   "date": "2025-11-30",
-   "type": "close_period",
-   "period": "2025-11"
-  },
-  {
-   "date": "2025-12-07",
-   "type": "usage",
-   "event_id": "U-173",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 212400
-  },
-  {
-   "date": "2025-12-09",
-   "type": "usage",
-   "event_id": "U-176",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 3230000
-  },
-  {
-   "date": "2025-12-12",
-   "type": "usage",
-   "event_id": "U-179",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 85000
-  },
-  {
-   "date": "2025-12-16",
-   "type": "usage",
-   "event_id": "U-174",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 224200
-  },
-  {
-   "date": "2025-12-17",
-   "type": "payment",
-   "payment_id": "P-0034",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": []
-  },
-  {
-   "date": "2025-12-17",
-   "type": "ai_suggestion",
-   "payment_id": "P-0034",
-   "invoice": "K4-L1-2025-09",
-   "amount": "12000.00",
-   "confidence": "0.83",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice and the payer usually pays on this cycle. The memo does not name the invoice, so the match rests on amount and timing."
-  },
-  {
-   "date": "2025-12-18",
-   "type": "usage",
-   "event_id": "U-177",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 3135000
-  },
-  {
-   "date": "2025-12-18",
-   "type": "payment",
-   "payment_id": "P-0035",
-   "customer": "CU-01",
-   "amount": "33000.00",
-   "remittance": [
-    "K1-L1-2025-10"
-   ]
-  },
-  {
-   "date": "2025-12-19",
-   "type": "review",
-   "payment_id": "P-0034",
-   "invoice": "K4-L1-2025-09",
-   "decision": "approve",
-   "reviewer": "Pat Morgan"
-  },
-  {
-   "date": "2025-12-19",
-   "type": "payment",
-   "payment_id": "P-0036",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": [
-    "K2-L1-2025-12"
-   ]
-  },
-  {
-   "date": "2025-12-22",
-   "type": "payment",
-   "payment_id": "P-0037",
-   "customer": "CU-03",
-   "amount": "2060.00",
-   "remittance": [
-    "K3-L1-2025-10"
-   ]
-  },
-  {
-   "date": "2025-12-24",
-   "type": "usage",
-   "event_id": "U-180",
-   "contract": "K9",
-   "metric": "streams",
-   "quantity": 85000
-  },
-  {
-   "date": "2025-12-25",
-   "type": "usage",
-   "event_id": "U-175",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 153400
-  },
-  {
-   "date": "2025-12-26",
-   "type": "usage",
-   "event_id": "U-178",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 3135000
-  },
-  {
-   "date": "2025-12-31",
-   "type": "close_period",
-   "period": "2025-12"
-  },
-  {
-   "date": "2026-01-03",
-   "type": "provision",
-   "contract": "K7"
-  },
-  {
-   "date": "2026-01-05",
-   "type": "payment",
-   "payment_id": "P-0038",
-   "customer": "CU-01",
-   "amount": "33000.00",
-   "remittance": [
-    "K1-L1-2025-11"
-   ]
-  },
-  {
-   "date": "2026-01-09",
-   "type": "usage",
-   "event_id": "U-0001",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 210000
-  },
-  {
-   "date": "2026-01-10",
-   "type": "usage",
-   "event_id": "U-0004",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 3100000
-  },
-  {
-   "date": "2026-01-11",
-   "type": "payment",
-   "payment_id": "P-0039",
-   "customer": "CU-03",
-   "amount": "2180.00",
-   "remittance": []
-  },
-  {
-   "date": "2026-01-11",
-   "type": "ai_suggestion",
-   "payment_id": "P-0039",
-   "invoice": "K3-L1-2025-11",
-   "amount": "2180.00",
-   "confidence": "0.94",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice to the cent, same customer, and the bank memo names the invoice period."
-  },
-  {
-   "date": "2026-01-12",
-   "type": "provision",
-   "contract": "K5"
-  },
-  {
-   "date": "2026-01-12",
-   "type": "payment",
-   "payment_id": "P-0040",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": [
-    "K4-L1-2025-10"
-   ]
-  },
-  {
-   "date": "2026-01-18",
-   "type": "usage",
-   "event_id": "U-0002",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 230000
-  },
-  {
-   "date": "2026-01-20",
-   "type": "usage",
-   "event_id": "U-0005",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 3000000
-  },
-  {
-   "date": "2026-01-20",
-   "type": "usage",
-   "event_id": "U-0007",
-   "contract": "K5",
-   "metric": "streams",
-   "quantity": 300000
-  },
-  {
-   "date": "2026-01-20",
-   "type": "payment",
-   "payment_id": "P-1003",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": [
-    "K2-L1-2026-01"
-   ]
-  },
-  {
-   "date": "2026-01-20",
-   "type": "write_off",
-   "invoice": "K2-L1-2025-10",
-   "amount": "50.00",
-   "posted_by": "Dana Whitfield",
-   "approved_by": "Robin Ellis"
-  },
-  {
-   "date": "2026-01-23",
-   "type": "payment",
-   "payment_id": "P-0041",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": [
-    "K4-L1-2025-11"
-   ]
-  },
-  {
-   "date": "2026-01-26",
-   "type": "usage",
-   "event_id": "U-0008",
-   "contract": "K5",
-   "metric": "streams",
-   "quantity": 500000
-  },
-  {
-   "date": "2026-01-26",
-   "type": "payment",
-   "payment_id": "P-0042",
-   "customer": "CU-01",
-   "amount": "33000.00",
-   "remittance": []
-  },
-  {
-   "date": "2026-01-26",
-   "type": "ai_suggestion",
-   "payment_id": "P-0042",
-   "invoice": "K1-L1-2025-12",
-   "amount": "33000.00",
-   "confidence": "0.86",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the open invoice and the payer usually pays on this cycle. The memo does not name the invoice, so the match rests on amount and timing."
-  },
-  {
-   "date": "2026-01-27",
-   "type": "usage",
-   "event_id": "U-0003",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 180000
-  },
-  {
-   "date": "2026-01-28",
-   "type": "review",
-   "payment_id": "P-0042",
-   "invoice": "K1-L1-2025-12",
-   "decision": "approve",
-   "reviewer": "Pat Morgan"
-  },
-  {
-   "date": "2026-01-29",
-   "type": "usage",
-   "event_id": "U-0006",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 3100000
-  },
-  {
-   "date": "2026-01-31",
-   "type": "close_period",
-   "period": "2026-01"
-  },
-  {
-   "date": "2026-02-03",
-   "type": "provision",
-   "contract": "K6"
-  },
-  {
-   "date": "2026-02-05",
-   "type": "payment",
-   "payment_id": "P-0043",
-   "customer": "CU-03",
-   "amount": "2270.00",
-   "remittance": [
-    "K3-L1-2025-12"
-   ]
-  },
-  {
-   "date": "2026-02-06",
-   "type": "usage",
-   "event_id": "U-0009",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 300000
-  },
-  {
-   "date": "2026-02-06",
-   "type": "payment",
-   "payment_id": "P-1004",
-   "customer": "CU-05",
-   "amount": "24000.00",
-   "remittance": [
-    "K5-L1-2026-01"
-   ]
-  },
-  {
-   "date": "2026-02-08",
-   "type": "usage",
-   "event_id": "U-0012",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 4500000
-  },
-  {
-   "date": "2026-02-10",
-   "type": "usage",
-   "event_id": "U-0015",
-   "contract": "K5",
-   "metric": "streams",
-   "quantity": 400000
-  },
-  {
-   "date": "2026-02-15",
-   "type": "usage",
-   "event_id": "U-0010",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 350000
-  },
-  {
-   "date": "2026-02-15",
-   "type": "deliver_data",
-   "contract": "K6",
-   "line": "L2"
-  },
-  {
-   "date": "2026-02-17",
-   "type": "usage",
-   "event_id": "U-0013",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 5000000
-  },
-  {
-   "date": "2026-02-18",
-   "type": "provision",
-   "contract": "K12"
-  },
-  {
-   "date": "2026-02-18",
-   "type": "payment",
-   "payment_id": "P-1001",
-   "customer": "CU-01",
-   "amount": "33000.00",
-   "remittance": [
-    "K1-L1-2026-01"
-   ]
-  },
-  {
-   "date": "2026-02-18",
-   "type": "payment",
-   "payment_id": "P-1002",
-   "customer": "CU-07",
-   "amount": "12000.00",
-   "remittance": [
-    "K7-L1-2026-01"
-   ]
-  },
-  {
-   "date": "2026-02-18",
-   "type": "payment",
-   "payment_id": "P-0044",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": [
-    "K4-L1-2025-12"
-   ]
-  },
-  {
-   "date": "2026-02-20",
-   "type": "services_complete",
-   "contract": "K7",
-   "line": "L2"
-  },
-  {
-   "date": "2026-02-22",
-   "type": "usage",
-   "event_id": "U-0016",
-   "contract": "K5",
-   "metric": "streams",
-   "quantity": 500000
-  },
-  {
-   "date": "2026-02-24",
-   "type": "usage",
-   "event_id": "U-0011",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 260000
-  },
-  {
-   "date": "2026-02-24",
-   "type": "payment",
-   "payment_id": "P-1008",
-   "customer": "CU-04",
-   "amount": "12000.00",
-   "remittance": [
-    "K4-L1-2026-01"
-   ]
-  },
-  {
-   "date": "2026-02-25",
-   "type": "usage",
-   "event_id": "U-0014",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 4500000
-  },
-  {
-   "date": "2026-02-25",
-   "type": "payment",
-   "payment_id": "P-1007",
-   "customer": "CU-03",
-   "amount": "2360.00",
-   "remittance": [
-    "K3-L1-2026-01"
-   ]
-  },
-  {
-   "date": "2026-02-26",
-   "type": "payment",
-   "payment_id": "P-1006",
-   "customer": "CU-02",
-   "amount": "2850.00",
-   "remittance": [
-    "K2-L1-2026-02"
-   ],
-   "reason": "Credit for the Feb 12 outage, per SLA"
-  },
-  {
-   "date": "2026-02-27",
-   "type": "payment",
-   "payment_id": "P-1010",
-   "customer": "CU-04",
-   "amount": "14000.00",
-   "remittance": []
-  },
-  {
-   "date": "2026-02-27",
-   "type": "payment",
-   "payment_id": "P-1005",
-   "customer": "CU-06",
-   "amount": "10000.00",
-   "remittance": [
-    "K6-L1-2026-02"
-   ]
-  },
-  {
-   "date": "2026-02-27",
-   "type": "payment",
-   "payment_id": "P-1009",
-   "customer": "CU-06",
-   "amount": "30000.00",
-   "remittance": []
-  },
-  {
-   "date": "2026-02-27",
-   "type": "ai_suggestion",
-   "payment_id": "P-1009",
-   "invoice": "K6-L2-2026-02",
-   "amount": "30000.00",
-   "confidence": "0.96",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the data license invoice to the cent, same customer, and the bank memo mentions the Feb delivery."
-  },
-  {
-   "date": "2026-02-28",
-   "type": "close_period",
-   "period": "2026-02"
-  },
-  {
-   "date": "2026-03-01",
-   "type": "usage",
-   "event_id": "U-0017",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 250000
-  },
-  {
-   "date": "2026-03-01",
-   "type": "usage",
-   "event_id": "U-0020",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 4000000
-  },
-  {
-   "date": "2026-03-01",
-   "type": "usage",
-   "event_id": "U-0022",
-   "contract": "K5",
-   "metric": "streams",
-   "quantity": 450000
-  },
-  {
-   "date": "2026-03-01",
-   "type": "usage",
-   "event_id": "U-0018",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 270000
-  },
-  {
-   "date": "2026-03-01",
-   "type": "usage",
-   "event_id": "U-0021",
-   "contract": "K4",
-   "metric": "records",
-   "quantity": 3900000
-  },
-  {
-   "date": "2026-03-01",
-   "type": "usage",
-   "event_id": "U-0019",
-   "contract": "K3",
-   "metric": "api_calls",
-   "quantity": 190000
-  },
-  {
-   "date": "2026-03-01",
-   "type": "usage",
-   "event_id": "U-0023",
-   "contract": "K5",
-   "metric": "streams",
-   "quantity": 550000
-  },
-  {
-   "date": "2026-03-01",
-   "type": "payment",
-   "payment_id": "P-1011",
-   "customer": "CU-02",
-   "amount": "3000.00",
-   "remittance": []
-  },
-  {
-   "date": "2026-03-01",
-   "type": "ai_suggestion",
-   "payment_id": "P-1011",
-   "invoice": "K2-L1-2026-03",
-   "amount": "3000.00",
-   "confidence": "0.78",
-   "model": "demo-matcher-1",
-   "prompt_version": "cashapp-v3",
-   "rationale": "Amount equals the March invoice and the payer sent it in March. No remittance advice, so the match rests on amount and timing."
-  }
- ],
- "expected": [],
- "console": {
-  "note": "Illustrative targets for the console's bullet graphs. Not part of the engine.",
-  "targets": {
-   "dso_days": 45,
-   "current_pct": 85,
-   "ai_auto_rate_pct": 70
-  }
- }
 }

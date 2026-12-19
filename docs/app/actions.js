@@ -43,7 +43,7 @@
       if (typeof v === "string") {
         if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return A.shiftDate(v, n);
         if (/^\d{4}-\d{2}$/.test(v)) return A.shiftMonth(v, n);
-        return v.replace(/-(\d{4}-\d{2})$/, (_, ym) => "-" + A.shiftMonth(ym, n));
+        return v.replace(/-(\d{4}-\d{2})(-S\d+)?$/, (_, ym, seg) => "-" + A.shiftMonth(ym, n) + (seg || ""));
       }
       if (Array.isArray(v)) return v.map(fix);
       if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) o[k] = k === "description" ? v[k] : fix(v[k]); return o; }
@@ -229,6 +229,11 @@
       case "deliver_data": return `Data delivered on ${e.contract}-${e.line}`;
       case "credit_approve": return `Credit hold on ${e.contract} released by ${e.approved_by}`;
       case "modify": return `Changed ${e.contract}-${e.line} to ${A.moneyS(e.new_amount)} from ${e.effective}`;
+      case "change_plan": return `Plan change on ${e.contract}-${e.line} to ${e.plan} from ${e.effective}`;
+      case "charge_failed": return `Card charge failed on ${e.invoice}`;
+      case "charge_retry": return `Card charge retried on ${e.invoice}`;
+      case "marketplace_disbursement": return `${e.marketplace} Marketplace payout ${e.payment_id}, ${A.moneyS(e.amount)}, for ${e.invoices.join(", ")}`;
+      case "change_payment_method": return `${c(e.customer)} now pays by ${e.to} from ${e.effective}`;
       default: return e.type;
     }
   };

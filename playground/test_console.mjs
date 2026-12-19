@@ -35,8 +35,10 @@ function play(label, events, today = TODAY) {
 const caught = (r, control) => r.M.caught.filter((e) => e.control === control);
 // The baseline catches: one C-01 credit hold (K8) and one C-13 per suggestion the gate routed to review.
 // History has a few routed suggestions that people already decided; nothing else may be caught.
-const onlyBaselineCatches = (M) => M.caught.length === 1 + M.ai.filter((r) => r.gate_decision === "review").length &&
-  M.caught.filter((e) => e.control === "C-01").length === 1 && M.caught.filter((e) => e.control === "C-13").length === M.caught.length - 1;
+// seeded catches: the K8 credit hold (C-01), one C-13 route per AI review, and Kestrel's short AWS payout (C-38)
+const onlyBaselineCatches = (M) => M.caught.length === 2 + M.ai.filter((r) => r.gate_decision === "review").length &&
+  M.caught.filter((e) => e.control === "C-01").length === 1 && M.caught.filter((e) => e.control === "C-38").length === 1 &&
+  M.caught.filter((e) => e.control === "C-13").length === M.caught.length - 2;
 
 // ---- baseline: the seeded company ----
 const base = play("Baseline: Northbeam Data on " + TODAY, []);
@@ -51,13 +53,14 @@ const base = play("Baseline: Northbeam Data on " + TODAY, []);
   check("an AI suggestion was auto-applied", M.ai.some((r) => r.gate_decision === "auto"));
   check("a contract is on credit hold (C-01 caught it)", M.holds.length === 1 && caught(base, "C-01").length === 1);
   check("a Feb usage invoice is open and current", M.aging.some((r) => r.invoice.endsWith("-2026-02") && r.bucket === "Current" && r.invoice.startsWith("K3")));
-  check("all customers use net 30", D.company.customers.every((c) => c.terms === "net 30"));
+  check("invoiced customers use net 30; the marketplace customer net 35", D.company.customers.every((c) => c.terms === (c.payment_method === "marketplace" ? "net 35" : "net 30")));
   check("DSO from the invoices table matches the engine's own DSO", Math.abs(M.dso - Number(out.summary.dso)) < 0.051, `${M.dso} vs ${out.summary.dso}`);
   check("open AR equals the ledger's AccountsReceivable", M.openAR === M.gl("AccountsReceivable"), `${M.openAR} vs ${M.gl("AccountsReceivable")}`);
   check("unapplied cash equals the ledger's UnappliedCash", M.unapplied === -M.gl("UnappliedCash"));
-  check("bad inputs caught = the C-01 hold plus one C-13 route per AI review", onlyBaselineCatches(M), M.caught.map((e) => e.control).join());
+  check("bad inputs caught = the C-01 hold, the short AWS payout, and one C-13 route per AI review", onlyBaselineCatches(M), M.caught.map((e) => e.control).join());
   check("payments table has a row for every payment", M.payments.length === D.company.events.filter((e) => e.type === "payment").length, String(M.payments.length));
-  check("contracts table has a row for every contract (12)", M.T.contracts.length === 12 && D.company.contracts.length === 12);
+  check("contracts table has a row for every contract (15)", M.T.contracts.length === 15 && D.company.contracts.length === 15);
+  check("usage billing: a threshold invoice, a failed charge collected on retry, a trial and a plan change", ["threshold invoice", "charge failed", "card charged on retry", "plan change"].every((x) => M.T.billing_events.some((e) => e.event === x)) && M.T.promo_ledger.length > 0);
   check("history: every AI review decision was made by a named reviewer", M.ai.filter((r) => r.gate_decision === "review").every((r) => /pending/.test(r.outcome) || r.reviewer !== ""));
 }
 
@@ -201,7 +204,7 @@ for (const [n, k] of SAMPLES) {
     A.cents((M.invById["K3-L1-" + A.shiftMonth("2026-02", n)] || {}).open_ar) > 0,
     `unapplied ${M.unappliedPayments.length}, pending ${M.aiPending.length}, pastDue>30 ${old}`);
   check(tag + ": DSO in [30, 55]", dso >= 30 && dso <= 55, String(dso));
-  check(tag + ": no new bad inputs (C-01 and the routed C-13 only)", onlyBaselineCatches(M), String(M.caught.length));
+  check(tag + ": no new bad inputs (only the seeded C-01, C-13 and C-38)", onlyBaselineCatches(M), String(M.caught.length));
 }
 
 // ---- a year of trends: replay every month-end, the way the Analytics charts do ----
