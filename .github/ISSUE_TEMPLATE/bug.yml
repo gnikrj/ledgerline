@@ -1,0 +1,22 @@
+name: Something broke
+description: A number that looks wrong, a control that misfired, or a page that misbehaved.
+title: "Broke: "
+labels: ["bug"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Where in Ledgerline
+      placeholder: Invoices and aging, Try to break it on the landing page
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, and what did you expect?
+      description: If it's a number, say which one and what you think it should be. The Event log shows what you clicked.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on a laptop

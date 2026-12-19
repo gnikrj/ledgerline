@@ -207,7 +207,7 @@
     overview: "Order to cash, today", customers: "Who owes what", contracts: "What was sold", invoices: "Billed and owed",
     billing: "Consumption billing", notifications: "For the billing team", cash: "Cash in", collections: "Getting paid",
     revenue: "ASC 606, posted daily", analytics: "Cash cycle", close: "Month end", controls: "SOX controls",
-    events: "Every input, in order", portal: "Customer view", about: "About this demo",
+    events: "Every input, in order", portal: "Customer view", about: "About this demo", feedback: "Ideas welcome",
   };
   LL.route = () => { const h = location.hash.replace(/^#\/?/, "") || "overview"; const [path, qs] = h.split("?"); const parts = path.split("/").map(decodeURIComponent); const q = {}; (qs || "").split("&").filter(Boolean).forEach((kv) => { const [k, v] = kv.split("="); q[k] = decodeURIComponent(v || ""); }); return { name: parts[0], a: parts[1], b: parts[2], q, hash: h }; };
   LL.go = (h) => { if (location.hash === "#/" + h) render(); else location.hash = "#/" + h; };
@@ -243,7 +243,7 @@
     };
     $("#sidebar").innerHTML = `<nav class="nav" aria-label="Main">${NAV.map(([k, label]) =>
       `<a class="nav__item" href="#/${k}"${route.name === k ? ' aria-current="page"' : ""}><span>${esc(label)}</span>${counts[k] ? `<span class="nav__count" aria-label="${counts[k]} need attention">${counts[k]}</span>` : ""}</a>`).join("")}</nav>
-      <div class="sidebar__foot"><a href="#/about">About this demo</a><br><a href="#" data-act="shortcuts">Keyboard shortcuts (?)</a></div>`;
+      <div class="sidebar__foot"><a href="#/feedback">Send feedback</a><br><a href="#/about">About this demo</a><br><a href="#" data-act="shortcuts">Keyboard shortcuts (?)</a></div>`;
   }
 
   function render() {
@@ -256,6 +256,7 @@
     const focused = document.activeElement && document.activeElement.id;
     const caret = document.activeElement && document.activeElement.selectionStart;
     const info = v.page(LL.M, route);
+    if (key !== "feedback") LL._fromPage = info.title;
     document.title = `${info.title} | Ledgerline console`;
     const crumbs = (info.crumbs || []).map((c) => (c[1] ? `<a href="${esc(c[1])}">${esc(c[0])}</a>` : `<span>${esc(c[0])}</span>`)).join(" / ");
     $("#main").innerHTML = `<div class="view ${info.work ? "view--work" : "view--story"}">

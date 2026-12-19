@@ -1,0 +1,16 @@
+name: Feedback
+description: What worked, what confused you, or what you'd change.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Where in Ledgerline
+      placeholder: Overview, Controls, the customer billing page
+  - type: textarea
+    id: details
+    attributes:
+      label: Your feedback
+    validations:
+      required: true

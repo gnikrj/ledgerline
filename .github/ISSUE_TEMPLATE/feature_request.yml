@@ -1,0 +1,21 @@
+name: Feature idea
+description: Something Ledgerline should do, model or show.
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking a look. Plain words are perfect; no need for a spec.
+  - type: input
+    id: page
+    attributes:
+      label: Where in Ledgerline
+      description: The console page or part of the engine this is about, if any.
+      placeholder: Usage billing, Analytics, the engine, the landing page
+  - type: textarea
+    id: details
+    attributes:
+      label: What would you like it to do?
+      description: What you'd want to see or try, and why it matters in real order-to-cash work.
+    validations:
+      required: true
