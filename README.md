@@ -1,5 +1,7 @@
 # Ledgerline
 
+[![CI](https://github.com/gnikrj/ledgerline/actions/workflows/ci.yml/badge.svg)](https://github.com/gnikrj/ledgerline/actions/workflows/ci.yml)
+
 Order-to-cash with the controls built in: a Rust engine for SaaS and DaaS companies where the key accounting controls are enforced by the compiler and every run produces SOX-style audit evidence.
 
 **Proof:** 27 scenarios · 167/167 matched to the cent · 22 controls per run

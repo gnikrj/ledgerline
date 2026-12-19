@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  rust:
+    name: Rust (test, clippy, scenarios)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests (unit, scenarios, compile-fail)
+        run: cargo test
+      - name: Clippy
+        run: cargo clippy -- -D warnings
+      - name: Scenario run
+        run: |
+          out="$(mktemp -d)"
+          cargo run -q --release -- run scenarios --out "$out" | tee run.log
+          grep -q '^Overall: PASS' run.log
+
+  playground:
+    name: Playground (build, data.js freshness, Node tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            playground
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Python alias (build.sh calls `python`)
+        run: command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
+      - name: Rebuild playground (wasm + data.js)
+        run: bash playground/build.sh
+      - name: Committed data.js is current
+        run: git diff --exit-code docs/playground/data.js
+      - name: Node tests (against the freshly built wasm)
+        run: |
+          node playground/test_console.mjs
+          node playground/test_breaks.mjs
