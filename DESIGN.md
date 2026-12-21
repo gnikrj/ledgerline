@@ -567,7 +567,7 @@ quote_id → contract_id → invoice_id / payment_id → dispute_id / credit_mem
 ## 14. Consumption cloud billing (phase 2b): plans, trials, marketplaces, self-serve
 
 The seller in these scenarios runs a managed analytical database priced the way usage-based
-cloud databases are sold (the public pricing model of ClickHouse Cloud is the reference for the
+cloud databases are commonly sold (published cloud database pricing is the reference for the
 *structure*). The rate card below is fictional. Customers and data are synthetic.
 
 ### 14.1 Rate card (illustrative)
