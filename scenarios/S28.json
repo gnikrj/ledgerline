@@ -1,0 +1,292 @@
+{
+ "id": "S28",
+ "title": "Metering: from the product's readings to the invoice",
+ "description": "Raw readings from three product services. Compute on K1: svc-a 30 days x 10,000 = 300,000 (one day arrives in two parts) plus svc-c 21 days x 5,000 = 105,000, held until the service is registered on Apr 21; 405,000 x 0.0055 = 2,227.50. Storage: 30 readings of 1,000 GB / 30 days x 0.024 = 24.00, including two days backfilled. Compute on K2 through AWS: 600,000 x 0.0055 = 3,300.00, fee 3% = 99.00. AR and usage revenue = 2,227.50 + 24.00 + 3,300.00 = 5,551.50. Caught on the way: a replayed reading (C-04), a day short by 4,000 against the product's own total (C-42), a service with no contract and a new meter with no price (C-43), storage quiet for two days (C-44), two rejected marketplace records (C-45), and usage that arrived after April closed (C-07).",
+ "as_of": "2026-05-05",
+ "customers": [
+  {
+   "id": "C1",
+   "name": "Tern Robotics",
+   "credit_limit": "50000.00",
+   "terms": "net 30"
+  },
+  {
+   "id": "C2",
+   "name": "Plover Games",
+   "credit_limit": "0.00",
+   "terms": "net 30",
+   "payment_method": "marketplace",
+   "marketplace": {
+    "name": "AWS",
+    "fee_pct": "3.0",
+    "disbursement_day": 5
+   }
+  }
+ ],
+ "meters": [
+  {
+   "meter": "compute",
+   "metric": "compute_minutes",
+   "unit": "compute-unit-minutes"
+  },
+  {
+   "meter": "storage",
+   "metric": "storage_gb",
+   "unit": "GB, one reading a day",
+   "daily": true
+  }
+ ],
+ "services": [
+  {
+   "service": "svc-a",
+   "contract": "K1"
+  },
+  {
+   "service": "svc-b",
+   "contract": "K2"
+  }
+ ],
+ "contracts": [
+  {
+   "id": "K1",
+   "customer": "C1",
+   "signed": "2026-04-01",
+   "start": "2026-04-01",
+   "end": "2027-03-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.0055"
+     }
+    },
+    {
+     "id": "L2",
+     "kind": "usage",
+     "metric": "storage_gb",
+     "pricing": {
+      "type": "daily_average",
+      "unit_price": "0.024"
+     }
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "customer": "C2",
+   "signed": "2026-04-01",
+   "start": "2026-04-01",
+   "end": "2027-03-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.0055"
+     }
+    }
+   ]
+  }
+ ],
+ "events": [
+  { "date": "2026-04-01", "type": "meter_read", "event_id": "a-cpu-04-01", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-01", "type": "meter_read", "event_id": "a-gb-04-01", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-01", "type": "meter_read", "event_id": "b-cpu-04-01", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-02", "type": "meter_read", "event_id": "a-cpu-04-02", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-02", "type": "meter_read", "event_id": "a-gb-04-02", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-02", "type": "meter_read", "event_id": "b-cpu-04-02", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-03", "type": "meter_read", "event_id": "a-cpu-04-03", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-03", "type": "meter_read", "event_id": "a-gb-04-03", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-03", "type": "meter_read", "event_id": "b-cpu-04-03", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-04", "type": "meter_read", "event_id": "a-cpu-04-04", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-04", "type": "meter_read", "event_id": "a-gb-04-04", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-04", "type": "meter_read", "event_id": "b-cpu-04-04", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-05", "type": "meter_read", "event_id": "a-cpu-04-05", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-05", "type": "meter_read", "event_id": "a-gb-04-05", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-05", "type": "meter_read", "event_id": "b-cpu-04-05", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-05", "type": "meter_read", "event_id": "a-cpu-04-05", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-06", "type": "meter_read", "event_id": "a-cpu-04-06", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-06", "type": "meter_read", "event_id": "a-gb-04-06", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-06", "type": "meter_read", "event_id": "b-cpu-04-06", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-07", "type": "meter_read", "event_id": "a-cpu-04-07", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-07", "type": "meter_read", "event_id": "a-gb-04-07", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-07", "type": "meter_read", "event_id": "b-cpu-04-07", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-08", "type": "meter_read", "event_id": "a-cpu-04-08", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-08", "type": "meter_read", "event_id": "a-gb-04-08", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-08", "type": "meter_read", "event_id": "b-cpu-04-08", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-09", "type": "meter_read", "event_id": "a-cpu-04-09", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-09", "type": "meter_read", "event_id": "a-gb-04-09", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-09", "type": "meter_read", "event_id": "b-cpu-04-09", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-10", "type": "meter_read", "event_id": "a-cpu-04-10", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-10", "type": "meter_read", "event_id": "a-gb-04-10", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-10", "type": "meter_read", "event_id": "b-cpu-04-10", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-10", "type": "meter_read", "event_id": "c-cpu-04-10", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-11", "type": "meter_read", "event_id": "a-cpu-04-11", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-11", "type": "meter_read", "event_id": "a-gb-04-11", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-11", "type": "meter_read", "event_id": "b-cpu-04-11", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-11", "type": "meter_read", "event_id": "c-cpu-04-11", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-12", "type": "meter_read", "event_id": "a-cpu-04-12", "service": "svc-a", "meter": "compute", "quantity": 6000 },
+  { "date": "2026-04-12", "type": "meter_read", "event_id": "a-gb-04-12", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-12", "type": "meter_read", "event_id": "b-cpu-04-12", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-12", "type": "meter_read", "event_id": "c-cpu-04-12", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-13", "type": "meter_read", "event_id": "a-cpu-04-13", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-13", "type": "meter_read", "event_id": "a-gb-04-13", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-13", "type": "meter_read", "event_id": "b-cpu-04-13", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-13", "type": "meter_read", "event_id": "c-cpu-04-13", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-13", "type": "source_total", "service": "svc-a", "meter": "compute", "used_on": "2026-04-12", "quantity": 10000 },
+  { "date": "2026-04-13", "type": "source_total", "service": "svc-b", "meter": "compute", "used_on": "2026-04-12", "quantity": 20000 },
+  { "date": "2026-04-14", "type": "meter_read", "event_id": "a-cpu-04-14", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-14", "type": "meter_read", "event_id": "a-gb-04-14", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-14", "type": "meter_read", "event_id": "b-cpu-04-14", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-14", "type": "meter_read", "event_id": "c-cpu-04-14", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-15", "type": "meter_read", "event_id": "a-cpu-04-15", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-15", "type": "meter_read", "event_id": "a-gb-04-15", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-15", "type": "meter_read", "event_id": "b-cpu-04-15", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-15", "type": "meter_read", "event_id": "c-cpu-04-15", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-15", "type": "meter_read", "event_id": "a-cpu-04-12b", "service": "svc-a", "meter": "compute", "quantity": 4000, "used_on": "2026-04-12" },
+  { "date": "2026-04-16", "type": "meter_read", "event_id": "a-cpu-04-16", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-16", "type": "meter_read", "event_id": "a-gb-04-16", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-16", "type": "meter_read", "event_id": "b-cpu-04-16", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-16", "type": "meter_read", "event_id": "c-cpu-04-16", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-17", "type": "meter_read", "event_id": "a-cpu-04-17", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-17", "type": "meter_read", "event_id": "b-cpu-04-17", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-17", "type": "meter_read", "event_id": "c-cpu-04-17", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-18", "type": "meter_read", "event_id": "a-cpu-04-18", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-18", "type": "meter_read", "event_id": "b-cpu-04-18", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-18", "type": "meter_read", "event_id": "c-cpu-04-18", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-19", "type": "meter_read", "event_id": "a-cpu-04-19", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-19", "type": "meter_read", "event_id": "a-gb-04-19", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-19", "type": "meter_read", "event_id": "b-cpu-04-19", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-19", "type": "meter_read", "event_id": "c-cpu-04-19", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-20", "type": "meter_read", "event_id": "a-cpu-04-20", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-20", "type": "meter_read", "event_id": "a-gb-04-20", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-20", "type": "meter_read", "event_id": "b-cpu-04-20", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-20", "type": "meter_read", "event_id": "c-cpu-04-20", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-20", "type": "meter_read", "event_id": "a-gb-04-17", "service": "svc-a", "meter": "storage", "quantity": 1000, "used_on": "2026-04-17" },
+  { "date": "2026-04-20", "type": "meter_read", "event_id": "a-gb-04-18", "service": "svc-a", "meter": "storage", "quantity": 1000, "used_on": "2026-04-18" },
+  { "date": "2026-04-21", "type": "meter_read", "event_id": "a-cpu-04-21", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-21", "type": "meter_read", "event_id": "a-gb-04-21", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-21", "type": "meter_read", "event_id": "b-cpu-04-21", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-21", "type": "meter_read", "event_id": "c-cpu-04-21", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-21", "type": "register_service", "service": "svc-c", "contract": "K1" },
+  { "date": "2026-04-22", "type": "meter_read", "event_id": "a-cpu-04-22", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-22", "type": "meter_read", "event_id": "a-gb-04-22", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-22", "type": "meter_read", "event_id": "b-cpu-04-22", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-22", "type": "meter_read", "event_id": "c-cpu-04-22", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-23", "type": "meter_read", "event_id": "a-cpu-04-23", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-23", "type": "meter_read", "event_id": "a-gb-04-23", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-23", "type": "meter_read", "event_id": "b-cpu-04-23", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-23", "type": "meter_read", "event_id": "c-cpu-04-23", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-23", "type": "metering_rejected", "contract": "K2", "metric": "compute_minutes", "used_on": "2026-04-22", "reason": "customer id not recognized" },
+  { "date": "2026-04-24", "type": "meter_read", "event_id": "a-cpu-04-24", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-24", "type": "meter_read", "event_id": "a-gb-04-24", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-24", "type": "meter_read", "event_id": "b-cpu-04-24", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-24", "type": "meter_read", "event_id": "c-cpu-04-24", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-24", "type": "metering_accepted", "contract": "K2", "metric": "compute_minutes", "used_on": "2026-04-22" },
+  { "date": "2026-04-25", "type": "meter_read", "event_id": "a-cpu-04-25", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-25", "type": "meter_read", "event_id": "a-gb-04-25", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-25", "type": "meter_read", "event_id": "b-cpu-04-25", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-25", "type": "meter_read", "event_id": "c-cpu-04-25", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-25", "type": "meter_read", "event_id": "a-vec-04-25", "service": "svc-a", "meter": "vector_search", "quantity": 700 },
+  { "date": "2026-04-26", "type": "meter_read", "event_id": "a-cpu-04-26", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-26", "type": "meter_read", "event_id": "a-gb-04-26", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-26", "type": "meter_read", "event_id": "b-cpu-04-26", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-26", "type": "meter_read", "event_id": "c-cpu-04-26", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-27", "type": "meter_read", "event_id": "a-cpu-04-27", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-27", "type": "meter_read", "event_id": "a-gb-04-27", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-27", "type": "meter_read", "event_id": "b-cpu-04-27", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-27", "type": "meter_read", "event_id": "c-cpu-04-27", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-28", "type": "meter_read", "event_id": "a-cpu-04-28", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-28", "type": "meter_read", "event_id": "a-gb-04-28", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-28", "type": "meter_read", "event_id": "b-cpu-04-28", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-28", "type": "meter_read", "event_id": "c-cpu-04-28", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-28", "type": "metering_rejected", "contract": "K2", "metric": "compute_minutes", "used_on": "2026-04-27", "reason": "record arrived outside the submission window" },
+  { "date": "2026-04-29", "type": "meter_read", "event_id": "a-cpu-04-29", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-29", "type": "meter_read", "event_id": "a-gb-04-29", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-29", "type": "meter_read", "event_id": "b-cpu-04-29", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-29", "type": "meter_read", "event_id": "c-cpu-04-29", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-04-30", "type": "meter_read", "event_id": "a-cpu-04-30", "service": "svc-a", "meter": "compute", "quantity": 10000 },
+  { "date": "2026-04-30", "type": "meter_read", "event_id": "a-gb-04-30", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-04-30", "type": "meter_read", "event_id": "b-cpu-04-30", "service": "svc-b", "meter": "compute", "quantity": 20000 },
+  { "date": "2026-04-30", "type": "meter_read", "event_id": "c-cpu-04-30", "service": "svc-c", "meter": "compute", "quantity": 5000 },
+  { "date": "2026-05-01", "type": "close_period", "period": "2026-04" },
+  { "date": "2026-05-01", "type": "meter_read", "event_id": "a-gb-05-01", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-05-02", "type": "meter_read", "event_id": "a-gb-05-02", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-05-03", "type": "meter_read", "event_id": "b-cpu-04-30b", "service": "svc-b", "meter": "compute", "quantity": 2000, "used_on": "2026-04-30" },
+  { "date": "2026-05-03", "type": "meter_read", "event_id": "a-gb-05-03", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-05-04", "type": "meter_read", "event_id": "a-gb-05-04", "service": "svc-a", "meter": "storage", "quantity": 1000 },
+  { "date": "2026-05-05", "type": "meter_read", "event_id": "a-gb-05-05", "service": "svc-a", "meter": "storage", "quantity": 1000 }
+ ],
+ "expected": [
+  {
+   "check": "invoice_total",
+   "invoice": "K1-L1-2026-04",
+   "value": "2227.50"
+  },
+  {
+   "check": "invoice_total",
+   "invoice": "K1-L2-2026-04",
+   "value": "24.00"
+  },
+  {
+   "check": "invoice_total",
+   "invoice": "K2-L1-2026-04",
+   "value": "3300.00"
+  },
+  {
+   "check": "account_balance",
+   "account": "AccountsReceivable",
+   "as_of": "2026-05-05",
+   "value": "5551.50"
+  },
+  {
+   "check": "account_balance",
+   "account": "UsageRevenue",
+   "as_of": "2026-05-05",
+   "value": "5551.50"
+  },
+  {
+   "check": "account_balance",
+   "account": "MarketplaceFees",
+   "as_of": "2026-05-05",
+   "value": "99.00"
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-04",
+   "value": 1
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-07",
+   "value": 1
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-42",
+   "value": 1
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-43",
+   "value": 2
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-44",
+   "value": 1
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-45",
+   "value": 2
+  }
+ ]
+}

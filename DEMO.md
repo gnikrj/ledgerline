@@ -11,9 +11,11 @@ Two versions: a **3-minute browser demo** in the console, and a **10-minute tech
 Open the console (`/app/` on the site, or the "Open the console" button on the landing page). It's a synthetic company, Northbeam Data, running on the real engine in the browser. The calendar is always the current month, and today is the real date.
 
 **1. The Overview (45 seconds).**
-> "This is an AR and billing desk for a SaaS and data company. Every number comes from the engine replaying a year of contracts, usage, invoices and payments. 22 of 22 controls held, and these are the potential defects they caught."
+> "This is an AR and billing desk for a SaaS and data company. Every number comes from the engine replaying a year of contracts, usage, invoices and payments. 26 of 26 controls held, and these are the potential defects they caught."
 
 Point at the KPI tiles and sparklines (open AR, DSO against an illustrative 45-day target, unapplied cash), then **Needs attention**: an AI match waiting for review, unapplied cash, an invoice past 30 days, a deduction and a credit hold.
+
+**Optional: Metering (60 seconds).** Go to **Metering**. Usage gets lost before billing ever sees it, and no customer complains about a low bill. Every reading ends in one of five places, and the total has to match what was received. Then work the list: request the missing usage, assign the stray service to Lumen, resend the record AWS rejected.
 
 **2. Work one item (60 seconds).** Go to **Cash application → AI review queue**. Approve the match.
 > "The AI proposed this match at 78% confidence. Policy says 90% or better and under $50K to apply on its own, so it came to a person. I approve it, and it's logged with who and why."
@@ -48,10 +50,10 @@ Prerequisite: Rust installed, repo cloned.
 ```
 cargo run --release -- run scenarios --out evidence
 ```
-> "27 SaaS and DaaS scenarios: subscriptions, usage tiers, minimum commits, prepaid credits that expire, an upgrade mid-term, data licenses vs data feeds, and consumption cloud billing: trials, plan changes mid-month, card thresholds and marketplace payouts. 167 expected results, matched to the cent."
+> "28 SaaS and DaaS scenarios: subscriptions, usage tiers, minimum commits, prepaid credits that expire, an upgrade mid-term, data licenses vs data feeds, and consumption cloud billing: trials, plan changes mid-month, card thresholds, marketplace payouts and metering. 179 expected results, matched to the cent."
 
 **2. The evidence pack (2 minutes).** Open `evidence/EVIDENCE.md`.
-- **Exceptions the controls caught**: 8 potential defects, each stopped before reaching the ledger.
+- **Exceptions the controls caught**: 21 potential defects, each stopped before reaching the ledger.
 - **Worked example**: invoice `K1-L1-2026-01` traced through journal entries #1, #3, #4, #7, #15 and #21.
   > "January and March both have 31 days, but earn $1,019.18 and $1,019.17. Revenue is a rounded running total, so the schedule always sums to exactly $12,000."
 

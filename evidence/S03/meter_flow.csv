@@ -1,0 +1,7 @@
+metric,stage,readings,quantity
+api_calls,received,4,3200000
+api_calls,duplicate,0,0
+api_calls,refused,0,0
+api_calls,held,0,0
+api_calls,invoiced,4,3200000
+api_calls,open,0,0

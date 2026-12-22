@@ -42,6 +42,10 @@ Two self-serve Basic customers pay by card. October: Quarry Lane runs 5,000 unit
 | C-39 Trial credits: no invoice, revenue or breakage | 0 | 0 | Pass | no trial credits |
 | C-40 Card dunning within the grace period | 2 | 1 | Pass | 2 failed charge(s): 1 collected on retry, 1 suspended after 14 days |
 | C-41 Plan changes are prospective | 0 | 0 | Pass | no plan changes |
+| C-42 Metering completeness, product to invoice | 112 | 0 | Pass | 112 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open |
+| C-43 Unbillable usage held, never dropped | 112 | 0 | Pass | every reading had a contract and a price |
+| C-44 Daily meters never go quiet unnoticed | 0 | 0 | Pass | no daily meters in this scenario |
+| C-45 Marketplace metering records accepted | 0 | 0 | Pass | no usage sent to a marketplace |
 
 ## Trial balance and balances at 2026-11-30
 

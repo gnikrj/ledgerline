@@ -1,0 +1,7 @@
+metric,stage,readings,quantity
+reports,received,2,15000
+reports,duplicate,0,0
+reports,refused,0,0
+reports,held,0,0
+reports,invoiced,2,15000
+reports,open,0,0

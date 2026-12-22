@@ -1,0 +1,4 @@
+invoice,contract,line,customer,source,invoice_date,due_date,billing_trigger,amount,prepaid_credit_applied,open_ar,open_deduction,credited,written_off,payer
+K1-L1-2026-04,K1,L1,C1,usage,2026-05-01,2026-05-31,2026-04-30,2227.50,0.00,2227.50,0.00,0.00,0.00,invoice
+K1-L2-2026-04,K1,L2,C1,usage,2026-05-01,2026-05-31,2026-04-30,24.00,0.00,24.00,0.00,0.00,0.00,invoice
+K2-L1-2026-04,K2,L1,C2,usage,2026-05-01,2026-05-31,2026-04-30,3300.00,0.00,3300.00,0.00,0.00,0.00,marketplace

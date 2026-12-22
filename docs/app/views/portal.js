@@ -28,16 +28,16 @@
     return ch ? { plan: ch.plan, pricing: ch.pricing } : { plan: line.plan || "", pricing: line.pricing };
   }
 
-  // cost per day for a month, in cents, from the customer's own usage events (flat and daily-average lines)
+  // cost per day for a month, in cents, from the readings billed to the customer (flat and daily-average lines)
   function dailyCost(M, id, month) {
     const days = new Array(daysIn(month)).fill(0);
     for (const k of contractsOf(M, id)) {
       for (const l of k.lines.filter((x) => x.kind === "usage")) {
-        for (const e of M.scenario.events.filter((x) => x.type === "usage" && x.contract === k.id && x.metric === l.metric && x.date.slice(0, 7) === month && x.date <= M.today)) {
-          const p = planOn(M, k, l, e.date).pricing;
+        for (const e of M.T.meter_readings.filter((x) => (x.stage === "open" || x.stage === "invoiced") && x.contract === k.id && x.metric === l.metric && x.used_on.slice(0, 7) === month)) {
+          const p = planOn(M, k, l, e.used_on).pricing;
           if (!p || !p.unit_price) continue;
           const dollars = p.type === "daily_average" ? (e.quantity * Number(p.unit_price)) / days.length : e.quantity * Number(p.unit_price);
-          days[Number(e.date.slice(8, 10)) - 1] += Math.round(dollars * 100);
+          days[Number(e.used_on.slice(8, 10)) - 1] += Math.round(dollars * 100);
         }
       }
     }

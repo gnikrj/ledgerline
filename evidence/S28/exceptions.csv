@@ -1,0 +1,10 @@
+date,kind,control,reference,detail
+2026-04-01,note,,,"K2: marketplace-billed, end-customer credit limit not applied"
+2026-04-05,control exception caught,C-04,a-cpu-04-05,duplicate usage event_id ignored
+2026-04-10,control exception caught,C-43,svc-c/compute,"reading held, not billed: service is not registered to a contract"
+2026-04-13,control exception caught,C-42,svc-a/compute,"product metered 10000 on 2026-04-12, billing received 6000: 4000 missing, worth 22.00"
+2026-04-18,control exception caught,C-44,svc-a/storage,daily meter reported nothing for 2026-04-17
+2026-04-23,control exception caught,C-45,K2/compute_minutes,"marketplace rejected the 2026-04-22 metering record of 20000, worth 110.00: customer id not recognized"
+2026-04-25,control exception caught,C-43,svc-a/vector_search,"reading held, not billed: meter has no price on the contract"
+2026-04-28,control exception caught,C-45,K2/compute_minutes,"marketplace rejected the 2026-04-27 metering record of 20000, worth 110.00: record arrived outside the submission window"
+2026-05-03,control exception caught,C-07,b-cpu-04-30b,usage dated in closed period 2026-04; booked to 2026-05

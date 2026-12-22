@@ -1,0 +1,4 @@
+event_id,service,meter,used_on,arrived,quantity,contract,metric,stage,invoice
+BM-0101,K2,queries,2026-01-15,2026-01-15,40000,K2,queries,invoiced,K2-L1-2026-01
+BM-0201,K2,queries,2026-02-14,2026-02-14,30000,K2,queries,invoiced,K2-L1-2026-02
+BM-0301,K2,queries,2026-03-16,2026-03-16,20000,K2,queries,invoiced,K2-L1-2026-03

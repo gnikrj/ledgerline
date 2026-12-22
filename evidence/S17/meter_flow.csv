@@ -1,0 +1,7 @@
+metric,stage,readings,quantity
+active_vehicles,received,4,540
+active_vehicles,duplicate,0,0
+active_vehicles,refused,0,0
+active_vehicles,held,0,0
+active_vehicles,invoiced,4,540
+active_vehicles,open,0,0

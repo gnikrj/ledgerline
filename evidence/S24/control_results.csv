@@ -21,3 +21,7 @@ C-38,S24,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S24,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S24,2,1,Pass,billing_events.csv,"2 failed charge(s): 1 collected on retry, 1 suspended after 14 days"
 C-41,S24,0,0,Pass,invoices.csv,no plan changes
+C-42,S24,112,0,Pass,meter_flow.csv,"112 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S24,112,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S24,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S24,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace

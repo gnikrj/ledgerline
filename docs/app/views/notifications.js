@@ -31,6 +31,12 @@
       add(e.date, "act", payout ? payout.customer : "", "Marketplace payout came in short", `${e.reference}. ${e.detail}`);
     });
 
+    // act: usage that would be lost between the product and the invoice
+    (T.meter_exceptions || []).filter((r) => r.status === "open").forEach((r) => {
+      const c = LL.meterOwner(M, r);
+      add(r.found, "act", c || "", `${LL.meterKind[r.kind]}: ${c ? who(c) : r.service}`, `${r.value ? money(r.value) + ". " : ""}${r.detail}`, "#/metering");
+    });
+
     // watch: card customers close to their payment threshold
     payg.forEach((r) => {
       if (r.suspended === "true") return;
@@ -76,7 +82,7 @@
         <span>${watch.length} to watch, ${info.length} for information.</span></div>`;
       return {
         title: "Notifications", work: true, sub: "What the billing team would be told today.",
-        body: status + group(M, "Needs action", "Failed charges, suspensions and short payouts.", act) + group(M, "Watch", "Close to a threshold or an alert line.", watch) + group(M, "For information", "Invoices, plan changes and early alerts.", info),
+        body: status + group(M, "Needs action", "Failed charges, suspensions, short payouts and usage that has not reached billing.", act) + group(M, "Watch", "Close to a threshold or an alert line.", watch) + group(M, "For information", "Invoices, plan changes and early alerts.", info),
       };
     },
   };

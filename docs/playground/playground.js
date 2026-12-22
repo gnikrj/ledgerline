@@ -21,6 +21,8 @@
     "C-15": "AI policy change approved", "C-16": "AI accuracy monitored", "C-17": "AI reviewer ≠ policy changer",
     "C-37": "Card thresholds invoiced", "C-38": "Marketplace payouts reconciled", "C-39": "Trial credits earn no revenue",
     "C-40": "Failed card charges followed up", "C-41": "Plan changes apply going forward",
+    "C-42": "Metering complete, product to invoice", "C-43": "Unbillable usage held, not dropped",
+    "C-44": "Quiet meters noticed", "C-45": "Marketplace metering records accepted",
   };
 
   // ---- the "break something" moves ------------------------------------------------------
@@ -39,6 +41,16 @@
     return null;
   };
   const lastDay = (period) => { const [y, m] = period.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+
+  // a meter that must report every day and has enough readings to take some away
+  const dailyMeter = (s) => { const m = (s.meters || []).find((x) => x.daily && evs(s).filter((e) => e.type === "meter_read" && e.meter === x.meter).length > 10); return m && m.meter; };
+  // the first usage billed through a cloud marketplace
+  const marketplaceUsage = (s) => {
+    const ids = (s.customers || []).filter((c) => c.payment_method === "marketplace").map((c) => c.id);
+    const ks = (s.contracts || []).filter((k) => ids.includes(k.customer)).map((k) => k.id);
+    const svcs = (s.services || []).filter((x) => ks.includes(x.contract)).map((x) => x.service);
+    return evs(s).find((e) => (e.type === "usage" && ks.includes(e.contract)) || (e.type === "meter_read" && svcs.includes(e.service)));
+  };
 
   const BREAKS = [
     { id: "dupPayment", label: "Send a bank line twice", expect: "C-05 should reject the duplicate.",
@@ -87,6 +99,34 @@
         const ci = s.events.findIndex((e) => e.type === "close_period" && e.date === t.date);
         s.events.splice(ci + 1, 0, { date: t.date, type: "charge_failed", invoice: t.invoice });
         s.as_of = addDays(s.as_of > t.date ? s.as_of : t.date, 21);
+      } },
+    { id: "loseUsage", label: "Lose a day of usage on the way to billing", expect: "C-42 should compare billing with the product's own total and say what is missing.",
+      can: (s) => evs(s).some((e) => e.type === "usage"),
+      apply: (s) => {
+        const u = s.events.find((e) => e.type === "usage"), same = (e) => e.type === "usage" && e.contract === u.contract && e.metric === u.metric && e.date === u.date;
+        const total = s.events.filter(same).reduce((a, e) => a + e.quantity, 0), i = s.events.indexOf(u);
+        s.events[i] = { date: u.date, type: "source_total", service: u.contract, meter: u.metric, used_on: u.date, quantity: total };
+        s.events = s.events.filter((e) => !same(e));
+      } },
+    { id: "strayService", label: "Start a service nobody tied to a contract", expect: "C-43 should hold its usage: not billed, not dropped.",
+      can: (s) => evs(s).some((e) => e.type === "usage" || e.type === "meter_read"),
+      apply: (s) => {
+        const i = s.events.findIndex((e) => e.type === "usage" || e.type === "meter_read"), u = s.events[i];
+        s.events.splice(i + 1, 0, { date: u.date, type: "meter_read", event_id: "STRAY-PLAYGROUND", service: "svc-unregistered", meter: u.meter || u.metric, quantity: u.quantity });
+      } },
+    { id: "quietMeter", label: "Take a storage meter offline for two days", expect: "C-44 should notice the silence. Storage is billed every day, so no reading means a broken meter.",
+      can: (s) => !!dailyMeter(s),
+      apply: (s) => {
+        const m = dailyMeter(s), reads = s.events.filter((e) => e.type === "meter_read" && e.meter === m), days = reads.slice(7, 9).map((e) => e.date);
+        s.events = s.events.filter((e) => !(e.type === "meter_read" && e.meter === m && days.includes(e.date)));
+      } },
+    { id: "rejectRecord", label: "Have the marketplace reject a usage record", expect: "C-45 should flag it with its value: the marketplace won't pay for usage it never accepted.",
+      can: (s) => !!marketplaceUsage(s),
+      apply: (s) => {
+        const u = marketplaceUsage(s), i = s.events.indexOf(u);
+        const k = u.contract || s.services.find((x) => x.service === u.service).contract;
+        const metric = u.metric || s.meters.find((m) => m.meter === u.meter).metric;
+        s.events.splice(i + 1, 0, { date: u.date, type: "metering_rejected", contract: k, metric, used_on: u.date, reason: "customer id not recognized (playground)" });
       } },
   ];
 
@@ -209,7 +249,7 @@
     const sel = $("pg-scenario");
     sel.innerHTML = DATA.scenarios.map((s, i) => `<option value="${i}">${esc(s.id)} · ${esc(s.title)}</option>`).join("");
     try {
-      const resp = await fetch("playground/ledgerline.wasm?v=3");
+      const resp = await fetch("playground/ledgerline.wasm?v=4");
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const { instance } = await WebAssembly.instantiate(await resp.arrayBuffer(), {});
       w = instance.exports;

@@ -1,0 +1,5 @@
+event_id,service,meter,used_on,arrived,quantity,contract,metric,stage,invoice
+U1,K1,api_calls,2026-01-12,2026-01-12,1200000,K1,api_calls,invoiced,K1-L1-2026-01
+U2,K1,api_calls,2026-01-26,2026-01-26,800000,K1,api_calls,invoiced,K1-L1-2026-01
+U3,K1,api_calls,2026-02-09,2026-02-09,700000,K1,api_calls,invoiced,K1-L1-2026-02
+U4,K1,api_calls,2026-02-23,2026-02-23,500000,K1,api_calls,invoiced,K1-L1-2026-02

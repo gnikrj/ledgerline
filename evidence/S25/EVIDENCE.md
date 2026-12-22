@@ -47,6 +47,10 @@ A customer buys a 24,000.00 annual commit through AWS Marketplace (fee 3%). The 
 | C-39 Trial credits: no invoice, revenue or breakage | 0 | 0 | Pass | no trial credits |
 | C-40 Card dunning within the grace period | 0 | 0 | Pass | no failed card charges |
 | C-41 Plan changes are prospective | 0 | 0 | Pass | no plan changes |
+| C-42 Metering completeness, product to invoice | 240 | 0 | Pass | 240 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open |
+| C-43 Unbillable usage held, never dropped | 240 | 0 | Pass | every reading had a contract and a price |
+| C-44 Daily meters never go quiet unnoticed | 0 | 0 | Pass | no daily meters in this scenario |
+| C-45 Marketplace metering records accepted | 240 | 0 | Pass | 240 daily record(s) sent; 0 rejection(s) flagged, 0 not yet accepted |
 
 ## Trial balance and balances at 2026-05-05
 

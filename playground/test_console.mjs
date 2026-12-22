@@ -36,15 +36,18 @@ const caught = (r, control) => r.M.caught.filter((e) => e.control === control);
 // The baseline catches: one C-01 credit hold (K8) and one C-13 per suggestion the gate routed to review.
 // History has a few routed suggestions that people already decided; nothing else may be caught.
 // seeded catches: the K8 credit hold (C-01), one C-13 route per AI review, and Kestrel's short AWS payout (C-38)
-const onlyBaselineCatches = (M) => M.caught.length === 2 + M.ai.filter((r) => r.gate_decision === "review").length &&
-  M.caught.filter((e) => e.control === "C-01").length === 1 && M.caught.filter((e) => e.control === "C-38").length === 1 &&
-  M.caught.filter((e) => e.control === "C-13").length === M.caught.length - 2;
+// plus one of each metering problem seeded for the Metering page: a replayed reading (C-04), usage missing
+// against the product's total (C-42), a service with no contract (C-43), a rejected marketplace record (C-45)
+const SEEDED = ["C-01", "C-38", "C-04", "C-42", "C-43", "C-45"];
+const onlyBaselineCatches = (M) => M.caught.length === SEEDED.length + M.ai.filter((r) => r.gate_decision === "review").length &&
+  SEEDED.every((c) => M.caught.filter((e) => e.control === c).length === 1) &&
+  M.caught.filter((e) => e.control === "C-13").length === M.caught.length - SEEDED.length;
 
 // ---- baseline: the seeded company ----
 const base = play("Baseline: Northbeam Data on " + TODAY, []);
 {
   const { M, out } = base;
-  check("22 controls, all held", out.summary.controls_total === 22 && out.summary.controls_failed === 0);
+  check("26 controls, all held", out.summary.controls_total === 26 && out.summary.controls_failed === 0);
   check("a year of history: 12 closed months (Mar 2025 to Feb 2026), March 2026 open", M.months.length === 13 && M.months[0].month === "2025-03" && M.months.slice(0, 12).every((m) => m.status === "closed") && M.months[12].status === "open", M.months.map((m) => m.status).join());
   check("an invoice is more than 30 days past due", M.pastDue.some((r) => Number(r.days_past_due) > 30), JSON.stringify(M.pastDue.map((r) => r.days_past_due)));
   check("a short-pay with a reason sits in deductions", M.T.invoices.some((i) => A.cents(i.open_deduction) > 0) && M.T.exceptions.some((e) => /short-pay/.test(e.detail) && /Credit for the Feb 12 outage/.test(e.detail)));
@@ -57,7 +60,7 @@ const base = play("Baseline: Northbeam Data on " + TODAY, []);
   check("DSO from the invoices table matches the engine's own DSO", Math.abs(M.dso - Number(out.summary.dso)) < 0.051, `${M.dso} vs ${out.summary.dso}`);
   check("open AR equals the ledger's AccountsReceivable", M.openAR === M.gl("AccountsReceivable"), `${M.openAR} vs ${M.gl("AccountsReceivable")}`);
   check("unapplied cash equals the ledger's UnappliedCash", M.unapplied === -M.gl("UnappliedCash"));
-  check("bad inputs caught = the C-01 hold, the short AWS payout, and one C-13 route per AI review", onlyBaselineCatches(M), M.caught.map((e) => e.control).join());
+  check("bad inputs caught = one of each seeded problem, and one C-13 route per AI review", onlyBaselineCatches(M), M.caught.map((e) => e.control).join());
   check("payments table has a row for every payment", M.payments.length === D.company.events.filter((e) => e.type === "payment").length, String(M.payments.length));
   check("contracts table has a row for every contract (15)", M.T.contracts.length === 15 && D.company.contracts.length === 15);
   check("usage billing: a threshold invoice, a failed charge collected on retry, a trial and a plan change", ["threshold invoice", "charge failed", "card charged on retry", "plan change"].every((x) => M.T.billing_events.some((e) => e.event === x)) && M.T.promo_ledger.length > 0);
@@ -116,7 +119,7 @@ const u1 = A.ev.usage(TODAY, { event_id: "UI-0001", contract: "K3", metric: "api
 }
 {
   const r = play("Send the same usage event again", [u1, JSON.parse(JSON.stringify(u1))]);
-  check("C-04 ignored the duplicate", caught(r, "C-04").length === 1);
+  check("C-04 ignored the duplicate", caught(r, "C-04").length === caught(base, "C-04").length + 1);
 }
 {
   const r = play("Usage dated in a closed month (end of February)", [A.ev.usage("2026-02-28", { event_id: "UI-0002", contract: "K3", metric: "api_calls", quantity: 5000 })]);
@@ -204,7 +207,7 @@ for (const [n, k] of SAMPLES) {
     A.cents((M.invById["K3-L1-" + A.shiftMonth("2026-02", n)] || {}).open_ar) > 0,
     `unapplied ${M.unappliedPayments.length}, pending ${M.aiPending.length}, pastDue>30 ${old}`);
   check(tag + ": DSO in [30, 55]", dso >= 30 && dso <= 55, String(dso));
-  check(tag + ": no new bad inputs (only the seeded C-01, C-13 and C-38)", onlyBaselineCatches(M), String(M.caught.length));
+  check(tag + ": no new bad inputs (only the seeded ones)", onlyBaselineCatches(M), String(M.caught.length));
 }
 
 // ---- a year of trends: replay every month-end, the way the Analytics charts do ----
@@ -255,6 +258,29 @@ for (const [n, k] of SAMPLES) {
     check("credit pools come from the engine: Kestrel's commitment is used up", k14 && k14.remaining === "0.00" && k14.funded === "24000.00");
     check("describeEvent names the setting", /spend alert at \$500\.00/.test(A.describeEvent({ type: "set_spend_alert", customer: "CU-11", amount: "500.00" }, r.M)));
   }
+}
+
+// ---- metering page: each fix button appends one event and clears its row ----
+{
+  const rowOf = (M, kind) => M.T.meter_exceptions.find((r) => r.kind === kind);
+  const adds = (M) => { const by = {}; for (const r of M.T.meter_flow) (by[r.metric] = by[r.metric] || {})[r.stage] = Number(r.quantity); return Object.values(by).every((b) => b.received === b.duplicate + b.refused + b.held + b.invoiced + b.open); };
+  const gap = rowOf(base.M, "gap"), held = rowOf(base.M, "held"), mkt = rowOf(base.M, "marketplace");
+  check("metering: three problems open in the demo", [gap, held, mkt].every((r) => r && r.status === "open"), JSON.stringify(base.M.T.meter_exceptions));
+  check("metering: the waterfall adds up for every meter", adds(base.M));
+  check("metering: every reading has one row of lineage", base.M.T.meter_readings.length === D.company.events.filter((e) => (e.type === "usage" || e.type === "meter_read") && e.date <= TODAY).length);
+  check("metering: missing usage is valued at the plan price", gap.value === (Number(gap.quantity) * 0.007).toFixed(2), gap.value);
+
+  const g = play("Metering: request the missing usage", [A.ev.meterRead(TODAY, { event_id: "RE-1", service: gap.service, meter: gap.meter, quantity: Number(gap.quantity), used_on: gap.usage_date })]);
+  check("the gap cleared and nothing new is held", rowOf(g.M, "gap").status === "cleared" && g.M.T.meter_exceptions.length === base.M.T.meter_exceptions.length);
+  check("late usage went to the open month (C-07)", caught(g, "C-07").length === 1);
+
+  const h = play("Metering: assign the stray service to Lumen", [A.ev.registerService(TODAY, { service: held.service, contract: "K15" })]);
+  check("held readings are released", rowOf(h.M, "held").status === "cleared" && h.M.T.meter_readings.filter((r) => r.service === held.service).every((r) => r.contract === "K15" && r.stage === "open"));
+  check("Lumen's uninvoiced usage rises by 36,000 x 0.0055 = 198.00", A.cents(h.M.T.payg.find((x) => x.customer === "CU-11").uninvoiced) - A.cents(base.M.T.payg.find((x) => x.customer === "CU-11").uninvoiced) === 19800);
+
+  const m = play("Metering: fix and resend the marketplace record", [A.ev.meteringAccepted(TODAY, { contract: mkt.service, metric: mkt.meter, used_on: mkt.usage_date })]);
+  check("the marketplace accepted it", rowOf(m.M, "marketplace").status === "cleared" && m.M.T.marketplace_metering.every((r) => r.status === "accepted"));
+  check("all three describe themselves in the event log", ["meter_read", "register_service", "metering_accepted", "metering_rejected", "source_total"].every((t) => A.describeEvent({ type: t, quantity: 1, service: "s", contract: "K1", metric: "m", used_on: "2026-01-01" }, base.M) !== t));
 }
 
 // ---- money validation helper ----

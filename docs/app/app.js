@@ -197,7 +197,7 @@
 
   // ---- routing ----------------------------------------------------------------------------------------------------
   const NAV = [
-    ["overview", "Overview", "g o"], ["customers", "Customers", "g c"], ["contracts", "Contracts", "g t"], ["invoices", "Invoices and aging", "g i"], ["billing", "Usage billing", "g b"], ["notifications", "Notifications", "g n"],
+    ["overview", "Overview", "g o"], ["customers", "Customers", "g c"], ["contracts", "Contracts", "g t"], ["invoices", "Invoices and aging", "g i"], ["metering", "Metering", "g u"], ["billing", "Usage billing", "g b"], ["notifications", "Notifications", "g n"],
     ["cash", "Cash application", "g a"], ["collections", "Collections", "g l"], ["revenue", "Revenue", "g r"], ["analytics", "Analytics", "g y"], ["close", "Close", "g m"],
     ["controls", "Controls", "g k"], ["events", "Event log", "g e"],
   ];
@@ -205,7 +205,7 @@
   // the red eyebrow over each page title: what the page is for, in a few words
   const EYEBROW = {
     overview: "Order to cash, today", customers: "Who owes what", contracts: "What was sold", invoices: "Billed and owed",
-    billing: "Consumption billing", notifications: "For the billing team", cash: "Cash in", collections: "Getting paid",
+    metering: "Product to invoice", billing: "Consumption billing", notifications: "For the billing team", cash: "Cash in", collections: "Getting paid",
     revenue: "ASC 606, posted daily", analytics: "Cash cycle", close: "Month end", controls: "SOX controls",
     events: "Every input, in order", portal: "Customer view", about: "About this demo", feedback: "Ideas welcome",
   };
@@ -237,6 +237,7 @@
   function renderSidebar(route) {
     const M = LL.M;
     const counts = {
+      metering: (M.T.meter_exceptions || []).filter((r) => r.status === "open").length,
       cash: M.unappliedPayments.length + M.aiPending.length,
       collections: M.pastDue.filter((r) => Number(r.days_past_due) > 30).length,
       close: M.months.filter((m) => m.pastEnd).length,
@@ -409,7 +410,7 @@
     if (["input", "select", "textarea"].includes(tag) || e.ctrlKey || e.metaKey || e.altKey || $("#palette")) return;
     if (gPending) {
       gPending = false; clearTimeout(gTimer);
-      const map = { o: "overview", c: "customers", t: "contracts", i: "invoices", a: "cash", l: "collections", r: "revenue", y: "analytics", m: "close", k: "controls", e: "events", n: "notifications", b: "billing" };
+      const map = { o: "overview", c: "customers", t: "contracts", i: "invoices", a: "cash", l: "collections", r: "revenue", y: "analytics", m: "close", k: "controls", e: "events", n: "notifications", b: "billing", u: "metering" };
       if (map[e.key]) { e.preventDefault(); LL.go(map[e.key]); }
       return;
     }

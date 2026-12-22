@@ -1,0 +1,7 @@
+metric,stage,readings,quantity
+gb_processed,received,3,1000000
+gb_processed,duplicate,0,0
+gb_processed,refused,0,0
+gb_processed,held,0,0
+gb_processed,invoiced,3,1000000
+gb_processed,open,0,0

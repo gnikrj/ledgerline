@@ -12,6 +12,7 @@ use crate::metrics::{Clocks, Stage};
 use crate::money::Money;
 use crate::revenue::{self, CreditPool, Obligation};
 use crate::scenario::{Decision, Event, EventKind, LineKind, MarketplaceDef, Outcome, PaymentMethod, Pricing, Scenario};
+use crate::metering::{Hold, HoldReason, Metering, ReadState, Reading, Silence, SourceTotal, Submission};
 use crate::usage::{self, UsageMeter, UsagePeriod, UsageRecord};
 use chrono::NaiveDate;
 use rust_decimal::Decimal;
@@ -309,6 +310,7 @@ pub struct Run {
     /// Card customers against their payment thresholds at the as-of date.
     pub payg: Vec<PaygRow>,
     pub credit_pools: Vec<CreditPoolRow>,
+    pub metering: Metering,
 }
 
 pub struct RollRow {
@@ -424,6 +426,10 @@ struct Engine<'a> {
     held: BTreeMap<String, Contract<Draft>>,
     feed: BankFeed,
     meter: UsageMeter,
+    /// meter -> (billing metric, reports daily)
+    catalog: BTreeMap<String, (String, bool)>,
+    /// service -> contract
+    registry: BTreeMap<String, String>,
     replay: ReplaySuggester,
     pending: Vec<PendingReview>,
     provision_tracked: BTreeSet<String>,
@@ -504,6 +510,7 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         suspended: BTreeMap::new(),
         payg: vec![],
         credit_pools: vec![],
+        metering: Metering::default(),
     };
     let mut e = Engine {
         sc,
@@ -513,6 +520,8 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         held: BTreeMap::new(),
         feed: BankFeed::new(),
         meter: UsageMeter::default(),
+        catalog: sc.meters.iter().map(|m| (m.meter.clone(), (m.metric.clone(), m.daily))).collect(),
+        registry: sc.services.iter().map(|s| (s.service.clone(), s.contract.clone())).collect(),
         replay,
         pending: vec![],
         provision_tracked,
@@ -576,6 +585,11 @@ impl Engine<'_> {
             }
             for (p, remaining) in cs.pools.iter().zip(left) {
                 self.run.credit_pools.push(CreditPoolRow { contract: id.clone(), line: p.line.clone(), promo: p.promo, funded: p.funded, remaining, expires: p.expires, expired: p.expired });
+            }
+        }
+        for (id, cs) in &self.cstates {
+            for u in cs.periods.values().flat_map(|p| p.records()) {
+                *self.run.metering.open_qty.entry((id.clone(), u.metric.clone())).or_default() += u.quantity;
             }
         }
         for id in self.cstates.keys() {
@@ -813,6 +827,12 @@ impl Engine<'_> {
         match &ev.kind {
             EventKind::Provision { contract } => self.on_provision(d, contract),
             EventKind::Usage { event_id, contract, metric, quantity } => self.on_usage(d, event_id, contract, metric, *quantity),
+            EventKind::MeterRead { event_id, service, meter, quantity, used_on } => self.on_meter_read(d, event_id, service, meter, *quantity, used_on.unwrap_or(d)),
+            EventKind::SourceTotal { service, meter, used_on, quantity } => self.on_source_total(d, service, meter, *used_on, *quantity),
+            EventKind::RegisterService { service, contract } => self.on_register_service(d, service, contract),
+            EventKind::MapMeter { meter, metric } => self.on_map_meter(d, meter, metric),
+            EventKind::MeteringRejected { contract, metric, used_on, reason } => self.on_metering_rejected(d, contract, metric, *used_on, reason),
+            EventKind::MeteringAccepted { contract, metric, used_on } => self.on_metering_accepted(d, contract, metric, *used_on),
             EventKind::ClosePeriod { period } => self.on_close_period(d, period),
             EventKind::ServicesComplete { contract, line } => self.on_services_complete(d, contract, line),
             EventKind::DeliverData { contract, line } => self.on_deliver_data(d, contract, line),
@@ -886,29 +906,108 @@ impl Engine<'_> {
         }
     }
 
+    /// Usage already totalled by contract. It goes through the same intake as raw readings.
     fn on_usage(&mut self, d: NaiveDate, event_id: &str, contract: &str, metric: &str, quantity: u64) {
-        if !self.require_active(d, contract, &format!("usage {event_id}")) {
+        self.intake(Reading {
+            event_id: event_id.into(),
+            service: contract.into(),
+            meter: metric.into(),
+            used_on: d,
+            arrived: d,
+            quantity,
+            contract: Some(contract.into()),
+            metric: Some(metric.into()),
+            state: ReadState::Booked,
+            to_marketplace: false,
+        });
+    }
+
+    fn on_meter_read(&mut self, d: NaiveDate, event_id: &str, service: &str, meter: &str, quantity: u64, used_on: NaiveDate) {
+        if used_on > d {
+            self.skip(d, format!("reading {event_id} ignored: used_on {used_on} is after it arrived"));
             return;
         }
-        let customer = self.cstates[contract].contract.customer().to_string();
-        if self.run.suspended.contains_key(&customer) {
-            self.skip(d, format!("usage {event_id} skipped: {customer} is suspended for non-payment"));
+        self.intake(Reading {
+            event_id: event_id.into(),
+            service: service.into(),
+            meter: meter.into(),
+            used_on,
+            arrived: d,
+            quantity,
+            // readings re-sent for usage that was totalled by contract name the contract itself
+            contract: self.registry.get(service).cloned().or_else(|| self.cstates.contains_key(service).then(|| service.to_string())),
+            metric: self.catalog.get(meter).map(|m| m.0.clone()).or_else(|| self.cstates.contains_key(service).then(|| meter.to_string())),
+            state: ReadState::Booked,
+            to_marketplace: false,
+        });
+    }
+
+    /// Every reading enters here and leaves with exactly one state (C-42).
+    fn intake(&mut self, mut r: Reading) {
+        let d = r.arrived;
+        if let Some(why) = self.refusal(d, &r) {
+            self.skip(d, why);
+            r.state = ReadState::Refused;
+            self.run.metering.readings.push(r);
             return;
-        }
-        if self.run.plan_changes.iter().any(|p| p.contract == contract && p.effective > d) {
-            self.skip(d, format!("usage {event_id} dated before a plan change arrived late; rated in the open segment at the current plan"));
         }
         self.run.usage_events_seen += 1;
-        if !self.meter.accept(event_id) {
-            self.except(d, "C-04", event_id, "duplicate usage event_id ignored");
+        if !self.meter.accept(&r.event_id) {
+            self.except(d, "C-04", &r.event_id, "duplicate usage event_id ignored");
+            r.state = ReadState::Duplicate;
+            self.run.metering.readings.push(r);
             return;
         }
-        let known = self.cstates[contract].contract.lines().iter().any(|l| l.metric.as_deref() == Some(metric));
-        if !known {
-            self.skip(d, format!("usage {event_id}: no line on {contract} meters {metric}"));
+        self.place(d, &mut r);
+        let (service, meter, day) = (r.service.clone(), r.meter.clone(), r.used_on);
+        self.run.metering.readings.push(r);
+        self.note_arrival(d, &service, &meter, day);
+    }
+
+    /// A reading for a contract that isn't active, or a customer suspended for non-payment.
+    fn refusal(&self, _d: NaiveDate, r: &Reading) -> Option<String> {
+        let contract = r.contract.as_deref()?;
+        let id = &r.event_id;
+        let Some(cs) = self.cstates.get(contract) else {
+            let why = if self.held.contains_key(contract) { "contract is on credit hold" } else { "contract is not active" };
+            return Some(format!("usage {id} for {contract} skipped: {why}"));
+        };
+        let customer = cs.contract.customer();
+        self.run.suspended.contains_key(customer).then(|| format!("usage {id} skipped: {customer} is suspended for non-payment"))
+    }
+
+    /// Book a reading to its contract's open period, or hold it with a reason (C-43).
+    fn place(&mut self, d: NaiveDate, r: &mut Reading) {
+        let hold = match (&r.contract, &r.metric) {
+            (None, _) => Some(HoldReason::NoContract),
+            (_, None) => Some(HoldReason::NoPrice),
+            (Some(k), Some(m)) => match self.cstates.get(k) {
+                None => Some(HoldReason::NoContract),
+                Some(cs) if !cs.contract.lines().iter().any(|l| l.metric.as_deref() == Some(m)) => Some(HoldReason::NoPrice),
+                // usage sent by contract id is already attributed; the term test is for raw readings
+                Some(cs) if r.service != *k && (r.used_on < cs.contract.start() || r.used_on > cs.contract.end()) => Some(HoldReason::OutsideTerm),
+                Some(_) => None,
+            },
+        };
+        if let Some(reason) = hold {
+            r.state = ReadState::Held(reason);
+            if !self.run.metering.holds.iter().any(|h| h.service == r.service && h.meter == r.meter && h.reason == reason) {
+                self.except(d, "C-43", format!("{}/{}", r.service, r.meter), format!("reading held, not billed: {}", reason.text()));
+                self.run.metering.holds.push(Hold { service: r.service.clone(), meter: r.meter.clone(), reason, since: d });
+            }
             return;
         }
-        let natural = usage::period_of(d);
+        let (contract, metric) = (r.contract.clone().unwrap_or_default(), r.metric.clone().unwrap_or_default());
+        r.state = ReadState::Booked;
+        r.to_marketplace = self.book(d, &r.event_id, &contract, &metric, r.quantity, r.used_on);
+    }
+
+    /// Put priced usage in the open period for its date. Returns true if it was also sent to a marketplace.
+    fn book(&mut self, d: NaiveDate, event_id: &str, contract: &str, metric: &str, quantity: u64, used_on: NaiveDate) -> bool {
+        if self.run.plan_changes.iter().any(|p| p.contract == contract && p.effective > used_on) {
+            self.skip(d, format!("usage {event_id} dated before a plan change arrived late; rated in the open segment at the current plan"));
+        }
+        let natural = usage::period_of(used_on);
         let mut booked = natural.clone();
         while self.run.closed.iter().any(|p| p.label == booked) {
             booked = usage::next_period(&booked).expect("valid period label");
@@ -921,7 +1020,7 @@ impl Engine<'_> {
         self.run.usage_log.push(UsageLog {
             event_id: event_id.into(),
             contract: contract.into(),
-            date: d,
+            date: used_on,
             booked_period: booked.clone(),
             quantity,
             cutoff,
@@ -931,7 +1030,205 @@ impl Engine<'_> {
             cs.periods
                 .entry(booked.clone())
                 .or_insert_with(|| UsagePeriod::new(contract, booked))
-                .add(UsageRecord { event_id: event_id.into(), date: d, metric: metric.into(), quantity });
+                .add(UsageRecord { event_id: event_id.into(), date: used_on, metric: metric.into(), quantity });
+        }
+        let customer = self.cstates[contract].contract.customer().to_string();
+        let marketplace = self.method(&customer) == PaymentMethod::Marketplace;
+        if marketplace {
+            self.submit(contract, metric, used_on, quantity);
+        }
+        marketplace
+    }
+
+    // ---- metering controls (section 15) ----
+
+    fn submit(&mut self, contract: &str, metric: &str, day: NaiveDate, quantity: u64) {
+        let key = (contract.to_string(), metric.to_string(), day);
+        self.run.metering.submissions.entry(key).or_insert(Submission { quantity: 0, rejected: None, accepted_again: None, value: None }).quantity += quantity;
+    }
+
+    /// A switch to a marketplace sends it the usage not invoiced yet (section 14.4).
+    fn submit_open(&mut self, customer: &str) {
+        let ids = self.contracts_of(customer);
+        let mut send = vec![];
+        let m = &mut self.run.metering;
+        for r in m.readings.iter_mut().filter(|r| r.state == ReadState::Booked && !r.to_marketplace && !m.billed_on.contains_key(&r.event_id)) {
+            if let (Some(k), Some(metric)) = (&r.contract, &r.metric)
+                && ids.contains(k)
+            {
+                r.to_marketplace = true;
+                send.push((k.clone(), metric.clone(), r.used_on, r.quantity));
+            }
+        }
+        for (k, metric, day, q) in send {
+            self.submit(&k, &metric, day, q);
+        }
+    }
+
+    /// Value of a quantity at the line's current price, where one unit has one price (flat, daily average).
+    fn value_of(&self, contract: &str, metric: &str, quantity: u64, day: NaiveDate) -> Option<Money> {
+        let cs = self.cstates.get(contract)?;
+        let l = cs.contract.lines().iter().find(|l| l.metric.as_deref() == Some(metric))?;
+        let p = cs.pricing.get(&l.id).or(l.pricing.as_ref())?;
+        matches!(p, Pricing::Flat { .. } | Pricing::DailyAverage { .. })
+            .then(|| usage::rate_quantities(p, quantity, quantity, usage::month_days(&usage::period_of(day))))
+    }
+
+    /// The contract and metric a product meter bills to, once mapped.
+    fn target(&self, service: &str, meter: &str) -> Option<(String, String)> {
+        if let Some(k) = self.registry.get(service) {
+            return Some((k.clone(), self.catalog.get(meter)?.0.clone()));
+        }
+        self.cstates.contains_key(service).then(|| (service.to_string(), meter.to_string()))
+    }
+
+    /// Update the completeness and silence checks for one service, meter and day.
+    fn note_arrival(&mut self, d: NaiveDate, service: &str, meter: &str, day: NaiveDate) {
+        if let Some(i) = self.run.metering.totals.iter().position(|t| t.service == service && t.meter == meter && t.used_on == day) {
+            self.run.metering.totals[i].received = self.run.metering.received(service, meter, day);
+            self.check_total(d, i);
+        }
+        if self.catalog.get(meter).is_some_and(|m| m.1) {
+            let key = (service.to_string(), meter.to_string());
+            let seen = self.run.metering.days_seen.entry(key.clone()).or_default();
+            seen.insert(day);
+            let seen = seen.clone();
+            for s in self.run.metering.silences.iter_mut().filter(|s| s.cleared.is_none() && s.service == key.0 && s.meter == key.1) {
+                if s.from.iter_days().take_while(|x| *x <= s.to).all(|x| seen.contains(&x)) {
+                    s.cleared = Some(d);
+                }
+            }
+        }
+    }
+
+    fn check_total(&mut self, d: NaiveDate, i: usize) {
+        let t = self.run.metering.totals[i].clone();
+        let gap = i128::from(t.reported) - i128::from(t.received);
+        if gap == 0 {
+            if t.flagged.is_some() && t.cleared.is_none() {
+                self.run.metering.totals[i].cleared = Some(d);
+            }
+            return;
+        }
+        if t.flagged.is_some() && t.cleared.is_none() {
+            return;
+        }
+        let size = u64::try_from(gap.unsigned_abs()).unwrap_or(u64::MAX);
+        let value = self.target(&t.service, &t.meter).and_then(|(k, m)| self.value_of(&k, &m, size, t.used_on));
+        let worth = value.map(|v| format!(", worth {v}")).unwrap_or_default();
+        let what = if gap > 0 { format!("{size} missing") } else { format!("{size} too many") };
+        self.except(d, "C-42", format!("{}/{}", t.service, t.meter), format!("product metered {} on {}, billing received {}: {what}{worth}", t.reported, t.used_on, t.received));
+        let row = &mut self.run.metering.totals[i];
+        (row.flagged, row.cleared, row.value, row.first_gap) = (Some(d), None, value, gap);
+    }
+
+    fn on_source_total(&mut self, d: NaiveDate, service: &str, meter: &str, used_on: NaiveDate, quantity: u64) {
+        let received = self.run.metering.received(service, meter, used_on);
+        let at = self.run.metering.totals.iter().position(|t| t.service == service && t.meter == meter && t.used_on == used_on);
+        let i = match at {
+            Some(i) => {
+                // a restated product total replaces the earlier one
+                self.run.metering.totals[i].reported = quantity;
+                i
+            }
+            None => {
+                self.run.metering.totals.push(SourceTotal {
+                    service: service.into(),
+                    meter: meter.into(),
+                    used_on,
+                    reported: quantity,
+                    received,
+                    flagged: None,
+                    cleared: None,
+                    value: None,
+                    first_gap: 0,
+                });
+                self.run.metering.totals.len() - 1
+            }
+        };
+        self.check_total(d, i);
+    }
+
+    fn on_register_service(&mut self, d: NaiveDate, service: &str, contract: &str) {
+        if !self.require_active(d, contract, &format!("register_service {service}")) {
+            return;
+        }
+        if let Some(now) = self.registry.get(service) {
+            self.skip(d, format!("register_service {service} ignored: already registered to {now}"));
+            return;
+        }
+        self.registry.insert(service.into(), contract.into());
+        self.release_held(d);
+    }
+
+    fn on_map_meter(&mut self, d: NaiveDate, meter: &str, metric: &str) {
+        self.catalog.entry(meter.into()).or_insert((metric.into(), false));
+        self.release_held(d);
+    }
+
+    /// Try every held reading again. Usage keeps its own date, so a closed month goes through C-07.
+    fn release_held(&mut self, d: NaiveDate) {
+        let mut readings = std::mem::take(&mut self.run.metering.readings);
+        for r in readings.iter_mut().filter(|r| matches!(r.state, ReadState::Held(_))) {
+            if r.contract.is_none() {
+                r.contract = self.registry.get(&r.service).cloned();
+            }
+            if r.metric.is_none() {
+                r.metric = self.catalog.get(&r.meter).map(|m| m.0.clone());
+            }
+            if let Some(why) = self.refusal(d, r) {
+                self.skip(d, why);
+                r.state = ReadState::Refused;
+                continue;
+            }
+            self.place(d, r);
+        }
+        self.run.metering.readings = readings;
+    }
+
+    fn on_metering_rejected(&mut self, d: NaiveDate, contract: &str, metric: &str, used_on: NaiveDate, reason: &str) {
+        let key = (contract.to_string(), metric.to_string(), used_on);
+        let Some(q) = self.run.metering.submissions.get(&key).map(|s| s.quantity) else {
+            self.skip(d, format!("metering_rejected ignored: no marketplace record for {contract} {metric} on {used_on}"));
+            return;
+        };
+        let value = self.value_of(contract, metric, q, used_on);
+        let worth = value.map(|v| format!(", worth {v}")).unwrap_or_default();
+        self.except(d, "C-45", format!("{contract}/{metric}"), format!("marketplace rejected the {used_on} metering record of {q}{worth}: {reason}"));
+        if let Some(s) = self.run.metering.submissions.get_mut(&key) {
+            (s.rejected, s.accepted_again, s.value) = (Some((d, reason.into())), None, value);
+        }
+    }
+
+    fn on_metering_accepted(&mut self, d: NaiveDate, contract: &str, metric: &str, used_on: NaiveDate) {
+        let key = (contract.to_string(), metric.to_string(), used_on);
+        match self.run.metering.submissions.get_mut(&key) {
+            Some(s) if s.open() => s.accepted_again = Some(d),
+            _ => self.skip(d, format!("metering_accepted ignored: no rejected record for {contract} {metric} on {used_on}")),
+        }
+    }
+
+    /// Daily meters get one day to arrive. If yesterday is still missing, the meter has gone quiet (C-44).
+    fn check_silence(&mut self, day: NaiveDate) {
+        let Some(y) = day.pred_opt() else { return };
+        let quiet: Vec<(String, String)> = self
+            .run
+            .metering
+            .days_seen
+            .iter()
+            .filter(|(_, days)| days.first().is_some_and(|f| *f < y) && !days.contains(&y))
+            .map(|(k, _)| k.clone())
+            .filter(|(service, _)| {
+                self.registry.get(service).and_then(|k| self.cstates.get(k)).is_some_and(|cs| y <= cs.contract.end() && !self.run.suspended.contains_key(cs.contract.customer()))
+            })
+            .collect();
+        for (service, meter) in quiet {
+            if let Some(s) = self.run.metering.silences.iter_mut().find(|s| s.service == service && s.meter == meter && s.cleared.is_none() && s.to.succ_opt() == Some(y)) {
+                s.to = y;
+                continue;
+            }
+            self.except(day, "C-44", format!("{service}/{meter}"), format!("daily meter reported nothing for {y}"));
+            self.run.metering.silences.push(Silence { service, meter, from: y, to: y, flagged: day, cleared: None });
         }
     }
 
@@ -1023,6 +1320,7 @@ impl Engine<'_> {
                 open.add(r.clone());
             }
             let cp = open.close();
+            let metered: Vec<String> = cp.records().iter().filter(|r| r.metric == metric).map(|r| r.event_id.clone()).collect();
             let qty = cp.quantity(metric);
             let peak = cp.peak_day(metric);
             let key = (l.id.clone(), label.to_string());
@@ -1061,6 +1359,9 @@ impl Engine<'_> {
                 *cs.seg_gross.entry(key).or_default() += inv.gross();
             }
             *cs.billed_gross.entry(label.to_string()).or_default() += inv.gross();
+            for id in metered {
+                self.run.metering.billed_on.insert(id, inv.id().to_string());
+            }
             self.run.usage_facts.push(UsageFact {
                 invoice: inv.id().to_string(),
                 metric: metric.to_string(),
@@ -1208,6 +1509,7 @@ impl Engine<'_> {
     }
 
     fn end_of_day(&mut self, day: NaiveDate) {
+        self.check_silence(day);
         // payment thresholds for self-serve card customers
         let card: Vec<String> = self.cust.iter().filter(|(_, c)| c.method == PaymentMethod::Card).map(|(id, _)| id.clone()).collect();
         for customer in card {
@@ -1372,6 +1674,9 @@ impl Engine<'_> {
                 }
                 if let Some(c) = self.cust.get_mut(&customer) {
                     c.method = to;
+                }
+                if to == PaymentMethod::Marketplace {
+                    self.submit_open(&customer);
                 }
                 let detail = if issued.is_empty() { "uninvoiced usage moves to the new payer".to_string() } else { format!("usage before {day} billed to {}: {}", from.name(), issued.join(" ")) };
                 self.blog(day, &customer, "payment method change", format!("{} -> {}", from.name(), to.name()), Money::ZERO, detail);

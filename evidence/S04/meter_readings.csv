@@ -1,0 +1,4 @@
+event_id,service,meter,used_on,arrived,quantity,contract,metric,stage,invoice
+KW-1,K1,gb_processed,2026-01-15,2026-01-15,400000,K1,gb_processed,invoiced,K1-L1-2026-01
+KW-2,K1,gb_processed,2026-01-28,2026-01-28,300000,K1,gb_processed,invoiced,K1-L1-2026-01
+KW-3,K1,gb_processed,2026-02-18,2026-02-18,300000,K1,gb_processed,invoiced,K1-L1-2026-02

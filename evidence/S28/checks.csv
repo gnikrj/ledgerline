@@ -1,0 +1,13 @@
+check,expected,actual,status
+invoice K1-L1-2026-04 total,2227.50,2227.50,Pass
+invoice K1-L2-2026-04 total,24.00,24.00,Pass
+invoice K2-L1-2026-04 total,3300.00,3300.00,Pass
+AccountsReceivable at 2026-05-05,5551.50,5551.50,Pass
+UsageRevenue at 2026-05-05,5551.50,5551.50,Pass
+MarketplaceFees at 2026-05-05,99.00,99.00,Pass
+C-04 exceptions,1,1,Pass
+C-07 exceptions,1,1,Pass
+C-42 exceptions,1,1,Pass
+C-43 exceptions,2,2,Pass
+C-44 exceptions,1,1,Pass
+C-45 exceptions,2,2,Pass

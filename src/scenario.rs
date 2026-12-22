@@ -59,10 +59,34 @@ pub struct Scenario {
     pub customers: Vec<CustomerDef>,
     #[serde(default)]
     pub contracts: Vec<ContractDef>,
+    /// Meter catalog: what the product measures and which billing metric it feeds (section 15).
+    #[serde(default)]
+    pub meters: Vec<MeterDef>,
+    /// Product services and the contract each one bills to.
+    #[serde(default)]
+    pub services: Vec<ServiceDef>,
     #[serde(default)]
     pub events: Vec<Event>,
     #[serde(default)]
     pub expected: Vec<Expected>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct MeterDef {
+    pub meter: String,
+    pub metric: String,
+    #[serde(default)]
+    pub unit: String,
+    /// A daily meter reports every day even when the service is idle (storage), so a missing day is
+    /// a fault. Compute scales to zero, so silence on it means nothing.
+    #[serde(default)]
+    pub daily: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ServiceDef {
+    pub service: String,
+    pub contract: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -271,6 +295,46 @@ pub enum EventKind {
         metric: String,
         quantity: u64,
     },
+    /// A raw reading from the product, by service. `used_on` is the day it was used (default: the
+    /// day it arrived).
+    MeterRead {
+        event_id: String,
+        service: String,
+        meter: String,
+        quantity: u64,
+        #[serde(default)]
+        used_on: Option<NaiveDate>,
+    },
+    /// The product's own total for one service, meter and day: the independent side of C-42.
+    SourceTotal {
+        service: String,
+        meter: String,
+        used_on: NaiveDate,
+        quantity: u64,
+    },
+    /// Tie a product service to a contract. Readings held for it are released.
+    RegisterService {
+        service: String,
+        contract: String,
+    },
+    /// Add a meter to the catalog. Readings held for it are released if the contract prices it.
+    MapMeter {
+        meter: String,
+        metric: String,
+    },
+    /// A cloud marketplace refused a daily metering record.
+    MeteringRejected {
+        contract: String,
+        metric: String,
+        used_on: NaiveDate,
+        reason: String,
+    },
+    /// The record was fixed, sent again and accepted.
+    MeteringAccepted {
+        contract: String,
+        metric: String,
+        used_on: NaiveDate,
+    },
     ClosePeriod {
         period: String,
     },
@@ -394,6 +458,12 @@ impl EventKind {
         match self {
             EventKind::Provision { .. } => "provision",
             EventKind::Usage { .. } => "usage",
+            EventKind::MeterRead { .. } => "meter_read",
+            EventKind::SourceTotal { .. } => "source_total",
+            EventKind::RegisterService { .. } => "register_service",
+            EventKind::MapMeter { .. } => "map_meter",
+            EventKind::MeteringRejected { .. } => "metering_rejected",
+            EventKind::MeteringAccepted { .. } => "metering_accepted",
             EventKind::ClosePeriod { .. } => "close_period",
             EventKind::ServicesComplete { .. } => "services_complete",
             EventKind::DeliverData { .. } => "deliver_data",
@@ -518,6 +588,11 @@ impl Scenario {
                         need(l.amount.is_some(), "amount", &mut problems);
                     }
                 }
+            }
+        }
+        for s in &self.services {
+            if !seen.contains(s.contract.as_str()) {
+                problems.push(format!("service {} names unknown contract {}", s.service, s.contract));
             }
         }
         for c in &self.customers {

@@ -1,0 +1,7 @@
+metric,stage,readings,quantity
+lookups,received,4,100000
+lookups,duplicate,0,0
+lookups,refused,0,0
+lookups,held,0,0
+lookups,invoiced,4,100000
+lookups,open,0,0

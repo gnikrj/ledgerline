@@ -45,6 +45,10 @@ A self-serve sign-up on the Scale plan gets 300.00 of trial credits for 30 days 
 | C-39 Trial credits: no invoice, revenue or breakage | 1 | 0 | Pass | 1 trial credit pool(s): never invoiced, no revenue on covered usage, no breakage |
 | C-40 Card dunning within the grace period | 0 | 0 | Pass | no failed card charges |
 | C-41 Plan changes are prospective | 0 | 0 | Pass | no plan changes |
+| C-42 Metering completeness, product to invoice | 104 | 0 | Pass | 104 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open |
+| C-43 Unbillable usage held, never dropped | 104 | 0 | Pass | every reading had a contract and a price |
+| C-44 Daily meters never go quiet unnoticed | 0 | 0 | Pass | no daily meters in this scenario |
+| C-45 Marketplace metering records accepted | 0 | 0 | Pass | no usage sent to a marketplace |
 
 ## Trial balance and balances at 2026-05-01
 

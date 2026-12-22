@@ -692,3 +692,39 @@ so far, a `payer` column on `invoices.csv`). The console adds a customer billing
 card threshold or marketplace, credits left, alerts sent, invoices and charges. Scenarios S21–S27 add 64 checks
 (167/167 overall). Out of scope, noted: card processing fees, partial card captures, refunds of
 card charges, marketplace private-offer negotiation, and currency other than USD.
+
+---------------------------------------------------------------------------------
+## 15. Metering: from the product to the invoice (phase 2c)
+
+Usage revenue leaks before billing sees it, and nobody complains about a bill that is too low.
+This stage sits in front of billing. `usage` events (already totalled by contract) and raw
+`meter_read` events (by product service) go through the same intake.
+
+### 15.1 Inputs
+- Scenario fields: `meters` { meter, metric, unit, daily } and `services` { service, contract }.
+- `meter_read` { event_id, service, meter, quantity, used_on? } where the event date is when it arrived.
+- `source_total` { service, meter, used_on, quantity } is the product's own count, kept separately
+  from the readings it sends. Without an independent total, completeness can't be tested.
+- `register_service`, `map_meter`: fix the reason a reading is held; held readings are released.
+- `metering_rejected`, `metering_accepted` { contract, metric, used_on }: marketplace replies.
+
+### 15.2 One place for every reading
+received = duplicate + refused + held + invoiced + waiting for month end, by meter
+(`meter_flow.csv`; `meter_readings.csv` traces each reading to its invoice).
+
+Judgments:
+- **Hold, don't drop or guess.** No contract, no price, or a date outside the term: the reading is
+  held with the reason. Released usage keeps its own date, so if that month has closed it goes
+  through the normal cutoff rule (C-07).
+- **Silence means different things.** Compute scales to zero, so no compute reading is normal.
+  Storage is billed every day it is kept, so a missing day is a fault. Only `daily` meters are
+  checked, with one day allowed for late arrival.
+- **A rejected marketplace record is unpaid usage.** The invoice stands; the record stays open with
+  its value until the marketplace accepts it.
+- Missing usage is never estimated onto an invoice. The gap is valued and worked instead.
+
+### 15.3 Controls and scenario
+C-42 completeness, C-43 unbillable usage held, C-44 quiet meters, C-45 marketplace records.
+S28 runs all four with the arithmetic shown. Limits: readings use billing units (no conversion or
+rounding from seconds), corrections that lower usage already invoiced go through a dispute credit,
+and prepaid credit usage is also sent to the marketplace.

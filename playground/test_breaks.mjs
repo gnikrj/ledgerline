@@ -26,7 +26,7 @@ function run(scenario) {
   return JSON.parse(dec.decode(new Uint8Array(w.memory.buffer, w.out_ptr(), n)));
 }
 
-const PROMISE = { dupPayment: "C-05", dupUsage: "C-04", lateUsage: "C-07", creditLimit: "C-01", sameApprover: "C-09", lowConfidence: "C-13", backdatePlan: "C-41", shortPayout: "C-38", failCharge: "C-40" };
+const PROMISE = { dupPayment: "C-05", dupUsage: "C-04", lateUsage: "C-07", creditLimit: "C-01", sameApprover: "C-09", lowConfidence: "C-13", backdatePlan: "C-41", shortPayout: "C-38", failCharge: "C-40", loseUsage: "C-42", strayService: "C-43", quietMeter: "C-44", rejectRecord: "C-45" };
 const caught = (out, control) => {
   const t = out.tables.exceptions, ci = t.header.indexOf("control"), ki = t.header.indexOf("kind");
   return t.rows.filter((r) => r[ci] === control && r[ki] !== "note").length;

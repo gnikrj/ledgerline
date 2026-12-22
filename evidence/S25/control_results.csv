@@ -21,3 +21,7 @@ C-38,S25,2,1,Pass,billing_events.csv,1 disbursement(s) did not equal invoices le
 C-39,S25,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S25,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S25,0,0,Pass,invoices.csv,no plan changes
+C-42,S25,240,0,Pass,meter_flow.csv,"240 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S25,240,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S25,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S25,240,0,Pass,meter_exceptions.csv,"240 daily record(s) sent; 0 rejection(s) flagged, 0 not yet accepted"

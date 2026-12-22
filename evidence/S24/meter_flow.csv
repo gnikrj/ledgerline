@@ -1,0 +1,7 @@
+metric,stage,readings,quantity
+compute_minutes,received,112,458000
+compute_minutes,duplicate,0,0
+compute_minutes,refused,5,15000
+compute_minutes,held,0,0
+compute_minutes,invoiced,62,248000
+compute_minutes,open,45,195000

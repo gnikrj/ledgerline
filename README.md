@@ -4,7 +4,7 @@
 
 Order-to-cash with the controls built in: a Rust engine for SaaS and DaaS companies where the key accounting controls are enforced by the compiler and every run produces SOX-style audit evidence.
 
-**Proof:** 27 scenarios · 167/167 matched to the cent · 22 controls per run
+**Proof:** 28 scenarios · 179/179 matched to the cent · 26 controls per run
 
 ## Quick start
 
@@ -20,13 +20,13 @@ Scenarios are JSON files in `scenarios/` (format in `DESIGN.md` section 3). Each
 
 ## Usage
 
-Ledgerline replays a company's contracts, usage, invoices and payments as one append-only event log. From that log it bills, recognizes revenue under ASC 606, applies cash, ages receivables, and tests its own controls. One command runs 27 scenarios end to end and writes an evidence pack that an auditor or controller could walk through.
+Ledgerline replays a company's contracts, usage, invoices and payments as one append-only event log. From that log it bills, recognizes revenue under ASC 606, applies cash, ages receivables, and tests its own controls. One command runs 28 scenarios end to end and writes an evidence pack that an auditor or controller could walk through.
 
 > **Disclaimer.** All data is synthetic, and the accounting policies are illustrative. This is a portfolio project, not accounting advice or production software.
 
 ## See it
 
-- **Console:** https://jeffreyrking.com/ledgerline/app/ is a demo company, Northbeam Data, run on the real engine compiled to WebAssembly. It has screens for AR, cash application, collections, revenue, analytics, close and controls, and today is always the real date. Every action appends an event and replays the engine. Nothing leaves the browser.
+- **Console:** https://jeffreyrking.com/ledgerline/app/ is a demo company, Northbeam Data, run on the real engine compiled to WebAssembly. It has screens for metering, AR, cash application, collections, revenue, analytics, close and controls, and today is always the real date. Every action appends an event and replays the engine. Nothing leaves the browser.
 - **Try to break it:** https://jeffreyrking.com/ledgerline/#try lets you send a bank line twice, book usage into a closed month or let one person approve their own write-off, then watch which control catches it while the books still balance.
 
 A demo script is in `DEMO.md`.
@@ -34,19 +34,19 @@ A demo script is in `DEMO.md`.
 ```
 $ ledgerline run scenarios --out evidence
 
-Ledgerline: 27 scenario(s), each scenario through its own as-of date
+Ledgerline: 28 scenario(s), each scenario through its own as-of date
 
 ID    Scenario                                                  Checks  Controls  TB tie Result
-S01   Annual prepaid subscription starting mid-month               6/6     22/22     yes   PASS
-S05   Prepaid credits drawn down by usage, with the unused ...     4/4     22/22     yes   PASS
-S06   Mid-term upgrade of an annual subscription (prospecti...     5/5     22/22     yes   PASS
-S10   Duplicate bank line (same payment_id twice)                  4/4     22/22     yes   PASS
-S15   Subscription plus implementation services bundle with...     4/4     22/22     yes   PASS
-S19   AI suggestions that fail the gate go to human review         4/4     22/22     yes   PASS
-S22   Plan upgrade mid-month: Basic to Scale, then a back-d...   12/12     22/22     yes   PASS
-S25   AWS Marketplace commit: credits first, then overage, ...   12/12     22/22     yes   PASS
+S01   Annual prepaid subscription starting mid-month               6/6     26/26     yes   PASS
+S05   Prepaid credits drawn down by usage, with the unused ...     4/4     26/26     yes   PASS
+S06   Mid-term upgrade of an annual subscription (prospecti...     5/5     26/26     yes   PASS
+S10   Duplicate bank line (same payment_id twice)                  4/4     26/26     yes   PASS
+S15   Subscription plus implementation services bundle with...     4/4     26/26     yes   PASS
+S19   AI suggestions that fail the gate go to human review         4/4     26/26     yes   PASS
+S22   Plan upgrade mid-month: Basic to Scale, then a back-d...   12/12     26/26     yes   PASS
+S25   AWS Marketplace commit: credits first, then overage, ...   12/12     26/26     yes   PASS
 ...
-Checks passed: 167/167. Potential defects caught by controls: 13. Scenarios failed: 0.
+Checks passed: 179/179. Potential defects caught by controls: 21. Scenarios failed: 0.
 Overall: PASS
 ```
 
@@ -113,7 +113,7 @@ Also: reallocation of bundle prices by standalone selling price, prospective con
 
 ## Controls
 
-The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 22 controls and records the result.
+The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 26 controls and records the result.
 
 | ID | Control | Type |
 |---|---|---|
@@ -139,6 +139,10 @@ The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 22 contro
 | C-39 | Trial credits are never invoiced and earn no revenue or breakage | automated |
 | C-40 | A failed card charge is collected or the account suspended within 14 days | automated |
 | C-41 | Plan changes apply going forward; each invoice uses the plan in force for its dates | automated |
+| C-42 | Every reading the product sends ends in one place, and billing agrees with the product's own daily total | automated |
+| C-43 | Usage with no contract or no price is held, never billed and never dropped | automated |
+| C-44 | A daily meter that stops reporting is flagged until it is backfilled | automated |
+| C-45 | Usage records a cloud marketplace rejects stay open until accepted | automated |
 
 A control that correctly catches a potential defect (a duplicate bank line, a same-person write-off) counts as a pass, and the exception is listed in the evidence pack. A control *fails* only if something bad got through, which fails the test suite.
 

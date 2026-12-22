@@ -1,0 +1,6 @@
+event_id,service,meter,used_on,arrived,quantity,contract,metric,stage,invoice
+UE-1001,K1,transactions,2026-01-09,2026-01-09,50000,K1,transactions,invoiced,K1-L1-2026-01
+UE-1002,K1,transactions,2026-01-16,2026-01-16,30000,K1,transactions,invoiced,K1-L1-2026-01
+UE-1002,K1,transactions,2026-01-16,2026-01-16,30000,K1,transactions,duplicate,
+UE-1003,K1,transactions,2026-01-27,2026-01-27,20000,K1,transactions,invoiced,K1-L1-2026-01
+UE-1001,K1,transactions,2026-01-28,2026-01-28,50000,K1,transactions,duplicate,

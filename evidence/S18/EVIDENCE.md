@@ -39,6 +39,10 @@ Lantern Labs pays 6000.00 on 2026-02-02 with no remittance, so the cash sits in 
 | C-39 Trial credits: no invoice, revenue or breakage | 0 | 0 | Pass | no trial credits |
 | C-40 Card dunning within the grace period | 0 | 0 | Pass | no failed card charges |
 | C-41 Plan changes are prospective | 0 | 0 | Pass | no plan changes |
+| C-42 Metering completeness, product to invoice | 0 | 0 | Pass | no usage metered |
+| C-43 Unbillable usage held, never dropped | 0 | 0 | Pass | every reading had a contract and a price |
+| C-44 Daily meters never go quiet unnoticed | 0 | 0 | Pass | no daily meters in this scenario |
+| C-45 Marketplace metering records accepted | 0 | 0 | Pass | no usage sent to a marketplace |
 
 ## Trial balance and balances at 2026-02-28
 

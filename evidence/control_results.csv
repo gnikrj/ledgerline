@@ -21,6 +21,10 @@ C-38,S01,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S01,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S01,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S01,0,0,Pass,invoices.csv,no plan changes
+C-42,S01,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S01,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S01,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S01,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S02,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S02,4,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S02,13,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -43,6 +47,10 @@ C-38,S02,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S02,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S02,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S02,0,0,Pass,invoices.csv,no plan changes
+C-42,S02,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S02,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S02,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S02,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S03,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S03,2,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S03,6,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -65,6 +73,10 @@ C-38,S03,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S03,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S03,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S03,0,0,Pass,invoices.csv,no plan changes
+C-42,S03,4,0,Pass,meter_flow.csv,"4 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S03,4,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S03,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S03,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S04,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S04,2,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S04,6,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -87,6 +99,10 @@ C-38,S04,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S04,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S04,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S04,0,0,Pass,invoices.csv,no plan changes
+C-42,S04,3,0,Pass,meter_flow.csv,"3 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S04,3,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S04,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S04,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S05,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S05,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S05,6,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -109,6 +125,10 @@ C-38,S05,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S05,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S05,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S05,0,0,Pass,invoices.csv,no plan changes
+C-42,S05,4,0,Pass,meter_flow.csv,"4 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S05,4,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S05,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S05,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S06,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S06,2,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S06,8,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -131,6 +151,10 @@ C-38,S06,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S06,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S06,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S06,0,0,Pass,invoices.csv,no plan changes
+C-42,S06,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S06,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S06,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S06,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S07,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S07,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S07,2,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -153,6 +177,10 @@ C-38,S07,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S07,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S07,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S07,0,0,Pass,invoices.csv,no plan changes
+C-42,S07,5,0,Pass,meter_flow.csv,"5 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S07,5,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S07,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S07,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S08,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S08,2,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S08,4,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -175,6 +203,10 @@ C-38,S08,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S08,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S08,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S08,0,0,Pass,invoices.csv,no plan changes
+C-42,S08,2,0,Pass,meter_flow.csv,"2 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S08,2,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S08,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S08,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S09,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S09,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S09,7,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -197,6 +229,10 @@ C-38,S09,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S09,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S09,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S09,0,0,Pass,invoices.csv,no plan changes
+C-42,S09,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S09,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S09,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S09,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S10,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S10,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S10,5,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -219,6 +255,10 @@ C-38,S10,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S10,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S10,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S10,0,0,Pass,invoices.csv,no plan changes
+C-42,S10,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S10,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S10,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S10,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S11,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S11,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S11,5,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -241,6 +281,10 @@ C-38,S11,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S11,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S11,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S11,0,0,Pass,invoices.csv,no plan changes
+C-42,S11,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S11,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S11,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S11,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S12,2,1,Pass,exceptions.csv,1 contract(s) held for credit; events skipped and logged until a credit_approve
 C-02,S12,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S12,2,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -263,6 +307,10 @@ C-38,S12,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S12,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S12,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S12,0,0,Pass,invoices.csv,no plan changes
+C-42,S12,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S12,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S12,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S12,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S13,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S13,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S13,4,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -285,6 +333,10 @@ C-38,S13,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S13,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S13,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S13,0,0,Pass,invoices.csv,no plan changes
+C-42,S13,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S13,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S13,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S13,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S14,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S14,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S14,9,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -307,6 +359,10 @@ C-38,S14,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S14,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S14,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S14,0,0,Pass,invoices.csv,no plan changes
+C-42,S14,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S14,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S14,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S14,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S15,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S15,2,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S15,6,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -329,6 +385,10 @@ C-38,S15,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S15,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S15,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S15,0,0,Pass,invoices.csv,no plan changes
+C-42,S15,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S15,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S15,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S15,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S16,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S16,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S16,9,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -351,6 +411,10 @@ C-38,S16,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S16,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S16,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S16,0,0,Pass,invoices.csv,no plan changes
+C-42,S16,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S16,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S16,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S16,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S17,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S17,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S17,2,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -373,6 +437,10 @@ C-38,S17,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S17,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S17,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S17,0,0,Pass,invoices.csv,no plan changes
+C-42,S17,4,0,Pass,meter_flow.csv,"4 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S17,4,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S17,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S17,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S18,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S18,1,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S18,5,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -395,6 +463,10 @@ C-38,S18,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S18,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S18,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S18,0,0,Pass,invoices.csv,no plan changes
+C-42,S18,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S18,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S18,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S18,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S19,2,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S19,2,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S19,9,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -417,6 +489,10 @@ C-38,S19,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S19,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S19,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S19,0,0,Pass,invoices.csv,no plan changes
+C-42,S19,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S19,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S19,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S19,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S20,3,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S20,7,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S20,24,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -439,6 +515,10 @@ C-38,S20,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S20,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S20,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S20,0,0,Pass,invoices.csv,no plan changes
+C-42,S20,3,0,Pass,meter_flow.csv,"3 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S20,3,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S20,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S20,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S21,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S21,4,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S21,16,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -461,6 +541,10 @@ C-38,S21,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S21,1,0,Pass,promo_ledger.csv,"1 trial credit pool(s): never invoiced, no revenue on covered usage, no breakage"
 C-40,S21,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S21,0,0,Pass,invoices.csv,no plan changes
+C-42,S21,104,0,Pass,meter_flow.csv,"104 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S21,104,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S21,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S21,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S22,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S22,8,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S22,18,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -483,6 +567,10 @@ C-38,S22,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S22,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S22,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S22,4,1,Pass,invoices.csv,2 plan change(s); 4 invoice(s) on changed lines each rated at the plan in force for its dates; 1 back-dated request(s) applied prospectively
+C-42,S22,122,0,Pass,meter_flow.csv,"122 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S22,122,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S22,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S22,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S23,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S23,3,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S23,12,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -505,6 +593,10 @@ C-38,S23,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S23,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S23,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S23,0,0,Pass,invoices.csv,no plan changes
+C-42,S23,30,0,Pass,meter_flow.csv,"30 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S23,30,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S23,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S23,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S24,2,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S24,2,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S24,6,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -527,6 +619,10 @@ C-38,S24,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S24,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S24,2,1,Pass,billing_events.csv,"2 failed charge(s): 1 collected on retry, 1 suspended after 14 days"
 C-41,S24,0,0,Pass,invoices.csv,no plan changes
+C-42,S24,112,0,Pass,meter_flow.csv,"112 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S24,112,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S24,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S24,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
 C-01,S25,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S25,5,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S25,21,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -549,6 +645,10 @@ C-38,S25,2,1,Pass,billing_events.csv,1 disbursement(s) did not equal invoices le
 C-39,S25,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S25,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S25,0,0,Pass,invoices.csv,no plan changes
+C-42,S25,240,0,Pass,meter_flow.csv,"240 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S25,240,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S25,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S25,240,0,Pass,meter_exceptions.csv,"240 daily record(s) sent; 0 rejection(s) flagged, 0 not yet accepted"
 C-01,S26,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S26,4,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S26,15,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -571,6 +671,10 @@ C-38,S26,1,0,Pass,billing_events.csv,1 disbursement(s) equal invoices less marke
 C-39,S26,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S26,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S26,0,0,Pass,invoices.csv,no plan changes
+C-42,S26,62,0,Pass,meter_flow.csv,"62 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S26,62,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S26,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S26,40,0,Pass,meter_exceptions.csv,"40 daily record(s) sent; 0 rejection(s) flagged, 0 not yet accepted"
 C-01,S27,1,0,Pass,exceptions.csv,all contracts were within credit limit at signature
 C-02,S27,3,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
 C-03,S27,10,0,Pass,journal.csv,debits equal credits on every posted entry
@@ -593,3 +697,33 @@ C-38,S27,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S27,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S27,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S27,0,0,Pass,invoices.csv,no plan changes
+C-42,S27,122,0,Pass,meter_flow.csv,"122 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S27,122,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S27,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S27,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
+C-01,S28,2,0,Pass,exceptions.csv,all contracts were within credit limit at signature
+C-02,S28,3,0,Pass,invoices.csv,every invoice traces to a schedule line or a closed usage period (also enforced by the compiler)
+C-03,S28,7,0,Pass,journal.csv,debits equal credits on every posted entry
+C-04,S28,120,1,Pass,exceptions.csv,1 duplicate event_id(s) ignored
+C-05,S28,0,0,Pass,exceptions.csv,no duplicate bank lines
+C-06,S28,3,0,Pass,invoices.csv,each usage and commit invoice recomputed from contract pricing
+C-07,S28,118,1,Pass,exceptions.csv,1 late usage event(s) flagged and booked to the next open period
+C-08,S28,6,0,Pass,rollforward_deferred_revenue.csv,"beginning + additions - releases = ending, and ending = GL, for DeferredRevenue, UnbilledReceivable and AR"
+C-09,S28,0,0,Pass,exceptions.csv,0 same-person write-off(s) rejected; 0 valid write-off(s) posted
+C-10,S28,4,0,Pass,aging.csv,"aging, deductions, unapplied cash and invoice register each agree to the GL"
+C-11,S28,0,0,Pass,obligations.csv,"cumulative method: schedules never exceed, and finish exactly at, the allocated price"
+C-12,S28,2,0,Pass,trial_balance.csv,total debits equal total credits at every period end
+C-13,S28,0,0,Pass,ai_log.csv,0 suggestion(s) routed to human review; only in-policy suggestions auto-applied
+C-14,S28,0,0,Pass,ai_log.csv,"every suggestion logged with model, prompt version, confidence, rationale, gate result and outcome"
+C-15,S28,1,0,Pass,EVIDENCE.md,policy 2026-12-01 (controls/ai_policy.json); SHA-256 a76189ddb50e5a89fc3b0124ec4e44d428dd5f291f04b207caec8bdfe73be66b
+C-16,S28,0,0,Pass,ai_log.csv,no auto-applied matches in this scenario
+C-17,S28,0,0,Pass,ai_log.csv,0 review decision(s); none by a policy author
+C-37,S28,0,0,Pass,billing_events.csv,no pay-as-you-go card customer reached a payment threshold
+C-38,S28,0,0,Pass,billing_events.csv,no marketplace disbursements
+C-39,S28,0,0,Pass,promo_ledger.csv,no trial credits
+C-40,S28,0,0,Pass,billing_events.csv,no failed card charges
+C-41,S28,0,0,Pass,invoices.csv,no plan changes
+C-42,S28,120,1,Pass,meter_flow.csv,"120 reading(s) received, each in one place; 2 product total(s) compared, 1 difference(s) flagged, 0 still open"
+C-43,S28,120,2,Pass,meter_exceptions.csv,2 service meter(s) held for a missing contract or price; 1 reading(s) still held
+C-44,S28,35,1,Pass,meter_exceptions.csv,"35 meter-day(s) checked; 1 quiet spell(s) flagged, 0 not backfilled"
+C-45,S28,30,2,Pass,meter_exceptions.csv,"30 daily record(s) sent; 2 rejection(s) flagged, 1 not yet accepted"

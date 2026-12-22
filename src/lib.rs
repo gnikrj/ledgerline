@@ -8,6 +8,7 @@ pub mod contract;
 pub mod controls;
 pub mod engine;
 pub mod ledger;
+pub mod metering;
 pub mod metrics;
 pub mod money;
 pub mod report;

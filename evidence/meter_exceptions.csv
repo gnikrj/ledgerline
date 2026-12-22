@@ -1,0 +1,7 @@
+scenario,kind,service,meter,usage_date,quantity,value,found,status,cleared_on,detail
+S28,gap,svc-a,compute,2026-04-12,4000,22.00,2026-04-13,cleared,2026-04-15,"product metered 10000, billing has 10000"
+S28,held,svc-c,compute,2026-04-10,0,,2026-04-10,cleared,,service is not registered to a contract; 0 reading(s) held
+S28,held,svc-a,vector_search,2026-04-25,700,,2026-04-25,open,,meter has no price on the contract; 1 reading(s) held
+S28,quiet,svc-a,storage,2026-04-17,,,2026-04-18,cleared,2026-04-20,"no reading for 2 day(s), 2026-04-17 to 2026-04-18"
+S28,marketplace,K2,compute_minutes,2026-04-22,20000,110.00,2026-04-23,cleared,2026-04-24,customer id not recognized
+S28,marketplace,K2,compute_minutes,2026-04-27,20000,110.00,2026-04-28,open,,record arrived outside the submission window

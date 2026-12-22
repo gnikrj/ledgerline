@@ -474,3 +474,17 @@ S27,9,2026-11-30,Accrue usage K1-L3-2026-11,K1-L3-2026-11,UnbilledReceivable,120
 S27,9,2026-11-30,Accrue usage K1-L3-2026-11,K1-L3-2026-11,UsageRevenue,,120.00
 S27,10,2026-12-01,Invoice K1-L3-2026-11,K1-L3-2026-11,AccountsReceivable,120.00,
 S27,10,2026-12-01,Invoice K1-L3-2026-11,K1-L3-2026-11,UnbilledReceivable,,120.00
+S28,1,2026-04-30,Accrue usage K1-L1-2026-04,K1-L1-2026-04,UnbilledReceivable,2227.50,
+S28,1,2026-04-30,Accrue usage K1-L1-2026-04,K1-L1-2026-04,UsageRevenue,,2227.50
+S28,2,2026-05-01,Invoice K1-L1-2026-04,K1-L1-2026-04,AccountsReceivable,2227.50,
+S28,2,2026-05-01,Invoice K1-L1-2026-04,K1-L1-2026-04,UnbilledReceivable,,2227.50
+S28,3,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,24.00,
+S28,3,2026-04-30,Accrue usage K1-L2-2026-04,K1-L2-2026-04,UsageRevenue,,24.00
+S28,4,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,AccountsReceivable,24.00,
+S28,4,2026-05-01,Invoice K1-L2-2026-04,K1-L2-2026-04,UnbilledReceivable,,24.00
+S28,5,2026-04-30,Accrue usage K2-L1-2026-04,K2-L1-2026-04,UnbilledReceivable,3300.00,
+S28,5,2026-04-30,Accrue usage K2-L1-2026-04,K2-L1-2026-04,UsageRevenue,,3300.00
+S28,6,2026-05-01,Invoice K2-L1-2026-04,K2-L1-2026-04,AccountsReceivable,3300.00,
+S28,6,2026-05-01,Invoice K2-L1-2026-04,K2-L1-2026-04,UnbilledReceivable,,3300.00
+S28,7,2026-05-01,Marketplace fee accrued K2-L1-2026-04,K2-L1-2026-04,MarketplaceFees,99.00,
+S28,7,2026-05-01,Marketplace fee accrued K2-L1-2026-04,K2-L1-2026-04,AccruedMarketplaceFees,,99.00

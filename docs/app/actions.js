@@ -89,6 +89,8 @@
     "C-15": "AI policy change approved", "C-16": "AI accuracy monitored", "C-17": "AI reviewer is not the policy changer",
     "C-37": "Card thresholds invoiced", "C-38": "Marketplace payouts reconciled", "C-39": "Trial credits earn no revenue",
     "C-40": "Failed card charges followed up", "C-41": "Plan changes apply going forward",
+    "C-42": "Metering complete, product to invoice", "C-43": "Unbillable usage held, not dropped",
+    "C-44": "Quiet meters noticed", "C-45": "Marketplace metering records accepted",
   };
   A.COMPILER_ENFORCED = ["C-01", "C-02", "C-03", "C-05"];
   A.STREAMS = [
@@ -106,6 +108,9 @@
     dispute: (date, f) => E(date, "dispute", { invoice: f.invoice, reason: f.reason }),
     resolve: (date, f) => { const e = E(date, "resolve_dispute", { invoice: f.invoice, outcome: f.outcome }); if (f.amount) e.amount = f.amount; return e; },
     writeOff: (date, f) => E(date, "write_off", { invoice: f.invoice, amount: f.amount, posted_by: f.posted_by, approved_by: f.approved_by }),
+    meterRead: (date, f) => E(date, "meter_read", { event_id: f.event_id, service: f.service, meter: f.meter, quantity: f.quantity, used_on: f.used_on || date }),
+    registerService: (date, f) => E(date, "register_service", { service: f.service, contract: f.contract }),
+    meteringAccepted: (date, f) => E(date, "metering_accepted", { contract: f.contract, metric: f.metric, used_on: f.used_on }),
     close: (date, f) => E(date, "close_period", { period: f.period }),
     creditApprove: (date, f) => E(date, "credit_approve", { contract: f.contract, approved_by: f.approved_by }),
   };
@@ -220,6 +225,12 @@
       case "review": return `${e.decision === "approve" ? "Approved" : "Rejected"} AI match ${e.payment_id} to ${e.invoice}, reviewer ${e.reviewer}`;
       case "ai_suggestion": return `AI suggested ${e.payment_id} to ${e.invoice}, confidence ${Math.round(Number(e.confidence) * 100)}%`;
       case "usage": return `Usage ${e.event_id}: ${Number(e.quantity).toLocaleString("en-US")} ${e.metric} on ${e.contract}`;
+      case "meter_read": return `Reading ${e.event_id}: ${Number(e.quantity).toLocaleString("en-US")} ${e.meter} from ${e.service}, used ${e.used_on || e.date}`;
+      case "source_total": return `Product total for ${e.service} ${e.meter} on ${e.used_on}: ${Number(e.quantity).toLocaleString("en-US")}`;
+      case "register_service": return `Service ${e.service} registered to ${e.contract}`;
+      case "map_meter": return `Meter ${e.meter} priced as ${e.metric}`;
+      case "metering_rejected": return `Marketplace rejected the ${e.used_on} ${e.metric} record for ${e.contract}: ${e.reason}`;
+      case "metering_accepted": return `Marketplace accepted the ${e.used_on} ${e.metric} record for ${e.contract}`;
       case "dispute": return `Dispute opened on ${e.invoice}: ${e.reason}`;
       case "resolve_dispute": return `Dispute on ${e.invoice} resolved as ${e.outcome}${e.amount ? ", " + A.moneyS(e.amount) : ""}`;
       case "write_off": return `Write-off of ${A.moneyS(e.amount)} on ${e.invoice}, posted by ${e.posted_by}, approved by ${e.approved_by}`;

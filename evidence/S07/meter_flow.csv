@@ -1,0 +1,7 @@
+metric,stage,readings,quantity
+transactions,received,5,180000
+transactions,duplicate,2,80000
+transactions,refused,0,0
+transactions,held,0,0
+transactions,invoiced,3,100000
+transactions,open,0,0

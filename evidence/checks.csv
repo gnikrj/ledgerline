@@ -166,3 +166,15 @@ S27,invoice K1-L3-2026-11 total,120.00,120.00,Pass
 S27,UsageRevenue at 2026-12-01,4255.00,4255.00,Pass
 S27,DeferredRevenue at 2026-12-01,0.00,0.00,Pass
 S27,AccountsReceivable at 2026-12-01,1255.00,1255.00,Pass
+S28,invoice K1-L1-2026-04 total,2227.50,2227.50,Pass
+S28,invoice K1-L2-2026-04 total,24.00,24.00,Pass
+S28,invoice K2-L1-2026-04 total,3300.00,3300.00,Pass
+S28,AccountsReceivable at 2026-05-05,5551.50,5551.50,Pass
+S28,UsageRevenue at 2026-05-05,5551.50,5551.50,Pass
+S28,MarketplaceFees at 2026-05-05,99.00,99.00,Pass
+S28,C-04 exceptions,1,1,Pass
+S28,C-07 exceptions,1,1,Pass
+S28,C-42 exceptions,1,1,Pass
+S28,C-43 exceptions,2,2,Pass
+S28,C-44 exceptions,1,1,Pass
+S28,C-45 exceptions,2,2,Pass

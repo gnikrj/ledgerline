@@ -1,5 +1,6 @@
 //! The evidence pack: CSV files per scenario, combined CSVs, EVIDENCE.md, and the console summary.
 
+use crate::metering::BUCKETS;
 use crate::collections;
 use crate::controls::{self, CheckRow, ControlDef, ControlResult};
 use crate::engine::{self, Pool, Run, RunOptions};
@@ -316,6 +317,72 @@ fn t_credit_pools(run: &Run) -> Table {
     tbl(&["contract", "line", "kind", "funded", "remaining", "expires", "expired"], rows)
 }
 
+/// The usage waterfall: every reading received, in the one place it ended up (C-42).
+fn t_meter_flow(run: &Run) -> Table {
+    let flow = run.metering.waterfall();
+    let metrics: std::collections::BTreeSet<&String> = flow.keys().map(|k| &k.0).collect();
+    let mut rows = vec![];
+    for metric in metrics {
+        let of = |b: &'static str| flow.get(&(metric.clone(), b)).copied().unwrap_or_default();
+        let all = BUCKETS.iter().map(|b| of(b)).fold((0, 0), |a, x| (a.0 + x.0, a.1 + x.1));
+        rows.push(vec![metric.clone(), "received".into(), s(all.0), s(all.1)]);
+        rows.extend(BUCKETS.iter().map(|b| vec![metric.clone(), (*b).into(), s(of(b).0), s(of(b).1)]));
+    }
+    tbl(&["metric", "stage", "readings", "quantity"], rows)
+}
+
+/// Everything metering is waiting on, open or cleared: gaps, holds, quiet meters, marketplace rejections.
+fn t_meter_exceptions(run: &Run) -> Table {
+    let m = &run.metering;
+    let opt = |d: Option<chrono::NaiveDate>| d.map(s).unwrap_or_default();
+    let val = |v: Option<crate::money::Money>| v.map(s).unwrap_or_default();
+    let status = |cleared: bool| if cleared { "cleared" } else { "open" }.to_string();
+    let mut rows = vec![];
+    for t in &m.totals {
+        let Some(found) = t.flagged else { continue };
+        let detail = format!("product metered {}, billing has {}", t.reported, t.received);
+        rows.push(vec!["gap".into(), t.service.clone(), t.meter.clone(), s(t.used_on), s(t.first_gap), val(t.value), s(found), status(t.cleared.is_some()), opt(t.cleared), detail]);
+    }
+    for h in &m.holds {
+        let (n, q) = m.held(h);
+        rows.push(vec!["held".into(), h.service.clone(), h.meter.clone(), s(h.since), s(q), String::new(), s(h.since), status(n == 0), String::new(), format!("{}; {n} reading(s) held", h.reason.text())]);
+    }
+    for q in &m.silences {
+        let days = (q.to - q.from).num_days() + 1;
+        rows.push(vec!["quiet".into(), q.service.clone(), q.meter.clone(), s(q.from), String::new(), String::new(), s(q.flagged), status(q.cleared.is_some()), opt(q.cleared), format!("no reading for {days} day(s), {} to {}", q.from, q.to)]);
+    }
+    for ((contract, metric, day), sub) in &m.submissions {
+        let Some((on, why)) = &sub.rejected else { continue };
+        rows.push(vec!["marketplace".into(), contract.clone(), metric.clone(), s(day), s(sub.quantity), val(sub.value), s(on), status(!sub.open()), opt(sub.accepted_again), why.clone()]);
+    }
+    tbl(&["kind", "service", "meter", "usage_date", "quantity", "value", "found", "status", "cleared_on", "detail"], rows)
+}
+
+/// Lineage from each reading to the invoice that billed it.
+fn t_meter_readings(run: &Run) -> Table {
+    let m = &run.metering;
+    let rows = m
+        .readings
+        .iter()
+        .map(|r| {
+            let stage = m.bucket(r);
+            let inv = if stage == "invoiced" { m.billed_on.get(&r.event_id).cloned().unwrap_or_default() } else { String::new() };
+            vec![r.event_id.clone(), r.service.clone(), r.meter.clone(), s(r.used_on), s(r.arrived), s(r.quantity), r.contract.clone().unwrap_or_default(), r.metric.clone().unwrap_or_default(), stage.into(), inv]
+        })
+        .collect();
+    tbl(&["event_id", "service", "meter", "used_on", "arrived", "quantity", "contract", "metric", "stage", "invoice"], rows)
+}
+
+fn t_marketplace_metering(run: &Run) -> Table {
+    let rows = run
+        .metering
+        .submissions
+        .iter()
+        .map(|((k, metric, day), x)| vec![k.clone(), metric.clone(), s(day), s(x.quantity), if x.open() { "rejected" } else { "accepted" }.into()])
+        .collect();
+    tbl(&["contract", "metric", "usage_date", "quantity", "status"], rows)
+}
+
 fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
     let r = &a.run;
     vec![
@@ -340,6 +407,10 @@ fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
         ("billing_events.csv", t_billing_events(r)),
         ("payg.csv", t_payg(r)),
         ("credit_pools.csv", t_credit_pools(r)),
+        ("meter_flow.csv", t_meter_flow(r)),
+        ("meter_readings.csv", t_meter_readings(r)),
+        ("meter_exceptions.csv", t_meter_exceptions(r)),
+        ("marketplace_metering.csv", t_marketplace_metering(r)),
     ]
 }
 
@@ -602,7 +673,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
     o.push_str(&format!("\n{}", walkthrough(items)));
 
     let _ = writeln!(o, "## Files\n");
-    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, promo_ledger.csv, alerts.csv, billing_events.csv, payg.csv, credit_pools.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
+    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, promo_ledger.csv, alerts.csv, billing_events.csv, payg.csv, credit_pools.csv, meter_flow.csv, meter_readings.csv, meter_exceptions.csv, marketplace_metering.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
     o
 }
 

@@ -9,6 +9,7 @@ use crate::collections;
 use crate::engine::{self, Pool, Run};
 use rust_decimal::Decimal;
 use crate::ledger::{Account, Side};
+use crate::metering::ReadState;
 use crate::money::Money;
 use crate::scenario::{Expected, Scenario};
 use crate::usage;
@@ -61,6 +62,10 @@ pub fn control_name(id: &str) -> &'static str {
         "C-39" => "Trial credits: no invoice, revenue or breakage",
         "C-40" => "Card dunning within the grace period",
         "C-41" => "Plan changes are prospective",
+        "C-42" => "Metering completeness, product to invoice",
+        "C-43" => "Unbillable usage held, never dropped",
+        "C-44" => "Daily meters never go quiet unnoticed",
+        "C-45" => "Marketplace metering records accepted",
         _ => "Control",
     }
 }
@@ -131,6 +136,10 @@ pub fn evaluate(run: &Run) -> Vec<ControlResult> {
         c39(run),
         c40(run),
         c41(run),
+        c42(run),
+        c43(run),
+        c44(run),
+        c45(run),
     ]
 }
 
@@ -532,6 +541,121 @@ fn c40(run: &Run) -> ControlResult {
     let collected = run.failed_charges.iter().filter(|c| c.collected.is_some()).count();
     let note = if n == 0 { "no failed card charges".to_string() } else { format!("{n} failed charge(s): {collected} collected on retry, {caught} suspended after {} days", engine::CARD_GRACE_DAYS) };
     mk("C-40", run, n, caught, f, "billing_events.csv", note)
+}
+
+/// Two independent ties: readings marked billed or open against the quantities the invoices and the
+/// open periods actually hold, and the product's own totals against what billing received.
+fn c42(run: &Run) -> ControlResult {
+    let m = &run.metering;
+    let mut f = vec![];
+    let mut billed: BTreeMap<(&str, &str), u64> = BTreeMap::new();
+    let mut open: BTreeMap<(String, String), u64> = BTreeMap::new();
+    for r in m.readings.iter().filter(|r| r.state == ReadState::Booked) {
+        let (Some(k), Some(metric)) = (r.contract.as_deref(), r.metric.as_deref()) else {
+            f.push(format!("reading {} booked with no contract or metric", r.event_id));
+            continue;
+        };
+        if m.billed_on.contains_key(&r.event_id) {
+            *billed.entry((k, metric)).or_default() += r.quantity;
+        } else {
+            *open.entry((k.to_string(), metric.to_string())).or_default() += r.quantity;
+        }
+    }
+    let mut rated: BTreeMap<(&str, &str), BTreeMap<&str, u64>> = BTreeMap::new();
+    for u in &run.usage_facts {
+        *rated.entry((&u.contract, &u.metric)).or_default().entry(&u.line).or_default() += u.quantity;
+    }
+    for (key, lines) in &rated {
+        let want = billed.get(key).copied().unwrap_or(0);
+        for (line, q) in lines.iter().filter(|(_, q)| **q != want) {
+            f.push(format!("{}-{line} invoiced {q} {} but {want} were metered to it", key.0, key.1));
+        }
+    }
+    for key in billed.keys().filter(|k| !rated.contains_key(*k)) {
+        f.push(format!("{} {} readings marked invoiced with no invoice", key.0, key.1));
+    }
+    if open != m.open_qty {
+        f.push("readings waiting to be invoiced do not match the open usage periods".into());
+    }
+    for t in &m.totals {
+        let now = m.received(&t.service, &t.meter, t.used_on);
+        if now != t.reported && (t.flagged.is_none() || t.cleared.is_some()) {
+            f.push(format!("{}/{} on {}: product metered {}, billing has {now}, not flagged", t.service, t.meter, t.used_on, t.reported));
+        }
+    }
+    let caught = run.exceptions_for("C-42");
+    let left = m.totals.iter().filter(|t| t.flagged.is_some() && t.cleared.is_none()).count();
+    let n = m.readings.len();
+    let note = if n == 0 {
+        "no usage metered".to_string()
+    } else {
+        format!("{n} reading(s) received, each in one place; {} product total(s) compared, {caught} difference(s) flagged, {left} still open", m.totals.len())
+    };
+    mk("C-42", run, n, caught, f, "meter_flow.csv", note)
+}
+
+fn c43(run: &Run) -> ControlResult {
+    let m = &run.metering;
+    let mut f = vec![];
+    let mut held = 0;
+    for r in &m.readings {
+        let ReadState::Held(reason) = r.state else { continue };
+        held += 1;
+        if m.billed_on.contains_key(&r.event_id) {
+            f.push(format!("held reading {} was invoiced", r.event_id));
+        }
+        if !m.holds.iter().any(|h| h.service == r.service && h.meter == r.meter && h.reason == reason) {
+            f.push(format!("held reading {} was never flagged", r.event_id));
+        }
+    }
+    let caught = run.exceptions_for("C-43");
+    let note = if caught == 0 { "every reading had a contract and a price".to_string() } else { format!("{caught} service meter(s) held for a missing contract or price; {held} reading(s) still held") };
+    mk("C-43", run, m.readings.len(), caught, f, "meter_exceptions.csv", note)
+}
+
+fn c44(run: &Run) -> ControlResult {
+    let m = &run.metering;
+    let mut f = vec![];
+    let mut n = 0;
+    for ((service, meter), days) in &m.days_seen {
+        let (Some(a), Some(b)) = (days.first(), days.last()) else { continue };
+        for day in a.iter_days().take_while(|x| x <= b) {
+            n += 1;
+            if !days.contains(&day) && !m.silences.iter().any(|s| s.service == *service && s.meter == *meter && s.from <= day && day <= s.to) {
+                // yesterday's reading may still be on its way
+                if (run.as_of - day).num_days() > 1 && run.suspended.is_empty() {
+                    f.push(format!("{service}/{meter} has no reading for {day} and was not flagged"));
+                }
+            }
+        }
+    }
+    let caught = run.exceptions_for("C-44");
+    let left = m.silences.iter().filter(|s| s.cleared.is_none()).count();
+    let note = if m.days_seen.is_empty() { "no daily meters in this scenario".to_string() } else { format!("{n} meter-day(s) checked; {caught} quiet spell(s) flagged, {left} not backfilled") };
+    mk("C-44", run, n, caught, f, "meter_exceptions.csv", note)
+}
+
+fn c45(run: &Run) -> ControlResult {
+    let m = &run.metering;
+    let mut f = vec![];
+    let mut metered: BTreeMap<_, u64> = BTreeMap::new();
+    for r in m.readings.iter().filter(|r| r.to_marketplace) {
+        if let (Some(k), Some(metric)) = (&r.contract, &r.metric) {
+            *metered.entry((k.clone(), metric.clone(), r.used_on)).or_default() += r.quantity;
+        }
+    }
+    let sent: BTreeMap<_, u64> = m.submissions.iter().map(|(k, s)| (k.clone(), s.quantity)).collect();
+    if metered != sent {
+        f.push("records sent to the marketplace do not match the usage metered for it".into());
+    }
+    let caught = run.exceptions_for("C-45");
+    if caught < m.submissions.values().filter(|s| s.rejected.is_some()).count() {
+        f.push("a rejected metering record was not flagged".into());
+    }
+    let left = m.submissions.values().filter(|s| s.open()).count();
+    let n = m.submissions.len();
+    let note = if n == 0 { "no usage sent to a marketplace".to_string() } else { format!("{n} daily record(s) sent; {caught} rejection(s) flagged, {left} not yet accepted") };
+    mk("C-45", run, n, caught, f, "meter_exceptions.csv", note)
 }
 
 fn c41(run: &Run) -> ControlResult {

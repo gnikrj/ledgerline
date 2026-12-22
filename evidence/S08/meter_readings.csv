@@ -1,0 +1,3 @@
+event_id,service,meter,used_on,arrived,quantity,contract,metric,stage,invoice
+UE-8001,K1,reports,2026-01-15,2026-01-15,10000,K1,reports,invoiced,K1-L1-2026-01
+UE-8002,K1,reports,2026-01-31,2026-01-31,5000,K1,reports,invoiced,K1-L1-2026-02

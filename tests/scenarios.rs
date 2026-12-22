@@ -351,3 +351,77 @@ fn customer_sets_their_own_spend_alert_and_levels_restart() {
     );
     assert_eq!(a.run.billing_log.iter().filter(|b| b.event == "spend alert set").count(), 2);
 }
+
+#[test]
+fn held_usage_released_after_the_close_bills_in_the_next_period() {
+    let sc = inline(
+        r#"{ "id": "T43", "title": "service registered after its month closed", "as_of": "2026-04-01",
+          "customers": [{ "id": "C1", "name": "Test", "credit_limit": "1000.00", "terms": "net 30" }],
+          "meters": [{ "meter": "cpu", "metric": "m" }],
+          "contracts": [{ "id": "K1", "customer": "C1", "signed": "2026-02-01", "start": "2026-02-01", "end": "2026-12-31",
+            "lines": [{ "id": "L1", "kind": "usage", "metric": "m", "pricing": { "type": "flat", "unit_price": "1.00" } }] }],
+          "events": [
+            { "date": "2026-01-20", "type": "meter_read", "event_id": "r0", "service": "svc", "meter": "cpu", "quantity": 5 },
+            { "date": "2026-02-10", "type": "meter_read", "event_id": "r1", "service": "svc", "meter": "cpu", "quantity": 40 },
+            { "date": "2026-02-28", "type": "close_period", "period": "2026-02" },
+            { "date": "2026-03-05", "type": "register_service", "service": "svc", "contract": "K1" },
+            { "date": "2026-03-06", "type": "meter_read", "event_id": "r1", "service": "svc", "meter": "cpu", "quantity": 40 },
+            { "date": "2026-03-31", "type": "close_period", "period": "2026-03" } ],
+          "expected": [
+            { "check": "invoice_total", "invoice": "K1-L1-2026-03", "value": "40.00" },
+            { "check": "control_exceptions", "control": "C-07", "value": 1 },
+            { "check": "control_exceptions", "control": "C-04", "value": 1 } ] }"#,
+    );
+    let a = report::assess(&sc, &options());
+    assert_sound(&a);
+    // the reading from before the contract started is still held, never billed
+    let m = &a.run.metering;
+    let stage = |id: &str| m.readings.iter().filter(|r| r.event_id == id).map(|r| m.bucket(r)).collect::<Vec<_>>();
+    assert_eq!(stage("r0"), ["held"]);
+    assert_eq!(stage("r1"), ["invoiced", "duplicate"]);
+}
+
+#[test]
+fn usage_the_product_metered_but_never_sent_stays_open() {
+    let sc = inline(
+        r#"{ "id": "T44", "title": "gap never filled", "as_of": "2026-03-01",
+          "customers": [{ "id": "C1", "name": "Test", "credit_limit": "1000.00", "terms": "net 30" }],
+          "contracts": [{ "id": "K1", "customer": "C1", "signed": "2026-02-01", "start": "2026-02-01", "end": "2026-12-31",
+            "lines": [{ "id": "L1", "kind": "usage", "metric": "m", "pricing": { "type": "flat", "unit_price": "2.00" } }] }],
+          "events": [
+            { "date": "2026-02-10", "type": "usage", "event_id": "u1", "contract": "K1", "metric": "m", "quantity": 60 },
+            { "date": "2026-02-11", "type": "source_total", "service": "K1", "meter": "m", "used_on": "2026-02-10", "quantity": 100 },
+            { "date": "2026-03-01", "type": "close_period", "period": "2026-02" } ],
+          "expected": [
+            { "check": "invoice_total", "invoice": "K1-L1-2026-02", "value": "120.00" },
+            { "check": "control_exceptions", "control": "C-42", "value": 1 } ] }"#,
+    );
+    let a = report::assess(&sc, &options());
+    assert_sound(&a);
+    let t = &a.run.metering.totals[0];
+    assert_eq!((t.first_gap, t.value.unwrap().to_string(), t.cleared), (40, "80.00".to_string(), None));
+}
+
+#[test]
+fn switching_to_a_marketplace_sends_it_the_uninvoiced_usage() {
+    let sc = inline(
+        r#"{ "id": "T45", "title": "card to marketplace", "as_of": "2026-03-01",
+          "customers": [{ "id": "C1", "name": "Test", "credit_limit": "0.00", "terms": "net 30", "payment_method": "card",
+            "marketplace": { "name": "AWS", "fee_pct": "3.0", "disbursement_day": 5 } }],
+          "contracts": [{ "id": "K1", "customer": "C1", "signed": "2026-02-01", "start": "2026-02-01", "end": "2026-12-31",
+            "lines": [{ "id": "L1", "kind": "usage", "metric": "m", "pricing": { "type": "flat", "unit_price": "1.00" } }] }],
+          "events": [
+            { "date": "2026-02-05", "type": "usage", "event_id": "u1", "contract": "K1", "metric": "m", "quantity": 30 },
+            { "date": "2026-02-10", "type": "change_payment_method", "customer": "C1", "to": "marketplace", "effective": "2026-02-10" },
+            { "date": "2026-02-12", "type": "usage", "event_id": "u2", "contract": "K1", "metric": "m", "quantity": 20 },
+            { "date": "2026-02-13", "type": "metering_rejected", "contract": "K1", "metric": "m", "used_on": "2026-02-05", "reason": "test" },
+            { "date": "2026-03-01", "type": "close_period", "period": "2026-02" } ],
+          "expected": [
+            { "check": "invoice_total", "invoice": "K1-L1-2026-02", "value": "50.00" },
+            { "check": "control_exceptions", "control": "C-45", "value": 1 } ] }"#,
+    );
+    let a = report::assess(&sc, &options());
+    assert_sound(&a);
+    let sent: Vec<_> = a.run.metering.submissions.iter().map(|(k, s)| (k.2, s.quantity, s.open())).collect();
+    assert_eq!(sent, vec![(d("2026-02-05"), 30, true), (d("2026-02-12"), 20, false)]);
+}

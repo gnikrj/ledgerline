@@ -21,3 +21,7 @@ C-38,S22,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S22,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S22,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S22,4,1,Pass,invoices.csv,2 plan change(s); 4 invoice(s) on changed lines each rated at the plan in force for its dates; 1 back-dated request(s) applied prospectively
+C-42,S22,122,0,Pass,meter_flow.csv,"122 reading(s) received, each in one place; 0 product total(s) compared, 0 difference(s) flagged, 0 still open"
+C-43,S22,122,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S22,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S22,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace

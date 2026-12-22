@@ -1,0 +1,7 @@
+metric,stage,readings,quantity
+queries,received,3,90000
+queries,duplicate,0,0
+queries,refused,0,0
+queries,held,0,0
+queries,invoiced,3,90000
+queries,open,0,0

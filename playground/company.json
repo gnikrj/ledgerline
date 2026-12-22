@@ -398,6 +398,19 @@
       ]
     }
   ],
+  "meters": [
+    {
+      "meter": "compute",
+      "metric": "compute_minutes",
+      "unit": "compute-unit-minutes"
+    },
+    {
+      "meter": "storage",
+      "metric": "storage_gb",
+      "unit": "GB, one reading a day"
+    }
+  ],
+  "services": [],
   "events": [
     {
       "date": "2025-03-04",
@@ -3172,6 +3185,14 @@
       "invoice": "K15-L1-2026-02-S1"
     },
     {
+      "date": "2026-02-24",
+      "type": "metering_rejected",
+      "contract": "K14",
+      "metric": "compute_minutes",
+      "used_on": "2026-02-21",
+      "reason": "the customer id on the record was not recognized"
+    },
+    {
       "date": "2026-02-25",
       "type": "usage",
       "event_id": "U-0014",
@@ -3206,6 +3227,14 @@
       "quantity": 200
     },
     {
+      "date": "2026-02-25",
+      "type": "usage",
+      "event_id": "K13-cpu-2026-02-25",
+      "contract": "K13",
+      "metric": "compute_minutes",
+      "quantity": 8000
+    },
+    {
       "date": "2026-02-26",
       "type": "payment",
       "payment_id": "P-1006",
@@ -3231,6 +3260,15 @@
       "contract": "K13",
       "metric": "storage_gb",
       "quantity": 200
+    },
+    {
+      "date": "2026-02-26",
+      "type": "meter_read",
+      "event_id": "sim-cpu-1",
+      "service": "lumen-sim-cluster",
+      "meter": "compute",
+      "quantity": 12000,
+      "used_on": "2026-02-26"
     },
     {
       "date": "2026-02-27",
@@ -3286,6 +3324,15 @@
       "quantity": 200
     },
     {
+      "date": "2026-02-27",
+      "type": "meter_read",
+      "event_id": "sim-cpu-2",
+      "service": "lumen-sim-cluster",
+      "meter": "compute",
+      "quantity": 12000,
+      "used_on": "2026-02-27"
+    },
+    {
       "date": "2026-02-28",
       "type": "usage",
       "event_id": "K13-cpu-2026-02-28",
@@ -3329,6 +3376,14 @@
       "date": "2026-02-28",
       "type": "close_period",
       "period": "2026-02"
+    },
+    {
+      "date": "2026-02-28",
+      "type": "source_total",
+      "service": "K13",
+      "meter": "compute_minutes",
+      "used_on": "2026-02-27",
+      "quantity": 8000
     },
     {
       "date": "2026-03-01",
@@ -3404,6 +3459,23 @@
       "model": "demo-matcher-1",
       "prompt_version": "cashapp-v3",
       "rationale": "Amount equals the March invoice and the payer sent it in March. No remittance advice, so the match rests on amount and timing."
+    },
+    {
+      "date": "2026-03-01",
+      "type": "source_total",
+      "service": "K14",
+      "meter": "compute_minutes",
+      "used_on": "2026-02-28",
+      "quantity": 316000
+    },
+    {
+      "date": "2026-03-01",
+      "type": "meter_read",
+      "event_id": "sim-cpu-3",
+      "service": "lumen-sim-cluster",
+      "meter": "compute",
+      "quantity": 12000,
+      "used_on": "2026-03-01"
     }
   ],
   "expected": [],

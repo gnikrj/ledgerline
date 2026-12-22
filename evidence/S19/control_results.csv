@@ -21,3 +21,7 @@ C-38,S19,0,0,Pass,billing_events.csv,no marketplace disbursements
 C-39,S19,0,0,Pass,promo_ledger.csv,no trial credits
 C-40,S19,0,0,Pass,billing_events.csv,no failed card charges
 C-41,S19,0,0,Pass,invoices.csv,no plan changes
+C-42,S19,0,0,Pass,meter_flow.csv,no usage metered
+C-43,S19,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
+C-44,S19,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
+C-45,S19,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
