@@ -11,6 +11,8 @@
       const oldest = Math.max(...M.unappliedPayments.map((p) => A.dayDiff(p.date, today)));
       items.push({ title: `${M.unappliedPayments.length} unapplied payment${M.unappliedPayments.length > 1 ? "s" : ""}, ${A.money(M.unapplied)}`, sub: `Oldest held ${oldest} day${oldest === 1 ? "" : "s"}`, href: "#/cash/unapplied", go: "Match payments" });
     }
+    const lost = A.usage(M);
+    if (lost.toWork) items.push({ title: `${lost.toWork} metering problem${lost.toWork === 1 ? "" : "s"}${lost.unbilled ? `, ${A.money(lost.unbilled)} not being paid for` : ""}`, sub: "Usage that has not reached billing or the marketplace", href: "#/metering", go: "Work the list" });
     const over30 = M.pastDue.filter((r) => Number(r.days_past_due) > 30);
     if (over30.length) items.push({ title: `${over30.length} invoice${over30.length > 1 ? "s" : ""} more than 30 days past due`, sub: `${A.money(A.sum(over30, (r) => A.cents(r.amount)))}, oldest ${Math.max(...over30.map((r) => Number(r.days_past_due)))} days`, href: "#/collections", go: "Open work list" });
     const ded = M.T.invoices.filter((i) => A.cents(i.open_deduction) > 0), disp = M.aging.filter((r) => r.disputed === "true");
@@ -79,7 +81,7 @@
     </section>`;
   }
 
-  LL.act.toCycle = () => { LL.go("analytics"); setTimeout(() => { const s = document.getElementById("cycle-throughput"); if (s) s.scrollIntoView({ block: "start" }); }, 80); };
+  LL.act.toCycle = () => { LL.go("analytics"); setTimeout(() => { const s = document.getElementById("cycle-throughput"); if (s) s.open = true; if (s) s.scrollIntoView({ block: "start" }); }, 80); };
 
   LL.views.overview = {
     page(M) {
@@ -101,18 +103,22 @@
       const closedMonths = M.revMonths.filter((m) => m <= pm).slice(-6);
       const revSer = closedMonths.map((m) => ({ d: A.monthEnd(m), v: revOf(m) }));
       const billSer = closedMonths.map((m) => ({ d: A.monthEnd(m), v: billedOf(m) }));
-      const bans = [
+      const U = A.usage(M), cards = (list, cls, sec) => list.map((x) => `<div class="${cls}">${sec ? x.replace('class="kpi', 'class="kpi kpi--secondary') : x}</div>`).join("");
+      const useSer = U.months.slice(-6).map((m) => ({ d: A.monthEnd(m), v: U.all(m) }));
+      const useCmp = U.prev ? { text: `${U.revenue >= U.all(U.prev) ? "▲" : "▼"} ${C.short(Math.abs(U.revenue - U.all(U.prev)))} vs ${A.monthName(U.prev)}`, bad: false } : { text: "No earlier month to compare", bad: false };
+      // four numbers up front: what was earned, how much of it was usage, what is owed, how fast it is collected
+      const bans = cards([
+        C.ban({ label: `Revenue in ${A.monthName(pm)}`, value: money0(revOf(pm)), href: "#/revenue", cmp: monthCmp(revOf(pm), revOf(ppm), true), spark: revSer.length > 1 ? C.spark(revSer, { name: "Revenue by month", fmt: A.money, short: C.short }) : "" }),
+        C.ban({ label: U.last ? `Usage revenue in ${A.monthName(U.last)}` : "Usage revenue", value: money0(U.revenue), href: "#/analytics/usage", cmp: useCmp, spark: useSer.length > 1 ? C.spark(useSer, { name: "Usage revenue by month", fmt: A.money, short: C.short }) : "" }),
         C.ban({ label: "Open AR", value: money0(M.openAR), href: "#/invoices", cmp: cmpMoney("openAR", "up"), spark: C.spark(ser("openAR"), { name: "Open AR", fmt: A.money, short: C.short, bad: false }) }),
-        C.ban({ label: "DSO (days)", value: dsoNow == null ? "n/a" : dsoNow.toFixed(1), href: "#/invoices", cmp: dsoCmp, spark: dsoSer.length ? C.spark(dsoSer, { name: "DSO in days", fmt: (v) => v.toFixed(1), short: (v) => v.toFixed(1) }) : "" }),
+        C.ban({ label: "DSO (days)", value: dsoNow == null ? "n/a" : dsoNow.toFixed(1), href: "#/analytics", cmp: dsoCmp, spark: dsoSer.length ? C.spark(dsoSer, { name: "DSO in days", fmt: (v) => v.toFixed(1), short: (v) => v.toFixed(1) }) : "" }),
+      ], "col-3");
+      const small = cards([
+        C.ban({ label: `Billed in ${A.monthName(pm)}`, value: money0(billedOf(pm)), href: "#/invoices", cmp: monthCmp(billedOf(pm), billedOf(ppm), true), spark: billSer.length > 1 ? C.spark(billSer, { name: "Billed by month", fmt: A.money, short: C.short }) : "" }),
         C.ban({ label: "Deferred revenue", value: money0(M.deferred), href: "#/revenue", cmp: cmpMoney("deferred", null), spark: C.spark(ser("deferred"), { name: "Deferred revenue", fmt: A.money, short: C.short }) }),
         C.ban({ label: "Unapplied cash", value: money0(M.unapplied), href: "#/cash", cmp: cmpMoney("unapplied", "up"), spark: C.spark(ser("unapplied"), { name: "Unapplied cash", fmt: A.money, short: C.short, bad: M.unapplied > 0 }) }),
-      ].map((x) => `<div class="col-3">${x}</div>`).join("");
-
-      const small = [
-        C.ban({ label: `Revenue in ${A.monthName(pm)} (last month)`, value: money0(revOf(pm)), href: "#/revenue", cmp: monthCmp(revOf(pm), revOf(ppm), true), spark: revSer.length > 1 ? C.spark(revSer, { name: "Revenue by month", fmt: A.money, short: C.short }) : "" }),
-        C.ban({ label: `Billed in ${A.monthName(pm)}`, value: money0(billedOf(pm)), href: "#/invoices", cmp: monthCmp(billedOf(pm), billedOf(ppm), true), spark: billSer.length > 1 ? C.spark(billSer, { name: "Billed by month", fmt: A.money, short: C.short }) : "" }),
         C.ban({ label: "Revenue quarter to date", value: money0(M.revQtd), href: "#/revenue", cmp: { text: "From the journal" } }),
-      ].map((x) => `<div class="col-4">${x.replace('class="kpi', 'class="kpi kpi--secondary')}</div>`).join("");
+      ], "col-3", true);
 
       const total = A.sum(Object.values(M.bucketTotals), (x) => x);
       const over30 = M.bucketTotals["31-60"] + M.bucketTotals["61-90"] + M.bucketTotals["90+"];
@@ -134,7 +140,6 @@
       const held = M.summary.controls_total - M.summary.controls_failed;
       const body = todayPlane(M, att) + `
         <section class="grid" aria-label="Key numbers">${bans}</section>
-        <section class="grid section" aria-label="More numbers">${small}</section>
         <div class="grid section">
           <section class="col-7" aria-labelledby="att-h">
             <div class="section__head"><h2 class="section__title" id="att-h">Needs attention</h2><span class="section__note">${att.length} item${att.length === 1 ? "" : "s"} &middot; <a class="an-ctlink" href="#/analytics" data-act="toCycle">Cycle time and throughput &rarr;</a></span></div>
@@ -145,10 +150,13 @@
               <h2 class="chart-title" id="age-h">${esc(title)}</h2>
               <p class="chart-sub">Open AR by days past due, ${A.money(total)} in total. Click a bar to see the invoices.</p>
               ${C.agingBars(M)}
-              <div class="section" style="margin-top:var(--space-5)">${bullets}</div>
             </div>
           </section>
-        </div>`;
+        </div>
+        <details class="an-detail"><summary>More numbers and targets</summary>
+          <div class="grid">${small}</div>
+          <div class="surface section">${bullets}</div>
+        </details>`;
       return {
         title: "Overview", work: false,
         sub: `<a href="#/controls">${held} of ${M.summary.controls_total} controls ${held === M.summary.controls_total ? "held" : "held, " + M.summary.controls_failed + " failed"}${M.caught.length ? ` &middot; ${M.caught.length} potential defect${M.caught.length === 1 ? "" : "s"} caught` : ""}</a>. Every number comes from the engine.`,

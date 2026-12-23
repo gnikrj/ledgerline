@@ -13,11 +13,11 @@ Open the console (`/app/` on the site, or the "Open the console" button on the l
 **1. The Overview (45 seconds).**
 > "This is an AR and billing desk for a SaaS and data company. Every number comes from the engine replaying a year of contracts, usage, invoices and payments. 26 of 26 controls held, and these are the potential defects they caught."
 
-Point at the KPI tiles and sparklines (open AR, DSO against an illustrative 45-day target, unapplied cash), then **Needs attention**: an AI match waiting for review, unapplied cash, an invoice past 30 days, a deduction and a credit hold.
+Point at the four numbers (revenue, usage revenue, open AR, DSO), then **Needs attention**: an AI match waiting for review, unapplied cash, metering problems, an invoice past 30 days, a deduction and a credit hold.
 
-**Optional: Metering (60 seconds).** Go to **Metering**. Usage gets lost before billing ever sees it, and no customer complains about a low bill. Every reading ends in one of five places, and the total has to match what was received. Then work the list: request the missing usage, assign the stray service to Lumen, resend the record AWS rejected.
+**Optional: Metering (60 seconds).** Go to **Usage → Metering**. Usage gets lost before billing ever sees it, and no customer complains about a low bill. Every reading ends in one of five places, and the total has to match what was received. Then work the list: request the missing usage, assign the stray service to Lumen, resend the record AWS rejected.
 
-**2. Work one item (60 seconds).** Go to **Cash application → AI review queue**. Approve the match.
+**2. Work one item (60 seconds).** Go to **Receivables → Cash application → AI review queue**. Approve the match.
 > "The AI proposed this match at 78% confidence. Policy says 90% or better and under $50K to apply on its own, so it came to a person. I approve it, and it's logged with who and why."
 
 Then **Record a payment**, and reuse an existing payment ID.

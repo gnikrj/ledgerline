@@ -114,3 +114,12 @@ a.hbar:not(.hbar--static) .hbar__track { grid-area: track; background: var(--col
   .topbar__group { flex: 1 1 100%; min-width: 0; max-width: 100%; flex-wrap: wrap; }
   .topbar .btn--small { padding: 0 var(--space-2); }
 }
+
+/* phones: the top bar is two lines, and its buttons scroll sideways like the menu */
+.topbar__acts { display: contents; }
+@media (max-width: 820px) {
+  .topbar__acts { display: flex; flex: 1 1 100%; min-width: 0; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+  .topbar__acts::-webkit-scrollbar { display: none; }
+  .topbar .topbar__acts .topbar__group { flex: none; max-width: none; flex-wrap: nowrap; }
+  .topbar__acts .btn { white-space: nowrap; }
+}

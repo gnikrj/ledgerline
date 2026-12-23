@@ -135,7 +135,7 @@
         { label: "Amount", num: true, html: (r) => amt(r.amount) },
       ], newestFirst(alerts).slice(0, 25), { emptyTitle: "No alerts", emptyBody: "" }));
 
-      return { bind: growMeters, title: "Usage billing", work: true, sub: "Trials, card customers, cloud marketplaces and plan changes. Rate card is illustrative.", body: status + meterSec + who + card + mkt + changes + trials + al };
+      return { bind: growMeters, title: "Usage billing", work: true, sub: "Trials, card customers, cloud marketplaces and plan changes. Rate card is illustrative.", body: status + meterSec + who + mkt + `<details class="an-detail"><summary>History: card charges, plan changes, trial credits and alerts</summary>${card}${changes}${trials}${al}</details>` };
     },
   };
 })();

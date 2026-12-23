@@ -196,11 +196,17 @@
   }
 
   // ---- routing ----------------------------------------------------------------------------------------------------
-  const NAV = [
-    ["overview", "Overview", "g o"], ["customers", "Customers", "g c"], ["contracts", "Contracts", "g t"], ["invoices", "Invoices and aging", "g i"], ["metering", "Metering", "g u"], ["billing", "Usage billing", "g b"], ["notifications", "Notifications", "g n"],
-    ["cash", "Cash application", "g a"], ["collections", "Collections", "g l"], ["revenue", "Revenue", "g r"], ["analytics", "Analytics", "g y"], ["close", "Close", "g m"],
-    ["controls", "Controls", "g k"], ["events", "Event log", "g e"],
+  // Seven groups. The first page in a group is where the group opens; the rest show once you are in it.
+  const GROUPS = [
+    ["Overview", [["overview", "Overview"]]],
+    ["Customers", [["customers", "Customers"], ["contracts", "Contracts"]]],
+    ["Usage", [["metering", "Metering"], ["billing", "Usage billing"]]],
+    ["Receivables", [["invoices", "Invoices and aging"], ["cash", "Cash application"], ["collections", "Collections"]]],
+    ["Revenue", [["revenue", "Revenue"], ["close", "Month-end close"]]],
+    ["Analytics", [["analytics", "Cash cycle"], ["analytics/usage", "Usage trends"]]],
+    ["Controls", [["controls", "Controls"], ["events", "Event log"]]],
   ];
+  const NAV = GROUPS.flatMap(([, pages]) => pages);
   LL.NAV = NAV;
   // the red eyebrow over each page title: what the page is for, in a few words
   const EYEBROW = {
@@ -219,7 +225,7 @@
       <span class="topbar__sep" aria-hidden="true">/</span>
       <a class="topbar__brand" href="#/overview" aria-label="Northbeam Data, Inc. Go to Overview">Northbeam Data, Inc. <small>demo, synthetic</small></a>
       <div class="topbar__today"><span>Today</span><strong>${esc(A.longDate(t))}</strong></div>
-      <div class="topbar__group" role="group" aria-label="Move today forward">
+      <div class="topbar__acts"><div class="topbar__group" role="group" aria-label="Move today forward">
         <button class="btn btn--quiet btn--small" type="button" data-act="advance" data-days="1" title="Shortcut: ]">+1 day</button>
         <button class="btn btn--quiet btn--small" type="button" data-act="advance" data-days="7">+1 week</button>
         <button class="btn btn--quiet btn--small" type="button" data-act="monthEnd">Go to month end</button>
@@ -232,7 +238,7 @@
         <span class="topbar__group" id="reset-slot"><button class="btn btn--secondary btn--small" type="button" data-act="reset">Reset demo</button></span>
         <button class="btn btn--quiet btn--small" type="button" data-act="palette" aria-label="Search and run commands" title="Ctrl+K">Search <span class="kbd">Ctrl K</span></button>
         <button class="btn btn--secondary btn--small" type="button" data-act="prefs" aria-haspopup="dialog" aria-expanded="false">Preferences</button>
-      </div>`;
+      </div></div>`;
   }
   function renderSidebar(route) {
     const M = LL.M;
@@ -242,10 +248,21 @@
       collections: M.pastDue.filter((r) => Number(r.days_past_due) > 30).length,
       close: M.months.filter((m) => m.pastEnd).length,
     };
-    $("#sidebar").innerHTML = `<nav class="nav" aria-label="Main">${NAV.map(([k, label]) =>
-      `<a class="nav__item" href="#/${k}"${route.name === k ? ' aria-current="page"' : ""}><span>${esc(label)}</span>${counts[k] ? `<span class="nav__count" aria-label="${counts[k]} need attention">${counts[k]}</span>` : ""}</a>`).join("")}</nav>
+    const at = NAV.some(([k]) => k === `${route.name}/${route.a}`) ? `${route.name}/${route.a}` : ({ portal: "customers", notifications: "overview" })[route.name] || route.name;
+    const count = (n) => (n ? `<span class="nav__count" aria-label="${n} need attention">${n}</span>` : "");
+    const pageLink = ([k, label]) => `<a class="nav__item nav__item--sub" href="#/${k}"${k === at ? ' aria-current="page"' : ""}><span>${esc(label)}</span>${count(counts[k])}</a>`;
+    const open = GROUPS.find(([, pages]) => pages.some(([k]) => k === at));
+    $("#sidebar").innerHTML = `<nav class="nav" aria-label="Main">${GROUPS.map((g) => {
+      const [label, pages] = g, on = g === open;
+      if (pages.length === 1) return pageLink(pages[0]).replace(" nav__item--sub", "");
+      return `<a class="nav__item${on ? " is-open" : ""}" href="#/${pages[0][0]}"><span>${esc(label)}</span>${on ? "" : count(A.sum(pages, ([k]) => counts[k] || 0))}</a>${on ? `<div class="nav__sub">${pages.map(pageLink).join("")}</div>` : ""}`;
+    }).join("")}</nav>${open && open[1].length > 1 ? `<nav class="nav nav--phone" aria-label="${esc(open[0])} pages">${open[1].map(pageLink).join("")}</nav>` : ""}
       <div class="sidebar__foot"><a href="#/feedback">Send feedback</a><br><a href="#/about">About this demo</a><br><a href="#" data-act="shortcuts">Keyboard shortcuts (?)</a></div>`;
   }
+
+  const folds = new Set();
+  const foldKey = (d) => LL.route().name + "|" + (d.querySelector("summary") || d).textContent;
+  document.addEventListener("toggle", (e) => { if (e.target.isConnected && e.target.matches("#main details")) folds[e.target.open ? "add" : "delete"](foldKey(e.target)); }, true);
 
   function render() {
     renderTopbar();
@@ -253,7 +270,7 @@
     let v = LL.views[route.name];
     if (!v) { v = LL.views.overview; }
     const key = v === LL.views[route.name] ? route.name : "overview";
-    renderSidebar({ name: key });
+    renderSidebar({ name: key, a: route.a });
     const focused = document.activeElement && document.activeElement.id;
     const caret = document.activeElement && document.activeElement.selectionStart;
     const info = v.page(LL.M, route);
@@ -261,8 +278,10 @@
     document.title = `${info.title} | Ledgerline console`;
     const crumbs = (info.crumbs || []).map((c) => (c[1] ? `<a href="${esc(c[1])}">${esc(c[0])}</a>` : `<span>${esc(c[0])}</span>`)).join(" / ");
     $("#main").innerHTML = `<div class="view ${info.work ? "view--work" : "view--story"}">
-      <div class="page__head"><div class="page__row"><div>${crumbs ? `<div class="crumbs">${crumbs}</div>` : EYEBROW[key] ? `<div class="eyebrow">${esc(EYEBROW[key])}</div>` : ""}<h1 class="page__title">${esc(info.title)}</h1>${info.sub ? `<p class="page__sub">${info.sub}</p>` : ""}</div>${info.actions ? `<div class="btn-row">${info.actions}</div>` : ""}</div></div>
+      <div class="page__head"><div class="page__row"><div>${crumbs ? `<div class="crumbs">${crumbs}</div>` : EYEBROW[key] ? `<div class="eyebrow">${esc(info.eyebrow || EYEBROW[key])}</div>` : ""}<h1 class="page__title">${esc(info.title)}</h1>${info.sub ? `<p class="page__sub">${info.sub}</p>` : ""}</div>${info.actions ? `<div class="btn-row">${info.actions}</div>` : ""}</div></div>
       ${info.body}</div>`;
+    // keep the fold-outs a person opened open, when an action or the slider redraws the page
+    document.querySelectorAll("#main details").forEach((d) => { if (folds.has(foldKey(d))) d.open = true; });
     if (info.bind) info.bind($("#main"), LL.M, route);
     if (focused) { const e = document.getElementById(focused); if (e && e.tagName) { e.focus(); if (caret != null && e.setSelectionRange) try { e.setSelectionRange(caret, caret); } catch (x) { /* not a text input */ } } }
     LL.ui.refreshDrawer();
@@ -363,7 +382,7 @@
     if ($("#palette")) return;
     const M = LL.M, items = [];
     const go = (label, hash, hint) => items.push({ label, hint: hint || "Go to", run: () => LL.go(hash) });
-    NAV.forEach(([k, l]) => go(l, k, "Screen"));
+    NAV.concat([["notifications", "Notifications"]]).forEach(([k, l]) => go(l, k, "Screen"));
     const nm = M.nextToClose;
     items.push({ label: "Record payment", hint: "Action", run: () => LL.go("cash/record") });
     if (nm) items.push({ label: "Close " + A.monthName(nm.month), hint: nm.status === "ready" ? "Action" : "Not yet: month is still open", run: () => LL.go("close") });
@@ -410,7 +429,7 @@
     if (["input", "select", "textarea"].includes(tag) || e.ctrlKey || e.metaKey || e.altKey || $("#palette")) return;
     if (gPending) {
       gPending = false; clearTimeout(gTimer);
-      const map = { o: "overview", c: "customers", t: "contracts", i: "invoices", a: "cash", l: "collections", r: "revenue", y: "analytics", m: "close", k: "controls", e: "events", n: "notifications", b: "billing", u: "metering" };
+      const map = { o: "overview", c: "customers", t: "contracts", i: "invoices", a: "cash", l: "collections", r: "revenue", y: "analytics", m: "close", k: "controls", e: "events", n: "notifications", b: "billing", u: "metering", s: "analytics/usage" };
       if (map[e.key]) { e.preventDefault(); LL.go(map[e.key]); }
       return;
     }

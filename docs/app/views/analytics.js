@@ -157,7 +157,7 @@
     let pts = monthly.filter((p) => p.d >= start);
     if (pts.length < 2) pts = monthly.slice(-2);
     const havePts = pts.filter((p) => p.dso != null && p.bpdso != null);
-    if (havePts.length < 1) return { html: "" };
+    if (havePts.length < 1) return { html: "", targets: "" };
     const t0 = Date.parse(pts[0].d + "T00:00:00Z"), t1 = Date.parse(pts[pts.length - 1].d + "T00:00:00Z");
     const xOf = (p) => (t1 === t0 ? 1 : (Date.parse(p.d + "T00:00:00Z") - t0) / (t1 - t0));
     const px = pts.map((p) => ({ x: xOf(p), d: p.d }));
@@ -180,11 +180,11 @@
       last.dso == null ? "" : C.bullet({ label: "DSO", value: last.dso, target: tg.dso_days || 45, max: (tg.dso_days || 45) * 2, fmt: (v) => d1(v) + " days", goodWhen: "low", bands: [0.5, 0.75, 1] }),
       cl == null ? "" : C.bullet({ label: "Collection effectiveness", value: cl, target: ceiTarget, max: 100, fmt: (v) => v.toFixed(0) + "%", goodWhen: "high", bands: [0.6, 0.8, 1], note: lastCei ? "month ended " + dayLabel(lastCei.d) : "" }),
     ].join("");
-    const html = `<section class="section grid"><div class="col-8"><div class="surface">${chartHead(title, "Month-ends and today, same dates on every panel. Dark line: DSO. Gray line: DSO if every open invoice were current.")}
-      <div class="an-panels" role="img" aria-label="${esc(text)}">${panels.join("")}${xAxis(px)}</div>
-      <p class="an-foot">Best possible DSO = current AR / credit sales x days. CEI = (begin AR + sales - end AR) / (begin AR + sales - end current AR). Credit sales are invoices dated in the 90 days to each date, with days = 90, the same window as DSO. CEI is shown for completed months only. Month-end replays of the engine.</p></div></div>
-      <div class="col-4"><div class="surface"><h2 class="chart-title">Against targets</h2><p class="chart-sub">Illustrative targets, not engine output.</p>${bullets}</div></div></section>`;
-    return { html };
+    const html = `<section class="section"><div class="surface">${chartHead(title, "Month-ends and today, same dates on every panel. Dark line: DSO. Gray line: DSO if every open invoice were current.")}
+      <div class="an-panels" role="img" aria-label="${esc(text)}">${panels.join("")}${xAxis(px)}</div></div></section>`;
+    const targets = `<section class="section"><div class="surface"><h2 class="chart-title">Against targets</h2><p class="chart-sub">Illustrative targets, not engine output.</p>${bullets}
+      <p class="an-foot">Best possible DSO = current AR / credit sales x days. CEI = (begin AR + sales - end AR) / (begin AR + sales - end current AR). Credit sales are invoices dated in the 90 days to each date, with days = 90, the same window as DSO. CEI is shown for completed months only. Month-end replays of the engine.</p></div></section>`;
+    return { html, targets };
   }
 
   // ---- 4. payment behavior by customer (dot plot) --------------------------------------------------------------------
@@ -496,12 +496,60 @@
     step();
   };
 
+  // ---- usage trends: four numbers, the meters, and who the usage comes from ------------------------------------------------
+  const pctText = (v) => `${v > 0 ? "+" : ""}${Math.round(v * 100)}%`;
+  function usagePage(M) {
+    const u = A.usage(M);
+    if (!u.last) return LL.ui.empty("No closed month yet", "Usage trends start once the first month is closed.");
+    const mon = (m) => A.monthName(m), ends = u.months.map((m) => ({ d: A.monthEnd(m), m }));
+    const top = u.customers[0], topShare = u.revenue ? Math.round((top.now / u.revenue) * 100) : 0;
+    const bans = [
+      C.ban({ label: `Usage revenue in ${mon(u.last)}`, value: A.money0(u.revenue), cmp: u.prev ? C.compare(u.revenue, u.all(u.prev), A.monthEnd(u.prev), C.short) : { text: "No earlier month to compare" }, spark: C.spark(ends.map((e) => ({ d: e.d, v: u.all(e.m) })), { name: "Usage revenue by month", fmt: A.money, short: C.short }) }),
+      C.ban({ label: "Share of all revenue", value: u.share == null ? "n/a" : Math.round(u.share * 100) + "%", cmp: { text: `The rest is subscriptions, data and services` } }),
+      C.ban({ label: "Growth from the same customers", value: u.growth == null ? "n/a" : pctText(u.growth), cmp: { text: u.then ? `${plural(u.same.length, "customer")}, ${mon(u.then)} to ${mon(u.last)}`: "Needs three months of history", bad: u.growth != null && u.growth < 0 } }),
+      C.ban({ label: "Metered but not being paid for", value: A.money0(u.unbilled), href: "#/metering", cmp: { text: u.toWork ? `${plural(u.toWork, "item")} to work in Metering` : "Nothing waiting", bad: u.unbilled > 0 } }),
+    ].map((x) => `<div class="col-3">${x}</div>`).join("");
+
+    // one small chart per meter, each on its own scale because the units differ
+    const show = u.months.slice(-12), W = 150, H = 48, bw = Math.min(18, (W - 8) / show.length - 3);
+    const meters = Object.keys(u.volume).map((k) => {
+      const days = (m) => (k === "storage_gb" ? Number(A.monthEnd(m).slice(8, 10)) : 1);
+      const vals = show.map((m) => (u.volume[k][m] || 0) / days(m));
+      return { k, vals, now: vals[vals.length - 1], then: vals.length > 3 ? vals[vals.length - 4] : 0 };
+    }).filter((r) => r.vals.some((v) => v)).sort((a, b) => (b.then ? b.now / b.then : 0) - (a.then ? a.now / a.then : 0));
+    const n0 = (v) => Math.round(v).toLocaleString("en-US");
+    const tiles = meters.map((r) => {
+      const max = Math.max(...r.vals), [label, unit] = LL.meterName(r.k), slot = (W - 8) / show.length;
+      const bars = r.vals.map((v, i) => { const h = v ? Math.max(1.5, (v / max) * (H - 4)) : 0; return `<rect class="sm__bar${i === show.length - 1 ? " is-now" : ""}" x="${(4 + i * slot).toFixed(1)}" y="${(H - 1 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}"/>`; }).join("");
+      const tick = (i) => `<span class="sm__tick" style="left:${(((4 + i * slot + bw / 2) / W) * 100).toFixed(1)}%">${mon(show[i]).slice(0, 3)}</span>`;
+      const text = `${label} by month: ${show.map((m, i) => `${mon(m)} ${n0(r.vals[i])}`).join(", ")}.`;
+      return `<figure class="sm"><figcaption class="sm__name">${esc(label)}</figcaption><svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="none" role="img" aria-label="${esc(text)}"><line class="sm__base" x1="0" x2="${W}" y1="${H - 0.5}" y2="${H - 0.5}"/>${bars}</svg>
+        <div class="sm__axis" aria-hidden="true">${tick(0)}${show.length > 1 ? tick(show.length - 1) : ""}</div>
+        <div class="sm__total">${n0(r.now)}<span> ${esc(unit)}</span></div><div class="sm__note">${r.then ? `${pctText(r.now / r.then - 1)} since ${mon(show[show.length - 4])}` : "New in the last three months"}</div></figure>`;
+    }).join("");
+    const lead = meters.find((r) => r.then), leadG = lead ? lead.now / lead.then - 1 : 0;
+    const mTitle = !lead ? "Billed volume by meter" : leadG > 0 ? `Fastest-growing meter: ${LL.meterName(lead.k)[0]}, up ${Math.round(leadG * 100)}% in three months` : "No meter has grown over the last three months";
+
+    const table = LL.ui.table([
+      { label: "Customer", html: (r) => `<a class="row-link" href="#/customers/${esc(r.id)}">${esc(M.custName(r.id))}</a>` },
+      { label: `${mon(u.last)} usage`, num: true, html: (r) => A.money(r.now) },
+      { label: "Share", num: true, html: (r) => (u.revenue ? Math.round((r.now / u.revenue) * 100) + "%" : "") },
+      { label: u.then ? `Since ${mon(u.then)}` : "Change", num: true, html: (r) => (r.then ? pctText(r.now / r.then - 1) : u.then ? "New" : "") },
+      { label: "Credit left today", num: true, html: (r) => (r.credits == null ? "" : r.credits ? A.money(r.credits) : "Used up") },
+      { label: "By month", html: (r) => C.spark(ends.map((e, i) => ({ d: e.d, v: r.series[i] })), { name: `${M.custName(r.id)} usage revenue`, fmt: A.money, short: C.short }) },
+    ], u.customers, {});
+    return `<section class="grid" aria-label="Usage key numbers">${bans}</section>
+      <section class="section"><div class="surface">${chartHead(mTitle, `Billed volume by month through ${esc(A.monthLabel(u.last))}. Each meter has its own scale.`)}<div class="smgrid">${tiles}</div></div></section>
+      <section class="section"><div class="section__head"><h2 class="section__title">${esc(M.custName(top.id))} brings in ${topShare}% of usage revenue</h2><span class="section__note">Includes usage paid for with credits. Credit left counts usage not invoiced yet.</span></div><div class="surface surface--flush">${table}</div></section>`;
+  }
+
   // ---- page --------------------------------------------------------------------------------------------------------------------------
   LL.views.analytics = {
-    page(M0) {
+    page(M0, route) {
       const at = LL.anAsOf && LL.anAsOf < M0.today ? LL.anAsOf : M0.today;
       const M = at === M0.today ? M0 : modelAt(at) || M0;
       const today = M.today;
+      if (route && route.a === "usage") return { bind: bindYear, title: "Usage trends", eyebrow: "Usage and revenue", work: false, sub: "How much customers use, what it earns, and what isn't being paid for.", body: yearPlane(M0.today, today) + usagePage(M) };
       const monthly = monthlyPoints(today);
       const cy = cycle(M);
       const prior = monthly.find((p) => p.d === C.priorMonthEnd(today));
@@ -518,20 +566,24 @@
       const cs = cycleSection(M);
       // One period control, one row of numbers, four stories. Detail tables sit behind a toggle.
       const four = bans.length ? [bans[1], cs.medBan, bans[2], bans[3]].map((x) => `<div class="col-3">${x}</div>`).join("") : "";
+      const tr = trends(M, monthly);
       const body = yearPlane(M0.today, today) + `
         <div class="section__head an-period"><span class="section__note">Trend period</span>${chips()}</div>
         <section class="grid" aria-label="Key numbers">${four}</section>
         ${cy.html}
-        ${trends(M, monthly).html}
-        <section class="section" id="cycle-throughput">${cs.dist}</section>
-        <section class="section">${cs.throughput}</section>
-        <details class="an-detail"><summary>Show the detail tables</summary>
+        ${tr.html}
+        <details class="an-detail" id="cycle-throughput"><summary>Payment timing, throughput and targets</summary>
+          <section>${cs.dist}</section>
+          <section class="section">${cs.throughput}</section>
+          ${tr.targets}
+        </details>
+        <details class="an-detail"><summary>Detail tables</summary>
           <p class="chart-sub">Stage clocks, past-due buckets, month-end metrics and open work, straight from the engine's tables.</p>
           <div class="section">${cs.stages}</div>
           ${collections(M)}
           ${tables(M, monthly)}
         </details>`;
-      return { bind: bindYear, title: "Analytics", work: false, sub: "Where cash time goes: the days between billing and applied cash, beyond a single DSO number. Every figure comes from the engine's tables.", body };
+      return { bind: bindYear, title: "Cash cycle", work: false, sub: "Where the days go between billing a customer and applying their cash.", body };
     },
   };
 })();

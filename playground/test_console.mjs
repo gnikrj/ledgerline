@@ -283,6 +283,17 @@ for (const [n, k] of SAMPLES) {
   check("all three describe themselves in the event log", ["meter_read", "register_service", "metering_accepted", "metering_rejected", "source_total"].every((t) => A.describeEvent({ type: t, quantity: 1, service: "s", contract: "K1", metric: "m", used_on: "2026-01-01" }, base.M) !== t));
 }
 
+// ---- usage trends: ties to the journal and the seed ----
+{
+  const u = A.usage(base.M), last = base.M.revByStream.UsageRevenue[u.last];
+  check("usage: revenue ties to the journal", u.revenue === last && u.last === A.shiftMonth(A.monthOf(TODAY), -1), `${u.revenue} vs ${last}`);
+  check("usage: every dollar has a customer and they sum to the total", u.customers.every((r) => base.M.custById[r.id]) && A.sum(u.customers, (r) => r.now) === u.revenue);
+  check("usage: every month's customers sum to the journal", u.months.every((m, i) => A.sum(u.customers, (r) => r.series[i]) === (base.M.revByStream.UsageRevenue[m] || 0)));
+  check("usage: Kestrel's compute volume matches its billed readings", u.volume.compute_minutes[u.last] === 1120000 + 1120000 + 164000, String(u.volume.compute_minutes[u.last]));
+  check("usage: growth compares only customers billed in both months", u.same.length > 0 && u.same.every((c) => u.customers.find((r) => r.id === c).then > 0));
+  check("usage: unpaid usage is the open metering value (252.00 + 1,960.00)", u.unbilled === 221200 && u.toWork === 3, String(u.unbilled));
+}
+
 // ---- money validation helper ----
 check("parseMoney accepts $5,000.50", A.parseMoney("$5,000.50").value === "5000.50");
 check("parseMoney rejects words", !A.parseMoney("abc").ok && !A.parseMoney("").ok && !A.parseMoney("0").ok);

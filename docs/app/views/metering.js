@@ -15,6 +15,7 @@
     ["open", "Waiting for month end", "Booked, not invoiced yet"],
     ["invoiced", "Invoiced", "Billed or covered by credits"],
   ];
+  LL.meterName = (m) => [name(m), m === "storage_gb" ? "GB a day, average" : unit(m)];
   const num = (n) => Number(n).toLocaleString("en-US");
   const prevMonth = (m) => { const [y, mo] = m.split("-").map(Number); return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`; };
 
@@ -109,12 +110,12 @@
       const work = `<section class="section"><div class="section__head"><h2 class="section__title">To work</h2><span class="section__note">Usage that would be lost or billed wrong if nobody looked.</span></div><div class="surface surface--flush">${U.table(cols({ label: "Fix", html: (r) => fix(M, r) }), open, { emptyTitle: "Nothing to work", emptyBody: "Undo or reset the demo to bring the examples back." })}</div></section>`;
       const cleared = done.length ? `<section class="section"><div class="section__head"><h2 class="section__title">Cleared</h2><span class="section__note">Found, fixed and kept as evidence.</span></div><div class="surface surface--flush">${U.table(cols({ label: "Cleared", cls: "nowrap", html: (r) => (r.cleared_on ? A.longDate(r.cleared_on) : "Released") }), done, {})}</div></section>` : "";
       const checks = M.controls.filter((c) => ["C-04", "C-07", "C-42", "C-43", "C-44", "C-45"].includes(c.control_id));
-      const ctl = `<section class="section"><div class="section__head"><h2 class="section__title">What checks this</h2><span class="section__note">Run on every replay.</span></div><div class="surface surface--flush">${U.table([
+      const ctl = `<details class="an-detail"><summary>Controls that check this</summary><section class="section"><div class="section__head"><h2 class="section__title">What checks this</h2><span class="section__note">Run on every replay.</span></div><div class="surface surface--flush">${U.table([
         { label: "Control", cls: "nowrap mono", html: (c) => esc(c.control_id) },
         { label: "What it does", html: (c) => esc(A.CONTROL_NAMES[c.control_id]) },
         { label: "Result", html: (c) => U.badge(c.result === "Pass" ? "Held" : "Failed", c.result === "Pass" ? "good" : "bad") },
         { label: "This run", cls: "wrap", html: (c) => `<span class="muted">${esc(c.note)}</span>` },
-      ], checks, {})}</div></section>`;
+      ], checks, {})}</div></section></details>`;
       return { title: "Metering", work: true, sub: "From the product's readings to the invoice. Nobody complains about a bill that is too low, so this page looks for usage that never made it.", body: status + work + flow + cleared + ctl };
     },
   };

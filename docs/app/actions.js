@@ -208,6 +208,39 @@
     return M;
   };
 
+  // Usage numbers for the Overview and Analytics. Dollars are UsageRevenue in the journal (so usage paid for
+  // with prepaid credits counts); volumes are the readings that were billed. Whole closed months only.
+  A.usage = (M) => {
+    const rev = {}, volume = {};
+    for (const j of M.T.journal) {
+      if (j.account !== "UsageRevenue") continue;
+      // a credit memo's source is CM-<invoice>, so find the part that names a contract
+      const k = M.contractById[(j.source + " " + j.memo).split(/[\s-]+/).find((x) => M.contractById[x])], c = k ? k.customer : "", m = j.date.slice(0, 7);
+      (rev[c] = rev[c] || {})[m] = (rev[c][m] || 0) + A.cents(j.credit) - A.cents(j.debit);
+    }
+    const months = [...M.closedMonths].sort(), last = months[months.length - 1] || null, then = last && months.includes(A.shiftMonth(last, -3)) ? A.shiftMonth(last, -3) : null;
+    const prev = last && months.includes(A.shiftMonth(last, -1)) ? A.shiftMonth(last, -1) : null;
+    for (const r of M.T.meter_readings || []) {
+      const m = r.used_on.slice(0, 7);
+      if ((r.stage !== "invoiced" && r.stage !== "open") || !months.includes(m)) continue;
+      (volume[r.metric] = volume[r.metric] || {})[m] = (volume[r.metric][m] || 0) + Number(r.quantity);
+    }
+    const at = (c, m) => (m && rev[c] && rev[c][m]) || 0, all = (m) => A.sum(Object.keys(rev), (c) => at(c, m));
+    const totalRev = (m) => A.sum(Object.keys(M.revByStream), (a) => M.revByStream[a][m] || 0);
+    const same = Object.keys(rev).filter((c) => at(c, last) > 0 && at(c, then) > 0);
+    const sameThen = A.sum(same, (c) => at(c, then));
+    const credits = {};
+    for (const p of M.T.credit_pools || []) if (p.kind === "prepaid" && p.expired !== "true" && M.contractById[p.contract]) { const c = M.contractById[p.contract].customer; credits[c] = (credits[c] || 0) + A.cents(p.remaining); }
+    const open = (M.T.meter_exceptions || []).filter((r) => r.status === "open");
+    return {
+      months, last, prev, then, volume, same, all,
+      revenue: last ? all(last) : 0, share: last && totalRev(last) ? all(last) / totalRev(last) : null,
+      growth: sameThen ? A.sum(same, (c) => at(c, last)) / sameThen - 1 : null,
+      customers: Object.keys(rev).map((c) => ({ id: c, now: at(c, last), then: at(c, then), series: months.map((m) => at(c, m)), credits: c in credits ? credits[c] : null })).filter((r) => r.now || r.then).sort((a, b) => b.now - a.now),
+      unbilled: A.sum(open, (r) => A.cents(r.value)), toWork: open.length,
+    };
+  };
+
   // Which customer does an event belong to?
   A.eventCustomer = (e, M) => {
     if (e.customer) return e.customer;
