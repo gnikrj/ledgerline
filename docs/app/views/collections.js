@@ -33,7 +33,7 @@
         { label: "Next action", cls: "wrap", html: (r) => `${r.disputed ? U.badge("Disputed", "attention") + " " : ""}${esc(r.action)}` },
         { label: "Action", cls: "table__actions", html: (r) => `<button class="btn btn--primary btn--small" type="button" data-act="draftEmail" data-id="${esc(r.invoice)}">Draft email</button> <button class="btn btn--quiet btn--small" type="button" data-act="openDisputeForm" data-id="${esc(r.invoice)}">Open dispute</button> <button class="btn btn--quiet btn--small" type="button" data-act="resolveForm" data-id="${esc(r.invoice)}">Resolve dispute</button> <button class="btn btn--quiet btn--small" type="button" data-act="writeOffForm" data-id="${esc(r.invoice)}">Write off</button>` },
       ], rows, { rowClass: (r) => (r.dpd > 30 ? "is-attention" : ""), emptyTitle: "Nothing is past due", emptyBody: "Move today forward to see invoices age, or open the Invoices screen." })}</div>
-      <p class="section__note" style="margin-top:var(--space-3)">Sorted by days past due times amount. Emails are drafts: this app never sends anything.</p>`;
+      <p class="section__note" style="margin-top:var(--space-3)">Sorted by days past due times amount. Emails are drafts: this app never sends anything. Is this the best order? <a href="https://jeffreyrking.com/work/call-list/">Try others in Who should we call first?</a></p>`;
     void total;
     return { title: "Collections", work: true, sub: `${rows.length} item${rows.length === 1 ? "" : "s"}, ${A.money(total)} to chase. Biggest and oldest first.`, body };
     },
