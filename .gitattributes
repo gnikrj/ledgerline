@@ -1,0 +1,2 @@
+# Policy files are fingerprinted (SHA-256), so their bytes must be the same on every machine.
+controls/*.json text eol=lf

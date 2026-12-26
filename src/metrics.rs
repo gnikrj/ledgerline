@@ -110,7 +110,7 @@ pub fn flow_table(clocks: &[Clock], as_of: NaiveDate) -> Vec<FlowRow> {
             still_open: cs.len() - completed.len(),
             avg_wip,
             throughput_per_day: throughput,
-            implied_cycle_days: (throughput > 0.0).then(|| avg_wip / throughput),
+            implied_cycle_days: (throughput > 0.0).then_some(avg_wip / throughput),
             measured_cycle_days: (!completed.is_empty()).then(|| completed.iter().sum::<i64>() as f64 / completed.len() as f64),
         });
     }
