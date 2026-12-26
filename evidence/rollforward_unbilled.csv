@@ -345,3 +345,33 @@ S28,to 2026-05-05,invoiced (accrual relieved),-5551.50
 S28,to 2026-05-05,ending balance (subledger),0.00
 S28,to 2026-05-05,ending balance (GL),0.00
 S28,to 2026-05-05,difference,0.00
+S29,2026-03,beginning balance,0.00
+S29,2026-03,invoiced (accrual relieved),-713.00
+S29,2026-03,usage accrued,713.00
+S29,2026-03,ending balance (subledger),0.00
+S29,2026-03,ending balance (GL),0.00
+S29,2026-03,difference,0.00
+S30,2026-01,beginning balance,0.00
+S30,2026-01,invoiced (accrual relieved),-3500.00
+S30,2026-01,usage accrued,3500.00
+S30,2026-01,ending balance (subledger),0.00
+S30,2026-01,ending balance (GL),0.00
+S30,2026-01,difference,0.00
+S30,2026-02,beginning balance,0.00
+S30,2026-02,invoiced (accrual relieved),-3700.00
+S30,2026-02,usage accrued,3700.00
+S30,2026-02,ending balance (subledger),0.00
+S30,2026-02,ending balance (GL),0.00
+S30,2026-02,difference,0.00
+S30,2026-03,beginning balance,0.00
+S30,2026-03,invoiced (accrual relieved),-1550.00
+S30,2026-03,usage accrued,4870.00
+S30,2026-03,ending balance (subledger),3320.00
+S30,2026-03,ending balance (GL),3320.00
+S30,2026-03,difference,0.00
+S30,to 2026-04-20,beginning balance,3320.00
+S30,to 2026-04-20,draft corrected,280.00
+S30,to 2026-04-20,invoiced (accrual relieved),-3600.00
+S30,to 2026-04-20,ending balance (subledger),0.00
+S30,to 2026-04-20,ending balance (GL),0.00
+S30,to 2026-04-20,difference,0.00

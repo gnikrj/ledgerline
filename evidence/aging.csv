@@ -58,3 +58,24 @@ S28,C1,K1-L1-2026-04,2026-05-01,2026-05-31,-26,Current,2227.50,false,None; not y
 S28,C1,K1-L2-2026-04,2026-05-01,2026-05-31,-26,Current,24.00,false,None; not yet due
 S28,C2,K2-L1-2026-04,2026-05-01,2026-05-31,-26,Current,3300.00,false,None; not yet due
 S28,TOTAL,,,,,,5551.50,,agrees to GL AccountsReceivable
+S29,C1,K1-L1-2026-03,2026-03-31,2026-04-30,-30,Current,550.00,false,None; not yet due
+S29,C1,K1-L2-2026-03,2026-03-31,2026-04-30,-30,Current,163.00,false,None; not yet due
+S29,TOTAL,,,,,,713.00,,agrees to GL AccountsReceivable
+S30,C5,K5-L2-2026-01,2026-01-01,2026-01-31,79,61-90,3000.00,false,Escalate to account owner; consider credit hold
+S30,C1,K1-L1-2026-01,2026-01-31,2026-03-02,49,31-60,1000.00,false,Call the AP contact; confirm payment date
+S30,C2,K2-L1-2026-01,2026-01-31,2026-03-02,49,31-60,500.00,false,Call the AP contact; confirm payment date
+S30,C3,K3-L1-2026-01,2026-01-31,2026-03-02,49,31-60,500.00,false,Call the AP contact; confirm payment date
+S30,C4,K4-L1-2026-01,2026-01-31,2026-03-02,49,31-60,1000.00,false,Call the AP contact; confirm payment date
+S30,C6,K6-L1-2026-01,2026-01-31,2026-03-02,49,31-60,500.00,false,Call the AP contact; confirm payment date
+S30,C1,K1-L1-2026-02,2026-02-28,2026-03-30,21,1-30,1050.00,false,Send friendly reminder
+S30,C2,K2-L1-2026-02,2026-02-28,2026-03-30,21,1-30,500.00,false,Send friendly reminder
+S30,C3,K3-L1-2026-02,2026-02-28,2026-03-30,21,1-30,600.00,false,Send friendly reminder
+S30,C4,K4-L1-2026-02,2026-02-28,2026-03-30,21,1-30,1000.00,false,Send friendly reminder
+S30,C6,K6-L1-2026-02,2026-02-28,2026-03-30,21,1-30,550.00,false,Send friendly reminder
+S30,C1,K1-L1-2026-03,2026-03-31,2026-04-30,-10,Current,990.00,false,None; not yet due
+S30,C2,K2-L1-2026-03,2026-03-31,2026-04-30,-10,Current,450.00,false,None; not yet due
+S30,C3,K3-L1-2026-03,2026-04-02,2026-05-02,-12,Current,2000.00,false,None; not yet due
+S30,C5,K5-L2-TOPUP-2026-04-02,2026-04-02,2026-05-02,-12,Current,2000.00,false,None; not yet due
+S30,C6,K6-L1-2026-03,2026-04-02,2026-05-02,-12,Current,600.00,false,None; not yet due
+S30,C4,K4-L1-2026-03,2026-04-03,2026-05-03,-13,Current,1000.00,false,None; not yet due
+S30,TOTAL,,,,,,17240.00,,agrees to GL AccountsReceivable

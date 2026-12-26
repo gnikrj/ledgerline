@@ -51,6 +51,10 @@ Raw readings from three product services. Compute on K1: svc-a 30 days x 10,000 
 | C-43 Unbillable usage held, never dropped | 120 | 2 | Pass | 2 service meter(s) held for a missing contract or price; 1 reading(s) still held |
 | C-44 Daily meters never go quiet unnoticed | 35 | 1 | Pass | 35 meter-day(s) checked; 1 quiet spell(s) flagged, 0 not backfilled |
 | C-45 Marketplace metering records accepted | 30 | 2 | Pass | 30 daily record(s) sent; 2 rejection(s) flagged, 1 not yet accepted |
+| C-46 Launch readiness before anything new bills | 0 | 0 | Pass | no new capabilities in this scenario |
+| C-47 Unit conversion and rounding | 0 | 0 | Pass | no usage needed converting |
+| C-48 Pre-bill review of usage invoices | 3 | 0 | Pass | review not switched on; 3 usage invoice(s) still tested against the contract price |
+| C-49 Billing accuracy monitoring | 0 | 0 | Pass | 1 closed month(s), no credits for billing errors |
 
 ## Trial balance and balances at 2026-05-05
 

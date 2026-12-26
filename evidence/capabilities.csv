@@ -1,0 +1,2 @@
+scenario,capability,meter,metric,state,readiness,requested_on,live_on,tests_passed,tests_total,signed_off_by,held_quantity,held_unit,held_value,first_billed,time_to_monetize_days,price,conversion,owner,blockers,billed_units,revenue,illustrative_cost,illustrative_margin
+S29,AI query assistant,assistant,ai_minutes,live,green,2026-03-01,2026-03-14,2,2,Revenue accountant,0,seconds,0.00,2026-03-31,30,0.20 credits per unit,"seconds to minutes, rounded up once per invoice",Assistant product manager,,815,163.00,65.20,97.80

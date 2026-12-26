@@ -51,6 +51,10 @@ A customer buys a 24,000.00 annual commit through AWS Marketplace (fee 3%). The 
 | C-43 Unbillable usage held, never dropped | 240 | 0 | Pass | every reading had a contract and a price |
 | C-44 Daily meters never go quiet unnoticed | 0 | 0 | Pass | no daily meters in this scenario |
 | C-45 Marketplace metering records accepted | 240 | 0 | Pass | 240 daily record(s) sent; 0 rejection(s) flagged, 0 not yet accepted |
+| C-46 Launch readiness before anything new bills | 0 | 0 | Pass | no new capabilities in this scenario |
+| C-47 Unit conversion and rounding | 0 | 0 | Pass | no usage needed converting |
+| C-48 Pre-bill review of usage invoices | 4 | 0 | Pass | review not switched on; 4 usage invoice(s) still tested against the contract price |
+| C-49 Billing accuracy monitoring | 0 | 0 | Pass | 4 closed month(s), no credits for billing errors |
 
 ## Trial balance and balances at 2026-05-05
 

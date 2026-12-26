@@ -1,5 +1,5 @@
 /target
-HANDOFF.md
+HANDOFF*.md
 
 # local test-harness output
 out_*.html

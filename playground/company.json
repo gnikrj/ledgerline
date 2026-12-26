@@ -139,6 +139,15 @@
               }
             ]
           }
+        },
+        {
+          "id": "L2",
+          "kind": "usage",
+          "metric": "ai_minutes",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.20"
+          }
         }
       ]
     },
@@ -157,6 +166,15 @@
           "pricing": {
             "type": "flat",
             "unit_price": "0.001"
+          }
+        },
+        {
+          "id": "L2",
+          "kind": "usage",
+          "metric": "vector_searches",
+          "pricing": {
+            "type": "flat",
+            "unit_price": "0.40"
           }
         }
       ]
@@ -410,7 +428,16 @@
       "unit": "GB, one reading a day"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "service": "copperline-prod",
+      "contract": "K3"
+    },
+    {
+      "service": "dovetail-prod",
+      "contract": "K4"
+    }
+  ],
   "events": [
     {
       "date": "2025-03-04",
@@ -1460,7 +1487,8 @@
       "type": "resolve_dispute",
       "invoice": "K3-L1-2025-08",
       "outcome": "credit",
-      "amount": "150.00"
+      "amount": "150.00",
+      "root_cause": "billing_error"
     },
     {
       "date": "2025-10-28",
@@ -1940,6 +1968,80 @@
       "quantity": 90000
     },
     {
+      "date": "2025-12-08",
+      "type": "register_capability",
+      "capability": "AI query assistant",
+      "meter": "assistant",
+      "metric": "ai_minutes",
+      "billing_unit": "minutes",
+      "source_unit": "seconds",
+      "owner": "Assistant product manager"
+    },
+    {
+      "date": "2025-12-15",
+      "type": "set_capability_rating",
+      "capability": "AI query assistant",
+      "credits_per_unit": "0.20",
+      "conversion": {
+        "factor": "1/60",
+        "rounding": "up",
+        "granularity": "per_reading"
+      },
+      "cost_per_unit": "0.08"
+    },
+    {
+      "date": "2025-12-16",
+      "type": "add_billing_test",
+      "test_id": "AI-1",
+      "capability": "AI query assistant",
+      "readings": [
+        {
+          "quantity": 90,
+          "used_on": "2025-12-10"
+        },
+        {
+          "quantity": 90,
+          "used_on": "2025-12-10"
+        },
+        {
+          "quantity": 90,
+          "used_on": "2025-12-11"
+        }
+      ],
+      "expected": {
+        "quantity_billed": 5,
+        "amount": "1.00"
+      }
+    },
+    {
+      "date": "2025-12-16",
+      "type": "add_billing_test",
+      "test_id": "AI-2",
+      "capability": "AI query assistant",
+      "readings": [
+        {
+          "quantity": 3600,
+          "used_on": "2025-12-10"
+        }
+      ],
+      "expected": {
+        "quantity_billed": 60,
+        "amount": "12.00"
+      }
+    },
+    {
+      "date": "2025-12-18",
+      "type": "set_capability_rating",
+      "capability": "AI query assistant",
+      "credits_per_unit": "0.20",
+      "conversion": {
+        "factor": "1/60",
+        "rounding": "up",
+        "granularity": "per_period"
+      },
+      "cost_per_unit": "0.08"
+    },
+    {
       "date": "2025-12-31",
       "type": "close_period",
       "period": "2025-12"
@@ -2047,7 +2149,7 @@
       "event_id": "K13-gb-2026-01-12",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-13",
@@ -2063,7 +2165,7 @@
       "event_id": "K13-gb-2026-01-13",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-14",
@@ -2079,7 +2181,7 @@
       "event_id": "K13-gb-2026-01-14",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-14",
@@ -2119,7 +2221,7 @@
       "event_id": "K13-gb-2026-01-15",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-16",
@@ -2135,7 +2237,7 @@
       "event_id": "K13-gb-2026-01-16",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-17",
@@ -2151,7 +2253,7 @@
       "event_id": "K13-gb-2026-01-17",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-18",
@@ -2175,7 +2277,7 @@
       "event_id": "K13-gb-2026-01-18",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-19",
@@ -2191,7 +2293,7 @@
       "event_id": "K13-gb-2026-01-19",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-20",
@@ -2241,7 +2343,7 @@
       "event_id": "K13-gb-2026-01-20",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-21",
@@ -2257,7 +2359,7 @@
       "event_id": "K13-gb-2026-01-21",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-21",
@@ -2297,7 +2399,7 @@
       "event_id": "K13-gb-2026-01-22",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-23",
@@ -2323,7 +2425,7 @@
       "event_id": "K13-gb-2026-01-23",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-24",
@@ -2339,7 +2441,7 @@
       "event_id": "K13-gb-2026-01-24",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-25",
@@ -2355,7 +2457,7 @@
       "event_id": "K13-gb-2026-01-25",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-26",
@@ -2398,7 +2500,7 @@
       "event_id": "K13-gb-2026-01-26",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-27",
@@ -2422,7 +2524,7 @@
       "event_id": "K13-gb-2026-01-27",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-28",
@@ -2446,7 +2548,7 @@
       "event_id": "K13-gb-2026-01-28",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-28",
@@ -2494,7 +2596,7 @@
       "event_id": "K13-gb-2026-01-29",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-30",
@@ -2510,7 +2612,7 @@
       "event_id": "K13-gb-2026-01-30",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-31",
@@ -2526,7 +2628,7 @@
       "event_id": "K13-gb-2026-01-31",
       "contract": "K13",
       "metric": "storage_gb",
-      "quantity": 200
+      "quantity": 240
     },
     {
       "date": "2026-01-31",
@@ -2551,6 +2653,234 @@
       "contract": "K15",
       "metric": "compute_minutes",
       "quantity": 90000
+    },
+    {
+      "date": "2026-01-08",
+      "type": "revenue_signoff",
+      "capability": "AI query assistant",
+      "by": "Revenue accountant",
+      "note": "Usage-based, recognized as consumed"
+    },
+    {
+      "date": "2026-01-12",
+      "type": "go_live",
+      "capability": "AI query assistant"
+    },
+    {
+      "date": "2026-01-05",
+      "type": "meter_read",
+      "event_id": "ai-001",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8200
+    },
+    {
+      "date": "2026-01-06",
+      "type": "meter_read",
+      "event_id": "ai-002",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8262
+    },
+    {
+      "date": "2026-01-07",
+      "type": "meter_read",
+      "event_id": "ai-003",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8398
+    },
+    {
+      "date": "2026-01-08",
+      "type": "meter_read",
+      "event_id": "ai-004",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8608
+    },
+    {
+      "date": "2026-01-09",
+      "type": "meter_read",
+      "event_id": "ai-005",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8892
+    },
+    {
+      "date": "2026-01-10",
+      "type": "meter_read",
+      "event_id": "ai-006",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9250
+    },
+    {
+      "date": "2026-01-11",
+      "type": "meter_read",
+      "event_id": "ai-007",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8382
+    },
+    {
+      "date": "2026-01-12",
+      "type": "meter_read",
+      "event_id": "ai-008",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8888
+    },
+    {
+      "date": "2026-01-13",
+      "type": "meter_read",
+      "event_id": "ai-009",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9468
+    },
+    {
+      "date": "2026-01-14",
+      "type": "meter_read",
+      "event_id": "ai-010",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8822
+    },
+    {
+      "date": "2026-01-15",
+      "type": "meter_read",
+      "event_id": "ai-011",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9550
+    },
+    {
+      "date": "2026-01-16",
+      "type": "meter_read",
+      "event_id": "ai-012",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9052
+    },
+    {
+      "date": "2026-01-17",
+      "type": "meter_read",
+      "event_id": "ai-013",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8628
+    },
+    {
+      "date": "2026-01-18",
+      "type": "meter_read",
+      "event_id": "ai-014",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9578
+    },
+    {
+      "date": "2026-01-19",
+      "type": "meter_read",
+      "event_id": "ai-015",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9302
+    },
+    {
+      "date": "2026-01-20",
+      "type": "meter_read",
+      "event_id": "ai-016",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9100
+    },
+    {
+      "date": "2026-01-21",
+      "type": "meter_read",
+      "event_id": "ai-017",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8972
+    },
+    {
+      "date": "2026-01-22",
+      "type": "meter_read",
+      "event_id": "ai-018",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8918
+    },
+    {
+      "date": "2026-01-23",
+      "type": "meter_read",
+      "event_id": "ai-019",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8938
+    },
+    {
+      "date": "2026-01-24",
+      "type": "meter_read",
+      "event_id": "ai-020",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9032
+    },
+    {
+      "date": "2026-01-25",
+      "type": "meter_read",
+      "event_id": "ai-021",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9200
+    },
+    {
+      "date": "2026-01-26",
+      "type": "meter_read",
+      "event_id": "ai-022",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9442
+    },
+    {
+      "date": "2026-01-27",
+      "type": "meter_read",
+      "event_id": "ai-023",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9758
+    },
+    {
+      "date": "2026-01-28",
+      "type": "meter_read",
+      "event_id": "ai-024",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 8848
+    },
+    {
+      "date": "2026-01-29",
+      "type": "meter_read",
+      "event_id": "ai-025",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9312
+    },
+    {
+      "date": "2026-01-30",
+      "type": "meter_read",
+      "event_id": "ai-026",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9850
+    },
+    {
+      "date": "2026-01-31",
+      "type": "meter_read",
+      "event_id": "ai-027",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9162
     },
     {
       "date": "2026-01-31",
@@ -3374,6 +3704,400 @@
     },
     {
       "date": "2026-02-28",
+      "type": "source_total",
+      "service": "K14",
+      "meter": "compute_minutes",
+      "used_on": "2026-02-28",
+      "quantity": 316000
+    },
+    {
+      "date": "2026-02-01",
+      "type": "meter_read",
+      "event_id": "ai-028",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9848
+    },
+    {
+      "date": "2026-02-02",
+      "type": "meter_read",
+      "event_id": "ai-029",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9308
+    },
+    {
+      "date": "2026-02-03",
+      "type": "meter_read",
+      "event_id": "ai-030",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10142
+    },
+    {
+      "date": "2026-02-04",
+      "type": "meter_read",
+      "event_id": "ai-031",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9750
+    },
+    {
+      "date": "2026-02-05",
+      "type": "meter_read",
+      "event_id": "ai-032",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9432
+    },
+    {
+      "date": "2026-02-06",
+      "type": "meter_read",
+      "event_id": "ai-033",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9188
+    },
+    {
+      "date": "2026-02-07",
+      "type": "meter_read",
+      "event_id": "ai-034",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10318
+    },
+    {
+      "date": "2026-02-08",
+      "type": "meter_read",
+      "event_id": "ai-035",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10222
+    },
+    {
+      "date": "2026-02-09",
+      "type": "meter_read",
+      "event_id": "ai-036",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10200
+    },
+    {
+      "date": "2026-02-10",
+      "type": "meter_read",
+      "event_id": "ai-037",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10252
+    },
+    {
+      "date": "2026-02-11",
+      "type": "meter_read",
+      "event_id": "ai-038",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10378
+    },
+    {
+      "date": "2026-02-12",
+      "type": "meter_read",
+      "event_id": "ai-039",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9278
+    },
+    {
+      "date": "2026-02-13",
+      "type": "meter_read",
+      "event_id": "ai-040",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9552
+    },
+    {
+      "date": "2026-02-14",
+      "type": "meter_read",
+      "event_id": "ai-041",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9900
+    },
+    {
+      "date": "2026-02-15",
+      "type": "meter_read",
+      "event_id": "ai-042",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10322
+    },
+    {
+      "date": "2026-02-16",
+      "type": "meter_read",
+      "event_id": "ai-043",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9518
+    },
+    {
+      "date": "2026-02-17",
+      "type": "meter_read",
+      "event_id": "ai-044",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10088
+    },
+    {
+      "date": "2026-02-18",
+      "type": "meter_read",
+      "event_id": "ai-045",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9432
+    },
+    {
+      "date": "2026-02-19",
+      "type": "meter_read",
+      "event_id": "ai-046",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10150
+    },
+    {
+      "date": "2026-02-20",
+      "type": "meter_read",
+      "event_id": "ai-047",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9642
+    },
+    {
+      "date": "2026-02-21",
+      "type": "meter_read",
+      "event_id": "ai-048",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10508
+    },
+    {
+      "date": "2026-02-22",
+      "type": "meter_read",
+      "event_id": "ai-049",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10148
+    },
+    {
+      "date": "2026-02-23",
+      "type": "meter_read",
+      "event_id": "ai-050",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9862
+    },
+    {
+      "date": "2026-02-24",
+      "type": "meter_read",
+      "event_id": "ai-051",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9650
+    },
+    {
+      "date": "2026-02-25",
+      "type": "meter_read",
+      "event_id": "ai-052",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 9512
+    },
+    {
+      "date": "2026-02-26",
+      "type": "meter_read",
+      "event_id": "ai-053",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10748
+    },
+    {
+      "date": "2026-02-27",
+      "type": "meter_read",
+      "event_id": "ai-054",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10758
+    },
+    {
+      "date": "2026-02-28",
+      "type": "meter_read",
+      "event_id": "ai-055",
+      "service": "copperline-prod",
+      "meter": "assistant",
+      "quantity": 10842
+    },
+    {
+      "date": "2026-02-09",
+      "type": "register_capability",
+      "capability": "Vector search",
+      "meter": "vector",
+      "metric": "vector_searches",
+      "billing_unit": "thousand searches",
+      "source_unit": "searches",
+      "owner": "Search product manager"
+    },
+    {
+      "date": "2026-02-16",
+      "type": "set_capability_rating",
+      "capability": "Vector search",
+      "credits_per_unit": "0.40",
+      "conversion": {
+        "factor": "1/1000",
+        "rounding": "up",
+        "granularity": "per_reading"
+      },
+      "cost_per_unit": "0.15"
+    },
+    {
+      "date": "2026-02-17",
+      "type": "add_billing_test",
+      "test_id": "VS-1",
+      "capability": "Vector search",
+      "readings": [
+        {
+          "quantity": 1200,
+          "used_on": "2026-02-10"
+        },
+        {
+          "quantity": 1200,
+          "used_on": "2026-02-10"
+        },
+        {
+          "quantity": 1200,
+          "used_on": "2026-02-11"
+        }
+      ],
+      "expected": {
+        "quantity_billed": 4,
+        "amount": "1.60"
+      }
+    },
+    {
+      "date": "2026-02-17",
+      "type": "add_billing_test",
+      "test_id": "VS-2",
+      "capability": "Vector search",
+      "readings": [
+        {
+          "quantity": 10000,
+          "used_on": "2026-02-10"
+        }
+      ],
+      "expected": {
+        "quantity_billed": 10,
+        "amount": "4.00"
+      }
+    },
+    {
+      "date": "2026-02-18",
+      "type": "meter_read",
+      "event_id": "vs-001",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 84300
+    },
+    {
+      "date": "2026-02-19",
+      "type": "meter_read",
+      "event_id": "vs-002",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 84700
+    },
+    {
+      "date": "2026-02-20",
+      "type": "meter_read",
+      "event_id": "vs-003",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 85100
+    },
+    {
+      "date": "2026-02-21",
+      "type": "meter_read",
+      "event_id": "vs-004",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 85500
+    },
+    {
+      "date": "2026-02-22",
+      "type": "meter_read",
+      "event_id": "vs-005",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 85900
+    },
+    {
+      "date": "2026-02-23",
+      "type": "meter_read",
+      "event_id": "vs-006",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 86300
+    },
+    {
+      "date": "2026-02-24",
+      "type": "meter_read",
+      "event_id": "vs-007",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 86700
+    },
+    {
+      "date": "2026-02-25",
+      "type": "meter_read",
+      "event_id": "vs-008",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 87100
+    },
+    {
+      "date": "2026-02-26",
+      "type": "meter_read",
+      "event_id": "vs-009",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 87500
+    },
+    {
+      "date": "2026-02-27",
+      "type": "meter_read",
+      "event_id": "vs-010",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 87900
+    },
+    {
+      "date": "2026-02-28",
+      "type": "meter_read",
+      "event_id": "vs-011",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 88300
+    },
+    {
+      "date": "2026-02-24",
+      "type": "load_price",
+      "contract": "K14",
+      "line": "L3",
+      "effective": "2026-02-01",
+      "pricing": {
+        "type": "daily_average",
+        "unit_price": "0.24"
+      },
+      "by": "Billing analyst"
+    },
+    {
+      "date": "2026-02-28",
       "type": "close_period",
       "period": "2026-02"
     },
@@ -3462,20 +4186,27 @@
     },
     {
       "date": "2026-03-01",
-      "type": "source_total",
-      "service": "K14",
-      "meter": "compute_minutes",
-      "used_on": "2026-02-28",
-      "quantity": 316000
-    },
-    {
-      "date": "2026-03-01",
       "type": "meter_read",
       "event_id": "sim-cpu-3",
       "service": "lumen-sim-cluster",
       "meter": "compute",
       "quantity": 12000,
       "used_on": "2026-03-01"
+    },
+    {
+      "date": "2026-03-01",
+      "type": "meter_read",
+      "event_id": "vs-012",
+      "service": "dovetail-prod",
+      "meter": "vector",
+      "quantity": 88700
+    },
+    {
+      "date": "2026-01-02",
+      "type": "release_draft",
+      "invoice": "K14-L2-2025-12",
+      "by": "Billing manager",
+      "reason": "Credits ran out; the customer expects to pay for the rest"
     }
   ],
   "expected": [],
@@ -3486,5 +4217,6 @@
       "current_pct": 85,
       "ai_auto_rate_pct": 70
     }
-  }
+  },
+  "prebill_review": true
 }

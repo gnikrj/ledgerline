@@ -1,0 +1,5 @@
+error[E0599]: no method named `rate` found for reference `&ledgerline::capability::Capability<ledgerline::capability::Priced>` in the current scope
+ --> tests/compile_fail/bill_unlaunched_capability.rs:8:29
+  |
+8 |     let _rated = capability.rate(usage, "ai_minutes", price);
+  |                             ^^^^ method not found in `&ledgerline::capability::Capability<ledgerline::capability::Priced>`

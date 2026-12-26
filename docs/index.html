@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jeffreyrking.com/ledgerline/">
 <meta property="og:title" content="Ledgerline: order-to-cash with the controls built in">
-<meta property="og:description" content="Bills customers, books revenue, applies cash and tests 26 controls on every run. Try it in your browser.">
+<meta property="og:description" content="Bills customers, books revenue, applies cash and tests 30 controls on every run. Try it in your browser.">
 <meta property="og:image" content="https://jeffreyrking.com/ledgerline/og.png?v=2">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -183,10 +183,10 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><b>28</b><span>SaaS &amp; DaaS scenarios, all passing</span></div>
-      <div class="stat ok"><b>179/179</b><span>expected results matched to the cent</span></div>
-      <div class="stat"><b>26</b><span>controls tested on every run</span></div>
-      <div class="stat"><b>4</b><span>controls the compiler won't let you break</span></div>
+      <div class="stat"><b>30</b><span>SaaS &amp; DaaS scenarios, all passing</span></div>
+      <div class="stat ok"><b>221/221</b><span>expected results matched to the cent</span></div>
+      <div class="stat"><b>30</b><span>controls tested on every run</span></div>
+      <div class="stat"><b>6</b><span>controls the compiler won't let you break</span></div>
     </div>
   </div>
 
@@ -232,7 +232,7 @@
   </section>
 
   <section id="controls">
-    <h2>Four controls you can't bypass</h2>
+    <h2>Six controls you can't bypass</h2>
     <p class="sub">In most systems a control is a policy and a periodic test. Here the most important ones are part of the type system: code that tries to break them doesn't compile. Each is proven by a test that attempts the forbidden thing and must fail, for the right reason.</p>
     <div class="controls">
       <div class="ctl">
@@ -261,8 +261,22 @@
 <pre>apply(payment, ..); apply(payment, ..);
 <span class="err">error[E0382]: use of moved value: `payment`</span></pre>
       </div>
+      <div class="ctl">
+        <span class="tag">C-46 · Launch before you bill</span>
+        <p>A new feature can be billed only once it's live, and it goes live only with a price, passing tests and a revenue sign-off.</p>
+<pre>priced_feature.rate(usage, ..)
+<span class="err">error[E0599]: no method named `rate`
+       for `&amp;Capability&lt;Priced&gt;`</span></pre>
+      </div>
+      <div class="ctl">
+        <span class="tag">C-48 · Check before you send</span>
+        <p>A usage invoice starts as a draft. It reaches receivables only after passing every check or being released by a person.</p>
+<pre>receivables.add(draft)
+<span class="err">error: expected `ReviewedInvoice`,
+       found `DraftInvoice`</span></pre>
+      </div>
     </div>
-    <p class="note">The other 13 controls (deduplication, cutoff, roll-forwards, report tie-outs, segregation of duties, AI controls) run on every replay. A control that correctly catches a potential defect counts as a pass, and the exception is listed. In the current run they caught 8: two duplicate usage events, a duplicate bank line, late usage, a credit hold, a same-person write-off, and two AI suggestions outside policy.</p>
+    <p class="note">The other 24 controls (deduplication, cutoff, roll-forwards, report tie-outs, segregation of duties, metering, AI controls) run on every replay. A control that correctly catches a potential defect counts as a pass, and the exception is listed. Across the 30 scenarios the controls caught 32, including a duplicate bank line, late usage, a credit hold, a same-person write-off, a wrong price and AI suggestions outside policy.</p>
   </section>
 
   <section id="ai">
@@ -327,7 +341,7 @@
   </div>
 </footer>
 
-<script src="playground/data.js?v=4"></script>
-<script src="playground/playground.js?v=4"></script>
+<script src="playground/data.js?v=5"></script>
+<script src="playground/playground.js?v=5"></script>
 </body>
 </html>

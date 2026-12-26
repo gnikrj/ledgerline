@@ -29,3 +29,15 @@ S28,2026-04-23,control exception caught,C-45,K2/compute_minutes,"marketplace rej
 S28,2026-04-25,control exception caught,C-43,svc-a/vector_search,"reading held, not billed: meter has no price on the contract"
 S28,2026-04-28,control exception caught,C-45,K2/compute_minutes,"marketplace rejected the 2026-04-27 metering record of 20000, worth 110.00: record arrived outside the submission window"
 S28,2026-05-03,control exception caught,C-07,b-cpu-04-30b,usage dated in closed period 2026-04; booked to 2026-05
+S29,2026-03-05,control exception caught,C-46,svc-a/assistant,"reading held, not billed: capability is not live yet"
+S29,2026-03-10,control exception caught,C-46,AI query assistant,"go-live refused: test T1 bills 6 for 1.20, expected 5 for 1.00; no revenue sign-off"
+S30,2026-03-12,control exception caught,C-43,svc-new/compute,"reading held, not billed: service is not registered to a contract"
+S30,2026-03-31,control exception caught,C-48,K3-L1-2026-03,draft held for review; usage spike: usage 400000 is 3.6x the 2-period average of 110000; out of band: charges 2000.00 are +233.3% against 600.00 last time
+S30,2026-03-31,control exception caught,C-48,K4-L1-2026-03,draft held for review; out of band: charges 200.00 are -80.0% against 1000.00 last time
+S30,2026-03-31,control exception caught,C-48,K5-L1-2026-03,draft held for review; credit balance: charges 1400.00 are more than the 1000.00 of credits left
+S30,2026-03-31,control exception caught,C-48,K6-L1-2026-03,draft held for review; rate check: billed at 0.006 a unit; the contract says 0.005 a unit
+S30,2026-04-01,control exception caught,C-48,K6-L1-2026-03,"release refused: hard stop, correct it instead (rate check: billed at 0.006 a unit; the contract says 0.005 a unit)"
+S30,2026-04-03,control exception caught,C-07,r-2026-03-12-b,usage dated in closed period 2026-03; booked to 2026-04
+S30,2026-04-03,control exception caught,C-07,r-2026-03-26-b,usage dated in closed period 2026-03; booked to 2026-04
+S30,2026-04-03,note,,,2 late reading(s) for 2026-03 (160000 units) join the corrected K4-L1-2026-03
+S30,2026-04-20,control exception caught,C-49,CM-K1-L1-2026-03,billing error of 110.00 credited on K1-L1-2026-03; the draft passed every check; no check named as the one that should have caught it

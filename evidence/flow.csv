@@ -97,3 +97,8 @@ S27,days to pay (invoice to first cash),3,1,2,0.39,0.02,24.00,24.00
 S27,days to apply (cash received to applied),1,1,0,0.00,0.03,0.00,0.00
 S28,billing lag (trigger to invoice),3,3,0,0.50,0.50,1.00,1.00
 S28,days to pay (invoice to first cash),3,0,3,2.40,0.00,,
+S29,billing lag (trigger to invoice),2,2,0,0.00,2.00,0.00,0.00
+S29,days to pay (invoice to first cash),2,0,2,0.00,0.00,,
+S30,billing lag (trigger to invoice),17,17,0,0.06,0.15,0.41,0.41
+S30,days to pay (invoice to first cash),17,0,17,7.91,0.00,,
+S30,dispute cycle (opened to resolved),1,1,0,0.83,0.17,5.00,5.00

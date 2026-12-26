@@ -4,9 +4,11 @@
 //! which is either a `ScheduleLine` (produced from an Active contract) or a
 //! `ClosedUsagePeriod`. Invoice fields are private.
 
+use crate::capability::{Capability, Live};
 use crate::contract::{Active, Contract};
 use crate::ledger::Account;
 use crate::money::Money;
+use crate::prebill::ReviewedInvoice;
 use crate::scenario::{Billing, LineKind, Pricing};
 use crate::usage::ClosedUsagePeriod;
 use chrono::{Datelike, Duration, Months, NaiveDate};
@@ -193,9 +195,24 @@ pub fn modification_invoice(
     })
 }
 
+/// The invoice for prepaid credits bought on top of a contract's credit line.
+pub fn top_up_invoice(contract: &Contract<Active>, line_id: &str, date: NaiveDate, amount: Money) -> Option<ScheduleLine> {
+    let l = contract.line(line_id).filter(|l| l.kind == LineKind::PrepaidCredits)?;
+    Some(ScheduleLine {
+        id: format!("{}-{}-TOPUP-{}", contract.id(), l.id, date),
+        contract: contract.id().to_string(),
+        line: l.id.clone(),
+        kind: l.kind,
+        date,
+        amount,
+    })
+}
+
 /// How a closed usage period is rated into an invoice line.
 #[derive(Debug, Clone)]
 pub struct UsageTerms<'a> {
+    /// Only a live capability can be rated (C-46).
+    pub capability: &'a Capability<Live>,
     pub line_id: &'a str,
     pub kind: LineKind,
     pub metric: &'a str,
@@ -274,7 +291,7 @@ impl Invoice {
             }),
             BillingSource::Usage(closed) => {
                 let u = ctx.usage.as_ref().ok_or(BillingError::MissingUsageTerms)?;
-                let rated = closed.rate(u.pricing, u.metric);
+                let rated = u.capability.rate(&closed, u.metric, u.pricing).amount;
                 let gross = match u.commit_minimum {
                     Some(min) => rated.max(min),
                     None => rated,
@@ -302,6 +319,12 @@ impl Invoice {
                 })
             }
         }
+    }
+
+    /// A draft released later is dated, and falls due, from its release (section 17.2).
+    pub(crate) fn redate(&mut self, on: NaiveDate, terms: PaymentTerms) {
+        self.date = on;
+        self.due = terms.due(on);
     }
 
     pub fn id(&self) -> &str {
@@ -379,7 +402,9 @@ pub struct Receivables {
 }
 
 impl Receivables {
-    pub fn add(&mut self, invoice: Invoice) {
+    /// Only a reviewed invoice can become a receivable (C-48).
+    pub fn add(&mut self, reviewed: ReviewedInvoice) {
+        let invoice = reviewed.into_invoice();
         let open = invoice.amount();
         self.items.push(ArItem {
             invoice,

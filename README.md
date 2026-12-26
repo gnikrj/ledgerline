@@ -4,7 +4,7 @@
 
 Order-to-cash with the controls built in: a Rust engine for SaaS and DaaS companies where the key accounting controls are enforced by the compiler and every run produces SOX-style audit evidence.
 
-**Proof:** 28 scenarios · 179/179 matched to the cent · 26 controls per run
+**Proof:** 30 scenarios · 221/221 matched to the cent · 30 controls per run
 
 ## Quick start
 
@@ -20,13 +20,13 @@ Scenarios are JSON files in `scenarios/` (format in `DESIGN.md` section 3). Each
 
 ## Usage
 
-Ledgerline replays a company's contracts, usage, invoices and payments as one append-only event log. From that log it bills, recognizes revenue under ASC 606, applies cash, ages receivables, and tests its own controls. One command runs 28 scenarios end to end and writes an evidence pack that an auditor or controller could walk through.
+Ledgerline replays a company's contracts, usage, invoices and payments as one append-only event log. From that log it bills, recognizes revenue under ASC 606, applies cash, ages receivables, and tests its own controls. One command runs 30 scenarios end to end and writes an evidence pack that an auditor or controller could walk through.
 
 > **Disclaimer.** All data is synthetic, and the accounting policies are illustrative. This is a portfolio project, not accounting advice or production software.
 
 ## See it
 
-- **Console:** https://jeffreyrking.com/ledgerline/app/ is a demo company, Northbeam Data, run on the real engine compiled to WebAssembly. It has screens for metering, AR, cash application, collections, revenue, analytics, close and controls, and today is always the real date. Every action appends an event and replays the engine. Nothing leaves the browser.
+- **Console:** https://jeffreyrking.com/ledgerline/app/ is a demo company, Northbeam Data, run on the real engine compiled to WebAssembly. It has screens for metering, the bill run, launch readiness, AR, cash application, collections, revenue, analytics, close and controls, and today is always the real date. Every action appends an event and replays the engine. Nothing leaves the browser.
 - **Try to break it:** https://jeffreyrking.com/ledgerline/#try lets you send a bank line twice, book usage into a closed month or let one person approve their own write-off, then watch which control catches it while the books still balance.
 
 A demo script is in `DEMO.md`.
@@ -34,19 +34,19 @@ A demo script is in `DEMO.md`.
 ```
 $ ledgerline run scenarios --out evidence
 
-Ledgerline: 28 scenario(s), each scenario through its own as-of date
+Ledgerline: 30 scenario(s), each scenario through its own as-of date
 
 ID    Scenario                                                  Checks  Controls  TB tie Result
-S01   Annual prepaid subscription starting mid-month               6/6     26/26     yes   PASS
-S05   Prepaid credits drawn down by usage, with the unused ...     4/4     26/26     yes   PASS
-S06   Mid-term upgrade of an annual subscription (prospecti...     5/5     26/26     yes   PASS
-S10   Duplicate bank line (same payment_id twice)                  4/4     26/26     yes   PASS
-S15   Subscription plus implementation services bundle with...     4/4     26/26     yes   PASS
-S19   AI suggestions that fail the gate go to human review         4/4     26/26     yes   PASS
-S22   Plan upgrade mid-month: Basic to Scale, then a back-d...   12/12     26/26     yes   PASS
-S25   AWS Marketplace commit: credits first, then overage, ...   12/12     26/26     yes   PASS
+S01   Annual prepaid subscription starting mid-month               6/6     30/30     yes   PASS
+S05   Prepaid credits drawn down by usage, with the unused ...     4/4     30/30     yes   PASS
+S06   Mid-term upgrade of an annual subscription (prospecti...     5/5     30/30     yes   PASS
+S10   Duplicate bank line (same payment_id twice)                  4/4     30/30     yes   PASS
+S15   Subscription plus implementation services bundle with...     4/4     30/30     yes   PASS
+S19   AI suggestions that fail the gate go to human review         4/4     30/30     yes   PASS
+S22   Plan upgrade mid-month: Basic to Scale, then a back-d...   12/12     30/30     yes   PASS
+S25   AWS Marketplace commit: credits first, then overage, ...   12/12     30/30     yes   PASS
 ...
-Checks passed: 179/179. Potential defects caught by controls: 21. Scenarios failed: 0.
+Checks passed: 221/221. Potential defects caught by controls: 32. Scenarios failed: 0.
 Overall: PASS
 ```
 
@@ -88,6 +88,18 @@ pub fn apply(payment: Payment, ar: &mut Receivables) -> Applied
 // apply(payment, ..); apply(payment, ..)  →  error[E0382]: use of moved value: `payment`
 ```
 
+**5. A new feature can't bill before launch (C-46).** Only `Capability<Live>` has the method that rates usage, and the only way to get one is a go-live that checks the price, the tests and the sign-off.
+```rust
+pub fn go_live(self, on: NaiveDate) -> Result<Capability<Live>, Refused>
+// priced.rate(usage, ..)  →  error[E0599]: no method named `rate` found for `&Capability<Priced>`
+```
+
+**6. A draft can't reach receivables (C-48).** Receivables accept only a `ReviewedInvoice`: a draft that passed every check, or one a person released with a reason.
+```rust
+pub fn add(&mut self, reviewed: ReviewedInvoice)
+// ar.add(draft)  →  error[E0308]: expected `ReviewedInvoice`, found `DraftInvoice`
+```
+
 Money is exact decimal (`rust_decimal`), never floating point. Ratable revenue is computed as a rounded cumulative amount, so a schedule always sums to the contract value to the cent (C-11).
 
 ## What it models
@@ -107,13 +119,15 @@ Money is exact decimal (`rust_decimal`), never floating point. Ratable revenue i
 
 **Consumption cloud billing** (`DESIGN.md` section 14) follows the way usage-based cloud databases are sold, with a fictional rate card: compute by the unit-minute on Basic, Scale or Enterprise plans, storage billed on the daily average, plan changes mid-month, free trial credits, self-serve card customers with payment thresholds (1,000, then 5,000, then 10,000) and dunning, cloud marketplace billing (AWS, Google Cloud) with the fee accrued and payouts reconciled net, payer switches mid-month, and spend alerts. A mid-month change cuts the month into segments, each rated and invoiced on its own. The console shows both sides: a Usage billing screen and notifications for the finance team, and a billing page for each self-serve customer where they can watch their month, change plan, set their own spend alert, and retry a failed charge.
 
+**Launching and billing** (`DESIGN.md` sections 16 and 17): a launch kit for new billable features, with tests that run through the same code that bills, unit conversion and rounding, and usage held until go-live. At month end usage invoices start as drafts. Seven checks look for a wrong price, a duplicate, a spike, missing usage and more; anything flagged waits for a person. Billing accuracy, right-first-time and time to first invoice are measured every month.
+
 Also: reallocation of bundle prices by standalone selling price, prospective contract modifications (upgrades), usage cutoff, short-pays to deductions with reason codes, unapplied cash, disputes and credit memos, write-offs, and payment terms of "net N".
 
 **Postings** follow a small chart of accounts: AR, unbilled receivable (contract asset), deductions, allowance, deferred revenue (contract liability), unapplied cash, five revenue streams, breakage, bad debt, and marketplace fees (expense and accrual). See `DESIGN.md` section 2.
 
 ## Controls
 
-The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 26 controls and records the result.
+The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 30 controls and records the result.
 
 | ID | Control | Type |
 |---|---|---|
@@ -143,6 +157,10 @@ The risk-and-control matrix is `controls/rcm.csv`. Every run tests all 26 contro
 | C-43 | Usage with no contract or no price is held, never billed and never dropped | automated |
 | C-44 | A daily meter that stops reporting is flagged until it is backfilled | automated |
 | C-45 | Usage records a cloud marketplace rejects stay open until accepted | automated |
+| C-46 | A new feature can't bill until it is priced, tested and signed off; its usage is held | compile-time + automated |
+| C-47 | Unit conversion and rounding recomputed; the difference stays within one unit an invoice | automated |
+| C-48 | Every usage invoice is checked before it goes out; a wrong price can't be released | compile-time + automated |
+| C-49 | Credits for billing errors tracked by cause; accuracy recomputed every month | automated |
 
 A control that correctly catches a potential defect (a duplicate bank line, a same-person write-off) counts as a pass, and the exception is listed in the evidence pack. A control *fails* only if something bad got through, which fails the test suite.
 
@@ -169,6 +187,9 @@ Where the spec left a choice open, the treatment and the reason are listed in `d
 - Contract assets and liabilities are kept gross by account, not netted per contract for presentation.
 - A credit memo is charged entirely against the invoice's revenue stream, even if part of that invoice is still deferred. A fuller treatment would split it between deferred and recognized revenue.
 - The allowance is not modeled as an expected-loss (CECL) calculation yet; write-offs can take it below zero if nothing was provisioned first.
+- Pre-bill review covers usage invoices. Subscription and other scheduled invoices go straight out.
+- The review thresholds are the same for every contract, and cost to serve is illustrative.
+- Correcting an invoice that has already been sent goes through a dispute credit, not a rebill.
 - USD only, a command-line tool, and no persistence beyond the scenario files and evidence output.
 
 ## What's next
@@ -185,10 +206,11 @@ Specified in `DESIGN.md` and planned as follow-up releases:
 
 ```
 src/        money, ledger, scenario, contract, usage, billing, revenue, cash,
-            collections, ai, metrics, controls, engine, report, main
+            collections, metering, capability, prebill, quality, ai, metrics,
+            controls, engine, report, main
 tests/      compile_fail/ (the compiler-enforced controls), scenarios.rs
-scenarios/  S01–S20 scenario files
-controls/   rcm.csv, ai_policy.json
+scenarios/  S01–S30 scenario files
+controls/   rcm.csv, ai_policy.json, prebill_policy.json
 docs/       landing page + playground (GitHub Pages), JUDGMENTS.md, SCENARIO_FIXES.md
 playground/ the engine compiled to WebAssembly for the browser
 DESIGN.md   the full specification

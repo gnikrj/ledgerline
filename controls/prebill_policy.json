@@ -1,0 +1,18 @@
+{
+  "spike_multiple": "3",
+  "spike_trailing_periods": 3,
+  "spike_min_prior_periods": 2,
+  "band_pct": "50",
+  "residual_tolerance_units": "1",
+  "policy_version": "2026-12-26",
+  "change_log": [
+    {
+      "version": "2026-12-26",
+      "date": "2026-12-26",
+      "changed_by": "Billing operations lead (synthetic)",
+      "approved_by": "Controller (synthetic)",
+      "change": "Initial pre-bill thresholds: usage over 3x the trailing 3-period average (at least 2 prior periods), charges more than 50% from the prior invoice, rounding of at most 1 billing unit per invoice.",
+      "reason": "Set the review thresholds before the first draft bill run in scenario S30."
+    }
+  ]
+}

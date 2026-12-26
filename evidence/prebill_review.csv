@@ -1,0 +1,21 @@
+scenario,draft,contract,line,customer,period,drafted_on,drafted_amount,amount,charges,prior_charges,checks,detail,hard_stop,status,by,reason,root_cause,resolved_on,days_held,invoiced
+S29,K1-L1-2026-03,K1,L1,C1,2026-03,2026-03-31,550.00,550.00,550.00,,,,no,issued clean,,,,2026-03-31,0,550.00
+S29,K1-L2-2026-03,K1,L2,C1,2026-03,2026-03-31,163.00,163.00,163.00,,,,no,issued clean,,,,2026-03-31,0,163.00
+S30,K1-L1-2026-01,K1,L1,C1,2026-01,2026-01-31,1000.00,1000.00,1000.00,,,,no,issued clean,,,,2026-01-31,0,1000.00
+S30,K2-L1-2026-01,K2,L1,C2,2026-01,2026-01-31,500.00,500.00,500.00,,,,no,issued clean,,,,2026-01-31,0,500.00
+S30,K3-L1-2026-01,K3,L1,C3,2026-01,2026-01-31,500.00,500.00,500.00,,,,no,issued clean,,,,2026-01-31,0,500.00
+S30,K4-L1-2026-01,K4,L1,C4,2026-01,2026-01-31,1000.00,1000.00,1000.00,,,,no,issued clean,,,,2026-01-31,0,1000.00
+S30,K5-L1-2026-01,K5,L1,C5,2026-01,2026-01-31,0.00,0.00,1000.00,,,,no,issued clean,,,,2026-01-31,0,0.00
+S30,K6-L1-2026-01,K6,L1,C6,2026-01,2026-01-31,500.00,500.00,500.00,,,,no,issued clean,,,,2026-01-31,0,500.00
+S30,K1-L1-2026-02,K1,L1,C1,2026-02,2026-02-28,1050.00,1050.00,1050.00,1000.00,,,no,issued clean,,,,2026-02-28,0,1050.00
+S30,K2-L1-2026-02,K2,L1,C2,2026-02,2026-02-28,500.00,500.00,500.00,500.00,,,no,issued clean,,,,2026-02-28,0,500.00
+S30,K3-L1-2026-02,K3,L1,C3,2026-02,2026-02-28,600.00,600.00,600.00,500.00,,,no,issued clean,,,,2026-02-28,0,600.00
+S30,K4-L1-2026-02,K4,L1,C4,2026-02,2026-02-28,1000.00,1000.00,1000.00,1000.00,,,no,issued clean,,,,2026-02-28,0,1000.00
+S30,K5-L1-2026-02,K5,L1,C5,2026-02,2026-02-28,0.00,0.00,1000.00,1000.00,,,no,issued clean,,,,2026-02-28,0,0.00
+S30,K6-L1-2026-02,K6,L1,C6,2026-02,2026-02-28,550.00,550.00,550.00,500.00,,,no,issued clean,,,,2026-02-28,0,550.00
+S30,K1-L1-2026-03,K1,L1,C1,2026-03,2026-03-31,1100.00,1100.00,1100.00,1050.00,,,no,issued clean,,,,2026-03-31,0,1100.00
+S30,K2-L1-2026-03,K2,L1,C2,2026-03,2026-03-31,450.00,450.00,450.00,500.00,,,no,issued clean,,,,2026-03-31,0,450.00
+S30,K3-L1-2026-03,K3,L1,C3,2026-03,2026-03-31,2000.00,2000.00,2000.00,600.00,usage spike; out of band,usage 400000 is 3.6x the 2-period average of 110000; charges 2000.00 are +233.3% against 600.00 last time,no,released,Billing manager,"Runaway job, confirmed with customer",,2026-04-02,2,2000.00
+S30,K4-L1-2026-03,K4,L1,C4,2026-03,2026-03-31,200.00,1000.00,1000.00,1000.00,out of band,charges 200.00 are -80.0% against 1000.00 last time,no,corrected,Billing manager,Customer moved to a new service in March,service not registered,2026-04-03,3,1000.00
+S30,K5-L1-2026-03,K5,L1,C5,2026-03,2026-03-31,400.00,0.00,1400.00,1000.00,credit balance,charges 1400.00 are more than the 1000.00 of credits left,no,corrected,Billing manager,Signed credit top-up was missing from billing,top-up not entered,2026-04-02,2,0.00
+S30,K6-L1-2026-03,K6,L1,C6,2026-03,2026-03-31,720.00,600.00,600.00,550.00,rate check,billed at 0.006 a unit; the contract says 0.005 a unit,no,corrected,Billing manager,No amendment supports the new price,wrong price loaded,2026-04-02,2,600.00

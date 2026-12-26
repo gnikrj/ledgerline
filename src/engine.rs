@@ -4,14 +4,16 @@
 
 use crate::ai::{self, AiLogRow, AiPolicy, AiSuggestion, GateDecision, GateFacts, MatchContext, ReplaySuggester, Suggester};
 use crate::billing::{self, Basis, BillingSource, Invoice, IssueContext, PaymentTerms, Receivables, ScheduleLine};
+use crate::capability::{BillingTest, Capability, Entry, Profile, Rated, Rating, Registry};
 use crate::cash::{self, BankFeed, BankLine, Unapplied};
 use crate::collections;
 use crate::contract::{Active, Contract, CreditCheck, Draft};
 use crate::ledger::{Account, BalancedEntry, Ledger, Line};
 use crate::metrics::{Clocks, Stage};
 use crate::money::Money;
+use crate::prebill::{self, DraftInvoice, PrebillPolicy, ReviewRow, ReviewedInvoice};
 use crate::revenue::{self, CreditPool, Obligation};
-use crate::scenario::{Decision, Event, EventKind, LineKind, MarketplaceDef, Outcome, PaymentMethod, Pricing, Scenario};
+use crate::scenario::{Decision, Event, EventKind, LineKind, MarketplaceDef, Outcome, PaymentMethod, Pricing, RootCause, Scenario};
 use crate::metering::{Hold, HoldReason, Metering, ReadState, Reading, Silence, SourceTotal, Submission};
 use crate::usage::{self, UsageMeter, UsagePeriod, UsageRecord};
 use chrono::NaiveDate;
@@ -24,6 +26,9 @@ pub struct RunOptions {
     pub policy: AiPolicy,
     pub policy_hash: String,
     pub policy_source: String,
+    pub prebill: PrebillPolicy,
+    pub prebill_hash: String,
+    pub prebill_source: String,
 }
 
 impl RunOptions {
@@ -33,6 +38,9 @@ impl RunOptions {
             policy: AiPolicy::builtin_default(),
             policy_hash: ai::sha256_hex(b"builtin-default"),
             policy_source: "built-in default (no policy file)".into(),
+            prebill: PrebillPolicy::builtin_default(),
+            prebill_hash: ai::sha256_hex(b"builtin-default"),
+            prebill_source: "built-in default (no policy file)".into(),
         }
     }
 }
@@ -105,7 +113,12 @@ pub struct UsageLog {
 pub struct UsageFact {
     pub invoice: String,
     pub metric: String,
+    /// The month the usage belongs to.
+    pub period: String,
+    /// Billing units, after any conversion.
     pub quantity: u64,
+    /// Units as metered.
+    pub source_quantity: u64,
     pub peak_day: u64,
     pub pricing: Pricing,
     pub commit_minimum: Option<Money>,
@@ -116,6 +129,21 @@ pub struct UsageFact {
     pub month_days: u32,
     /// Last day of usage the invoice covers (month end, or the day before a mid-month cut).
     pub segment_end: NaiveDate,
+}
+
+/// What converting and rounding did to one invoice (section 16.3, C-47).
+#[derive(Debug, Clone)]
+pub struct ResidualRow {
+    pub capability: String,
+    pub contract: String,
+    pub period: String,
+    pub invoice: String,
+    pub exact: Decimal,
+    pub billed: u64,
+    /// Billed less exact: positive means rounding added units.
+    pub residual: Decimal,
+    pub value: Money,
+    pub within_tolerance: bool,
 }
 
 /// Trial-credit memo ledger (section 14.3). Not GL: trial credits carry no consideration.
@@ -257,6 +285,9 @@ pub struct CreditMemo {
     pub invoice: String,
     pub date: NaiveDate,
     pub amount: Money,
+    pub root_cause: RootCause,
+    /// For a billing error, the pre-bill check that should have caught it, if one was named.
+    pub missed_check: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -311,6 +342,17 @@ pub struct Run {
     pub payg: Vec<PaygRow>,
     pub credit_pools: Vec<CreditPoolRow>,
     pub metering: Metering,
+    pub registry: Registry,
+    pub residuals: Vec<ResidualRow>,
+    /// First date each capability's usage was billed (invoiced or drawn from paid credits).
+    pub capability_billed: BTreeMap<String, NaiveDate>,
+    pub prebill_on: bool,
+    pub prebill_policy: PrebillPolicy,
+    pub prebill_hash: String,
+    pub prebill_source: String,
+    pub reviews: Vec<ReviewRow>,
+    /// Signed price of every usage and commit line, by (contract, line). Amendments are in `plan_changes`.
+    pub signed_prices: BTreeMap<(String, String), (String, Pricing)>,
 }
 
 pub struct RollRow {
@@ -356,6 +398,23 @@ impl Run {
         rows
     }
 
+    /// The price the customer agreed to for a line on a date: the contract, then its amendments. It
+    /// never looks at the billing setup, so comparing the two is a real test (section 17.3).
+    pub fn price_in_force(&self, contract: &str, line: &str, on: NaiveDate) -> Option<&Pricing> {
+        self.plan_changes
+            .iter()
+            .filter(|p| p.contract == contract && p.line == line && p.effective <= on)
+            .max_by_key(|p| p.effective)
+            .map(|p| &p.pricing)
+            .or_else(|| self.signed_prices.get(&(contract.to_string(), line.to_string())).map(|p| &p.1))
+    }
+
+    /// The same for whichever line of a contract bills a metric.
+    pub fn metric_price(&self, contract: &str, metric: &str, on: NaiveDate) -> Option<&Pricing> {
+        let line = self.signed_prices.iter().find(|(k, v)| k.0 == contract && v.0 == metric).map(|(k, _)| &k.1)?;
+        self.price_in_force(contract, line, on)
+    }
+
     pub fn exceptions_for(&self, control: &str) -> usize {
         self.exceptions.iter().filter(|e| e.control == control).count()
     }
@@ -383,6 +442,30 @@ struct CState {
     seg_qty: HashMap<(String, String), u64>,
     /// Gross usage invoiced per month (spend alerts).
     billed_gross: HashMap<String, Money>,
+    /// Prices put into the billing setup after signing: (line, effective, pricing), in entry order.
+    price_log: Vec<(String, NaiveDate, Pricing)>,
+    /// Month totals per line, for comparing one bill run with the next: month -> (quantity, charges).
+    line_months: HashMap<String, BTreeMap<String, (u64, Money)>>,
+}
+
+/// Credits taken from each pool (by position) to cover a draft or an invoice.
+type Takes = Vec<(usize, Money)>;
+
+/// Everything needed to rebuild a draft after its cause is fixed (section 17.4).
+#[derive(Clone)]
+struct DraftBasis {
+    line: String,
+    kind: LineKind,
+    metric: String,
+    label: String,
+    segment: Option<u32>,
+    records: Vec<UsageRecord>,
+    commit_min: Option<Money>,
+    post_on: NaiveDate,
+    takes: Takes,
+    /// Paid and total credits available before this draft drew on them.
+    paid_credits: Money,
+    all_credits: Money,
 }
 
 /// Credit pools in the order usage draws them: earliest expiry first, trial before paid on a tie.
@@ -390,6 +473,20 @@ fn draw_order(pools: &[CreditPool]) -> Vec<usize> {
     let mut idx: Vec<usize> = (0..pools.len()).filter(|&i| !pools[i].expired).collect();
     idx.sort_by_key(|&i| (pools[i].expires, !pools[i].promo));
     idx
+}
+
+/// Take credits in drawing order. Returns what came out of each pool.
+fn draw_credits(pools: &mut [CreditPool], amount: Money) -> Takes {
+    let mut left = amount;
+    let mut takes = vec![];
+    for i in draw_order(pools) {
+        let take = pools[i].draw(left);
+        if !take.is_zero() {
+            left -= take;
+            takes.push((i, take));
+        }
+    }
+    takes
 }
 
 /// Usage rated but not yet invoiced on one contract.
@@ -440,6 +537,8 @@ struct Engine<'a> {
     fail_flags: BTreeSet<String>,
     alerts_fired: BTreeSet<(String, String, u32)>,
     threshold_invoices: BTreeSet<String>,
+    /// Usage invoices waiting in pre-bill review, by invoice id.
+    drafts: BTreeMap<String, (DraftInvoice, DraftBasis)>,
 }
 
 pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
@@ -511,6 +610,19 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         payg: vec![],
         credit_pools: vec![],
         metering: Metering::default(),
+        registry: Registry::default(),
+        residuals: vec![],
+        capability_billed: BTreeMap::new(),
+        prebill_on: sc.prebill_review,
+        prebill_policy: opts.prebill.clone(),
+        prebill_hash: opts.prebill_hash.clone(),
+        prebill_source: opts.prebill_source.clone(),
+        reviews: vec![],
+        signed_prices: sc
+            .contracts
+            .iter()
+            .flat_map(|k| k.lines.iter().filter_map(|l| Some(((k.id.clone(), l.id.clone()), (l.metric.clone()?, l.pricing.clone()?)))))
+            .collect(),
     };
     let mut e = Engine {
         sc,
@@ -532,6 +644,7 @@ pub fn run_scenario(sc: &Scenario, opts: &RunOptions) -> Run {
         fail_flags: BTreeSet::new(),
         alerts_fired: BTreeSet::new(),
         threshold_invoices: BTreeSet::new(),
+        drafts: BTreeMap::new(),
     };
     e.replay_events(as_of);
     e.finish()
@@ -566,7 +679,7 @@ impl Engine<'_> {
 
     fn finish(mut self) -> Run {
         for (id, c) in self.cust.iter().filter(|(_, c)| c.method == PaymentMethod::Card) {
-            let uninvoiced: Money = self.contracts_of(id).iter().map(|k| Self::provisional(&self.cstates[k], None).net).sum();
+            let uninvoiced: Money = self.contracts_of(id).iter().map(|k| Self::provisional(&self.run.registry, &self.cstates[k], None).net).sum();
             self.run.payg.push(PaygRow {
                 customer: id.clone(),
                 threshold: card_threshold(c.threshold_paid),
@@ -576,7 +689,7 @@ impl Engine<'_> {
             });
         }
         for (id, cs) in &self.cstates {
-            let mut pending = Self::provisional(cs, None).usage_gross;
+            let mut pending = Self::provisional(&self.run.registry, cs, None).usage_gross;
             let mut left: Vec<Money> = cs.pools.iter().map(|p| if p.expired { Money::ZERO } else { p.balance }).collect();
             for i in draw_order(&cs.pools) {
                 let take = pending.min(left[i]);
@@ -746,6 +859,8 @@ impl Engine<'_> {
                 seg_gross: HashMap::new(),
                 seg_qty: HashMap::new(),
                 billed_gross: HashMap::new(),
+                price_log: vec![],
+                line_months: HashMap::new(),
             },
         );
     }
@@ -785,10 +900,11 @@ impl Engine<'_> {
                 promo: false,
             });
         }
-        self.book_invoice(inv);
+        self.book_invoice(ReviewedInvoice::outside_review(inv));
     }
 
-    fn book_invoice(&mut self, inv: Invoice) {
+    fn book_invoice(&mut self, reviewed: ReviewedInvoice) {
+        let inv = reviewed.invoice();
         if inv.amount().is_zero() {
             return;
         }
@@ -803,7 +919,7 @@ impl Engine<'_> {
         self.run.clocks.complete(Stage::Billing, inv.id(), inv.scheduled_for(), date);
         self.run.clocks.open(Stage::DaysToPay, inv.id(), date);
         let (id, customer, amount) = (inv.id().to_string(), inv.customer().to_string(), inv.amount());
-        self.run.ar.add(inv);
+        self.run.ar.add(reviewed);
         let method = self.method(&customer);
         self.run.payer.insert(id.clone(), method.name());
         match method {
@@ -842,7 +958,7 @@ impl Engine<'_> {
             }
             EventKind::Match { payment_id, invoice } => self.on_match(d, payment_id, invoice),
             EventKind::Dispute { invoice, reason } => self.on_dispute(d, invoice, reason),
-            EventKind::ResolveDispute { invoice, outcome, amount } => self.on_resolve(d, invoice, *outcome, *amount),
+            EventKind::ResolveDispute { invoice, outcome, amount, root_cause, missed_check } => self.on_resolve(d, invoice, *outcome, *amount, *root_cause, missed_check.clone()),
             EventKind::ProvisionAllowance { amount } => {
                 self.post2(d, "Provision for credit losses", "allowance", Account::BadDebtExpense, Account::AllowanceForCreditLoss, *amount)
             }
@@ -861,6 +977,37 @@ impl Engine<'_> {
             }
             EventKind::ChangePaymentMethod { customer, to, effective } => self.on_change_method(d, customer, *to, *effective),
             EventKind::SetSpendAlert { customer, amount } => self.on_set_spend_alert(d, customer, *amount),
+            EventKind::RegisterCapability { capability, meter, metric, billing_unit, source_unit, daily, owner } => {
+                let profile = Profile {
+                    capability: capability.clone(),
+                    meter: meter.clone(),
+                    metric: metric.clone(),
+                    billing_unit: billing_unit.clone(),
+                    source_unit: source_unit.clone().unwrap_or_else(|| billing_unit.clone()),
+                    owner: owner.clone(),
+                    requested_on: d,
+                };
+                self.on_register_capability(d, profile, *daily)
+            }
+            EventKind::SetCapabilityRating { capability, price_ref, credits_per_unit, conversion, cost_per_unit } => {
+                let price = match (price_ref, credits_per_unit) {
+                    (Some(r), None) => self.sc.rate_card.iter().find(|x| x.price_ref == *r).map(|x| (r.clone(), x.pricing.clone())).ok_or_else(|| format!("{r} is not on the rate card")),
+                    (None, Some(c)) if *c > Decimal::ZERO => Ok((format!("{c} credits per unit"), Pricing::Flat { unit_price: *c })),
+                    _ => Err("give a rate-card line or a number of credits, not both".to_string()),
+                };
+                let rating = price.map(|(price_label, list_price)| Rating { price_label, list_price, conversion: conversion.clone(), cost_per_unit: *cost_per_unit });
+                self.on_capability_rating(d, capability, rating)
+            }
+            EventKind::AddBillingTest { test_id, capability, readings, expected } => {
+                self.on_billing_test(d, capability, BillingTest { id: test_id.clone(), readings: readings.clone(), expected: expected.clone() })
+            }
+            EventKind::RevenueSignoff { capability, by, note } => self.on_revenue_signoff(d, capability, by, note),
+            EventKind::GoLive { capability } => self.on_go_live(d, capability),
+            EventKind::ReleaseDraft { invoice, by, reason } => self.on_release_draft(d, invoice, by, reason),
+            EventKind::CorrectDraft { invoice, by, root_cause, reason } => self.on_correct_draft(d, invoice, by, root_cause, reason),
+            EventKind::VoidDraft { invoice, by, reason } => self.on_void_draft(d, invoice, by, reason),
+            EventKind::LoadPrice { contract, line, effective, pricing, by } => self.on_load_price(d, contract, line, *effective, pricing, by),
+            EventKind::TopUpCredits { contract, line, amount, expires } => self.on_top_up(d, contract, line, *amount, *expires),
         }
     }
 
@@ -986,13 +1133,15 @@ impl Engine<'_> {
                 Some(cs) if !cs.contract.lines().iter().any(|l| l.metric.as_deref() == Some(m)) => Some(HoldReason::NoPrice),
                 // usage sent by contract id is already attributed; the term test is for raw readings
                 Some(cs) if r.service != *k && (r.used_on < cs.contract.start() || r.used_on > cs.contract.end()) => Some(HoldReason::OutsideTerm),
+                Some(_) if !self.run.registry.is_live(m) => Some(HoldReason::CapabilityNotLive),
                 Some(_) => None,
             },
         };
         if let Some(reason) = hold {
             r.state = ReadState::Held(reason);
             if !self.run.metering.holds.iter().any(|h| h.service == r.service && h.meter == r.meter && h.reason == reason) {
-                self.except(d, "C-43", format!("{}/{}", r.service, r.meter), format!("reading held, not billed: {}", reason.text()));
+                let control = if reason == HoldReason::CapabilityNotLive { "C-46" } else { "C-43" };
+                self.except(d, control, format!("{}/{}", r.service, r.meter), format!("reading held, not billed: {}", reason.text()));
                 self.run.metering.holds.push(Hold { service: r.service.clone(), meter: r.meter.clone(), reason, since: d });
             }
             return;
@@ -1070,8 +1219,10 @@ impl Engine<'_> {
         let cs = self.cstates.get(contract)?;
         let l = cs.contract.lines().iter().find(|l| l.metric.as_deref() == Some(metric))?;
         let p = cs.pricing.get(&l.id).or(l.pricing.as_ref())?;
+        let cap = self.run.registry.live(metric)?;
+        let rec = UsageRecord { event_id: String::new(), date: day, metric: metric.into(), quantity };
         matches!(p, Pricing::Flat { .. } | Pricing::DailyAverage { .. })
-            .then(|| usage::rate_quantities(p, quantity, quantity, usage::month_days(&usage::period_of(day))))
+            .then(|| cap.rate_open(&[rec], metric, p, usage::month_days(&usage::period_of(day))).amount)
     }
 
     /// The contract and metric a product meter bills to, once mapped.
@@ -1311,6 +1462,12 @@ impl Engine<'_> {
         for l in &lines {
             let Some(metric) = l.metric.as_deref() else { continue };
             let Some(pricing) = cs.pricing.get(&l.id).cloned().or_else(|| l.pricing.clone()) else { continue };
+            let Some(cap) = self.run.registry.live(metric).cloned() else {
+                if l.kind == LineKind::Commit {
+                    self.skip(issue_on, format!("{cid}-{} not billed for {label}: {metric} is not live yet", l.id));
+                }
+                continue;
+            };
             // the invoice consumes a closed period: build and freeze one for this line
             let mut open = UsagePeriod::new(&cid, label);
             if let Some(n) = segment {
@@ -1320,14 +1477,15 @@ impl Engine<'_> {
                 open.add(r.clone());
             }
             let cp = open.close();
-            let metered: Vec<String> = cp.records().iter().filter(|r| r.metric == metric).map(|r| r.event_id.clone()).collect();
-            let qty = cp.quantity(metric);
-            let peak = cp.peak_day(metric);
+            let own: Vec<UsageRecord> = cp.records().iter().filter(|r| r.metric == metric).cloned().collect();
+            let rated = cap.rate(&cp, metric, &pricing);
+            let qty = rated.quantity;
             let key = (l.id.clone(), label.to_string());
             if segment.is_none() {
                 let month_qty = qty + cs.seg_qty.get(&key).copied().unwrap_or(0);
                 let hist = cs.history.entry(metric.to_string()).or_default();
-                if hist.len() >= 2 {
+                // with pre-bill review on, the spike check holds the draft instead
+                if hist.len() >= 2 && !self.sc.prebill_review {
                     let avg = hist.iter().sum::<u64>() as f64 / hist.len() as f64;
                     if avg > 0.0 && month_qty as f64 > 3.0 * avg {
                         let msg = format!("{metric} usage {month_qty} is over 3x the trailing average {avg:.0}; review before invoicing");
@@ -1352,21 +1510,22 @@ impl Engine<'_> {
                 customer: &customer,
                 terms: self.terms(&customer),
                 date: issue_on,
-                usage: Some(billing::UsageTerms { line_id: &l.id, kind: l.kind, metric, pricing: &pricing, commit_minimum: commit_min, credit_available }),
+                usage: Some(billing::UsageTerms { capability: &cap, line_id: &l.id, kind: l.kind, metric, pricing: &pricing, commit_minimum: commit_min, credit_available }),
             };
             let inv = Invoice::issue(BillingSource::Usage(cp), &ctx).expect("usage terms supplied");
             if segment.is_some() {
                 *cs.seg_gross.entry(key).or_default() += inv.gross();
             }
             *cs.billed_gross.entry(label.to_string()).or_default() += inv.gross();
-            for id in metered {
-                self.run.metering.billed_on.insert(id, inv.id().to_string());
-            }
+            self.run.metering.bill(own.iter().map(|r| r.event_id.clone()), inv.id());
+            self.note_residual(issue_on, metric, &rated, &inv, label);
             self.run.usage_facts.push(UsageFact {
                 invoice: inv.id().to_string(),
                 metric: metric.to_string(),
+                period: label.to_string(),
                 quantity: qty,
-                peak_day: peak,
+                source_quantity: rated.source,
+                peak_day: rated.peak_day,
                 pricing: pricing.clone(),
                 commit_minimum: commit_min,
                 credit_applied: inv.credit_applied(),
@@ -1377,14 +1536,10 @@ impl Engine<'_> {
                 segment_end: post_on,
             });
             // credits drawn down by usage: paid credits release deferred revenue, trial credits post nothing
-            let mut to_draw = inv.credit_applied();
-            for i in draw_order(&cs.pools) {
-                let p = &mut cs.pools[i];
-                let take = p.draw(to_draw);
-                if take.is_zero() {
-                    continue;
-                }
-                to_draw -= take;
+            let paid_credits: Money = cs.pools.iter().filter(|p| !p.expired && !p.promo).map(|p| p.balance).sum();
+            let takes = draw_credits(&mut cs.pools, inv.credit_applied());
+            for &(i, take) in &takes {
+                let p = &cs.pools[i];
                 if p.promo {
                     let row = PromoRow { date: post_on, contract: cid.clone(), line: p.line.clone(), event: "drawn", amount: take, reference: inv.id().to_string() };
                     self.run.promo_ledger.push(row);
@@ -1396,9 +1551,504 @@ impl Engine<'_> {
             if inv.amount() > Money::ZERO {
                 self.post2(post_on, &format!("Accrue usage {}", inv.id()), inv.id(), Account::UnbilledReceivable, Account::UsageRevenue, inv.amount());
                 self.mv(post_on, Pool::Unbilled, "usage accrued", inv.amount());
-                self.book_invoice(inv);
+            }
+            if self.sc.prebill_review {
+                let basis = DraftBasis {
+                    line: l.id.clone(),
+                    kind: l.kind,
+                    metric: metric.into(),
+                    label: label.into(),
+                    segment,
+                    records: own,
+                    commit_min,
+                    post_on,
+                    takes,
+                    paid_credits,
+                    all_credits: credit_available,
+                };
+                self.review(cs, inv, basis, issue_on, &pricing, qty, None);
+            } else {
+                self.issue(cs, ReviewedInvoice::outside_review(inv), metric, &takes);
             }
         }
+    }
+
+    /// Send a cleared usage invoice. One paid in full by credits has nothing to collect, so it posts
+    /// no receivable, but it still counts as billed.
+    fn issue(&mut self, cs: &CState, reviewed: ReviewedInvoice, metric: &str, takes: &Takes) {
+        let inv = reviewed.invoice();
+        let paid: Money = takes.iter().filter(|(i, _)| !cs.pools[*i].promo).map(|t| t.1).sum();
+        if inv.amount() + paid > Money::ZERO
+            && let Some(e) = self.run.registry.for_metric(metric)
+        {
+            let (name, on) = (e.profile().capability.clone(), inv.date());
+            self.run.capability_billed.entry(name).and_modify(|x| *x = on.min(*x)).or_insert(on);
+        }
+        self.book_invoice(reviewed);
+    }
+
+    /// Record what conversion and rounding did to an invoice, and flag it past tolerance (C-47).
+    fn note_residual(&mut self, d: NaiveDate, metric: &str, rated: &Rated, inv: &Invoice, label: &str) {
+        self.run.residuals.retain(|r| r.invoice != inv.id());
+        let Some(e) = self.run.registry.for_metric(metric) else { return };
+        if rated.source == 0 || e.rating().is_none_or(|r| r.conversion.is_identity()) {
+            return;
+        }
+        let capability = e.profile().capability.clone();
+        let residual = Decimal::from(rated.quantity) - rated.exact;
+        let value = if rated.quantity == 0 { Money::ZERO } else { rated.amount.times(residual / Decimal::from(rated.quantity)).round_cents() };
+        let limit = self.run.prebill_policy.residual_tolerance_units;
+        let within_tolerance = residual.abs() <= limit;
+        if !within_tolerance {
+            self.except(d, "C-47", inv.id(), format!("rounding moved {capability} by {} units (worth {value}); the limit is {limit}", residual.round_dp(4).normalize()));
+        }
+        self.run.residuals.push(ResidualRow {
+            capability,
+            contract: inv.contract().into(),
+            period: label.into(),
+            invoice: inv.id().into(),
+            exact: rated.exact,
+            billed: rated.quantity,
+            residual,
+            value,
+            within_tolerance,
+        });
+    }
+
+    // ---- launch kit (section 16) ----
+
+    fn on_register_capability(&mut self, d: NaiveDate, p: Profile, daily: bool) {
+        let used = self.catalog.contains_key(&p.meter)
+            || self.catalog.values().any(|m| m.0 == p.metric)
+            || self.run.metering.readings.iter().any(|r| r.state == ReadState::Booked && r.metric.as_deref() == Some(&p.metric));
+        let why = if self.run.registry.position(&p.capability).is_some() {
+            "already registered"
+        } else if used {
+            "its meter or metric is already billing"
+        } else {
+            self.catalog.insert(p.meter.clone(), (p.metric.clone(), daily));
+            self.run.registry.entries.push(Entry::Requested(Capability::register(p)));
+            // readings that came in before anyone registered the meter now have a better reason to wait
+            self.release_held(d);
+            return;
+        };
+        self.skip(d, format!("register_capability {} ignored: {why}", p.capability));
+    }
+
+    fn on_capability_rating(&mut self, d: NaiveDate, capability: &str, rating: Result<Rating, String>) {
+        let Some(i) = self.run.registry.position(capability) else {
+            self.skip(d, format!("set_capability_rating ignored: {capability} is not registered"));
+            return;
+        };
+        let rating = match rating {
+            Ok(r) => r,
+            Err(why) => {
+                self.skip(d, format!("set_capability_rating {capability} ignored: {why}"));
+                return;
+            }
+        };
+        let next = match self.run.registry.entries[i].clone() {
+            Entry::Requested(c) => Entry::Priced(c.price(rating)),
+            Entry::Priced(c) => Entry::Priced(c.price(rating)),
+            Entry::Live(_) => {
+                self.except(d, "C-46", capability, "new rating refused: the capability is live, so a price change is a plan change on each contract");
+                return;
+            }
+        };
+        self.run.registry.entries[i] = next;
+    }
+
+    fn on_billing_test(&mut self, d: NaiveDate, capability: &str, t: BillingTest) {
+        match self.run.registry.position(capability) {
+            Some(i) => self.run.registry.entries[i].add_test(t),
+            None => self.skip(d, format!("add_billing_test {} ignored: {capability} is not registered", t.id)),
+        }
+    }
+
+    fn on_revenue_signoff(&mut self, d: NaiveDate, capability: &str, by: &str, note: &str) {
+        let why = match self.run.registry.position(capability).map(|i| &mut self.run.registry.entries[i]) {
+            None => "not registered",
+            Some(Entry::Requested(_)) => "there is no rating to review yet",
+            Some(Entry::Live(_)) => "already live",
+            Some(Entry::Priced(_)) if by.trim().is_empty() => "a sign-off needs a name",
+            Some(Entry::Priced(c)) => {
+                c.sign_off(by, note, d);
+                return;
+            }
+        };
+        self.skip(d, format!("revenue_signoff {capability} ignored: {why}"));
+    }
+
+    fn on_go_live(&mut self, d: NaiveDate, capability: &str) {
+        let Some(i) = self.run.registry.position(capability) else {
+            self.skip(d, format!("go_live ignored: {capability} is not registered"));
+            return;
+        };
+        let blocked = match self.run.registry.entries[i].clone() {
+            Entry::Live(_) => {
+                self.skip(d, format!("go_live {capability} ignored: already live"));
+                return;
+            }
+            Entry::Requested(_) => vec!["no rating".to_string()],
+            Entry::Priced(c) => match c.go_live(d) {
+                Ok(live) => {
+                    self.run.registry.entries[i] = Entry::Live(live);
+                    self.release_held(d);
+                    return;
+                }
+                Err((_, why)) => why,
+            },
+        };
+        self.except(d, "C-46", capability, format!("go-live refused: {}", blocked.join("; ")));
+    }
+
+    // ---- pre-bill review (section 17) ----
+
+    /// What is known to be missing from a contract's usage for a month.
+    fn incomplete(&self, contract: &str, metric: &str, label: &str) -> Vec<String> {
+        let m = &self.run.metering;
+        let mut out = vec![];
+        for t in m.totals.iter().filter(|t| t.flagged.is_some() && t.cleared.is_none() && usage::period_of(t.used_on) == label) {
+            let raw = self.registry.get(&t.service).is_some_and(|k| k == contract) && self.catalog.get(&t.meter).is_some_and(|x| x.0 == metric);
+            if raw || (t.service == contract && t.meter == metric) {
+                out.push(format!("{} on {}: product metered {}, billing has {}", t.service, t.used_on, t.reported, t.received));
+            }
+        }
+        // the launch kit holds usage on purpose, so it is not missing
+        let held = m.readings.iter().filter(|r| matches!(r.state, ReadState::Held(why) if why != HoldReason::CapabilityNotLive));
+        let (n, q) = held
+            .filter(|r| r.contract.as_deref() == Some(contract) && r.metric.as_deref().is_none_or(|x| x == metric) && usage::period_of(r.used_on) == label)
+            .fold((0, 0), |a, r| (a.0 + 1, a.1 + r.quantity));
+        if n > 0 {
+            out.push(format!("{n} reading(s) held, {q} units"));
+        }
+        out
+    }
+
+    /// Check a draft, then issue it if it is clean or queue it if it is not. `rebuilt` carries the
+    /// row, name, reason and cause when a correction sends it back through.
+    #[allow(clippy::too_many_arguments)]
+    fn review(&mut self, cs: &mut CState, inv: Invoice, basis: DraftBasis, on: NaiveDate, pricing: &Pricing, quantity: u64, rebuilt: Option<(usize, [&str; 3])>) {
+        let (cid, id) = (cs.contract.id().to_string(), inv.id().to_string());
+        let key = (basis.line.clone(), basis.label.clone());
+        let month_end = basis.segment.is_none();
+        let month_qty = quantity + if month_end { cs.seg_qty.get(&key).copied().unwrap_or(0) } else { 0 };
+        let charges = inv.gross() + if month_end { cs.seg_gross.get(&key).copied().unwrap_or(Money::ZERO) } else { Money::ZERO };
+        let months = cs.line_months.entry(basis.line.clone()).or_default();
+        // months before the line was first used are not history: a new launch is not a spike
+        let earlier = months.range(..basis.label.clone()).map(|(_, v)| *v);
+        let prior: Vec<(u64, Money)> = earlier.skip_while(|(q, m)| *q == 0 && m.is_zero()).collect();
+        if month_end {
+            months.insert(basis.label.clone(), (month_qty, charges));
+        }
+        let seen = |r: &ReviewRow| r.id == id && r.status != "voided";
+        let duplicate = self.run.ar.get(&id).is_some() || self.run.reviews.iter().enumerate().any(|(i, r)| seen(r) && rebuilt.is_none_or(|(own, _)| own != i));
+        let last = prior.last().map(|p| p.1);
+        let hits = prebill::run_checks(
+            &self.run.prebill_policy,
+            &prebill::Facts {
+                billed_at: pricing,
+                in_force: self.run.price_in_force(&cid, &basis.line, basis.post_on),
+                duplicate,
+                month_end,
+                quantity: month_qty,
+                charges,
+                prior,
+                incomplete: self.incomplete(&cid, &basis.metric, &basis.label),
+                paid_credits: basis.paid_credits,
+                all_credits: basis.all_credits,
+                draft_charges: if basis.kind == LineKind::Usage { inv.gross() } else { Money::ZERO },
+            },
+        );
+        if inv.gross().is_zero() && hits.is_empty() && rebuilt.is_none() {
+            return;
+        }
+        let at = match rebuilt {
+            Some((i, _)) => i,
+            None => {
+                self.run.reviews.push(ReviewRow {
+                    id: id.clone(),
+                    contract: cid,
+                    line: basis.line.clone(),
+                    customer: inv.customer().into(),
+                    period: basis.label.clone(),
+                    drafted_on: on,
+                    first_amount: inv.amount(),
+                    amount: inv.amount(),
+                    charges,
+                    prior: last,
+                    first_hits: hits.clone(),
+                    hits: vec![],
+                    status: "in review",
+                    by: String::new(),
+                    reason: String::new(),
+                    root_cause: String::new(),
+                    resolved_on: None,
+                });
+                self.run.reviews.len() - 1
+            }
+        };
+        let row = &mut self.run.reviews[at];
+        (row.amount, row.charges, row.hits) = (inv.amount(), charges, hits.clone());
+        match DraftInvoice::new(inv, hits).pass() {
+            Ok(reviewed) => {
+                self.run.metering.drafts.remove(&id);
+                let (status, [by, reason, cause]) = rebuilt.map_or(("issued clean", ["", "", ""]), |(_, who)| ("corrected", who));
+                self.resolve_row(&id, status, by, reason, cause, on);
+                self.issue(cs, reviewed, &basis.metric, &basis.takes);
+            }
+            Err(draft) => {
+                let what: Vec<String> = draft.hits().iter().map(|h| format!("{}: {}", h.check.name(), h.detail)).collect();
+                if rebuilt.is_some() {
+                    self.skip(on, format!("{id} was rebuilt and is still flagged: {}", what.join("; ")));
+                } else {
+                    self.except(on, "C-48", &id, format!("draft held for review; {}", what.join("; ")));
+                }
+                self.run.metering.drafts.insert(id.clone());
+                self.drafts.insert(id, (*draft, basis));
+            }
+        }
+    }
+
+    fn resolve_row(&mut self, id: &str, status: &'static str, by: &str, reason: &str, cause: &str, on: NaiveDate) {
+        if let Some(r) = self.run.reviews.iter_mut().rev().find(|r| r.id == id) {
+            (r.status, r.by, r.reason, r.root_cause, r.resolved_on) = (status, by.into(), reason.into(), cause.into(), Some(on));
+        }
+    }
+
+    fn on_release_draft(&mut self, d: NaiveDate, invoice: &str, by: &str, reason: &str) {
+        let Some((draft, basis)) = self.drafts.remove(invoice) else {
+            self.skip(d, format!("release_draft {invoice} ignored: no draft with that number is in review"));
+            return;
+        };
+        let terms = self.terms(draft.invoice().customer());
+        let contract = draft.invoice().contract().to_string();
+        match draft.release(by, reason, d, terms) {
+            Err((draft, why)) => {
+                self.except(d, "C-48", invoice, format!("release refused: {why}"));
+                self.drafts.insert(invoice.into(), (*draft, basis));
+            }
+            Ok(reviewed) => {
+                self.run.metering.drafts.remove(invoice);
+                self.resolve_row(invoice, "released", by, reason, "", d);
+                let Some(cs) = self.cstates.remove(&contract) else { return };
+                self.issue(&cs, reviewed, &basis.metric, &basis.takes);
+                self.cstates.insert(contract, cs);
+            }
+        }
+    }
+
+    /// Put a draft's credits back in their pools. Returns the pools that had already expired: the
+    /// usage came before the expiry, so its credits are usable for the rebuild.
+    fn restore_credits(cs: &mut CState, takes: &Takes) -> Vec<usize> {
+        let mut reopened = vec![];
+        for &(i, amt) in takes {
+            let p = &mut cs.pools[i];
+            p.balance += amt;
+            if p.expired {
+                p.expired = false;
+                reopened.push(i);
+            }
+        }
+        reopened
+    }
+
+    /// Post the difference between a draft and its replacement on the correction date. The closed
+    /// month is not reopened: this is a change in estimate (section 17.2).
+    fn post_correction(&mut self, cs: &mut CState, d: NaiveDate, id: &str, billed: Money, [old, new]: [&Takes; 2], reopened: &[usize]) {
+        let contract = cs.contract.id().to_string();
+        let mut drawn = Money::ZERO;
+        for (i, p) in cs.pools.iter().enumerate() {
+            let of = |t: &Takes| -> Money { t.iter().filter(|x| x.0 == i).map(|x| x.1).sum() };
+            let change = of(new) - of(old);
+            if change.is_zero() {
+                continue;
+            }
+            if p.promo {
+                self.run.promo_ledger.push(PromoRow { date: d, contract: contract.clone(), line: p.line.clone(), event: "drawn", amount: change, reference: id.into() });
+            } else {
+                drawn += change;
+            }
+        }
+        let side = |a: Account, x: Money| if x.is_negative() { Line::credit(a, -x) } else { Line::debit(a, x) };
+        if !(billed.is_zero() && drawn.is_zero()) {
+            let lines = vec![side(Account::UnbilledReceivable, billed), side(Account::DeferredRevenue, drawn), side(Account::UsageRevenue, -(billed + drawn))];
+            self.post(d, &format!("Correct usage accrual {id}"), id, lines);
+            self.mv(d, Pool::Unbilled, "draft corrected", billed);
+            self.mv(d, Pool::Deferred, "prepaid credits drawn down", -drawn);
+        }
+        for &i in reopened {
+            let p = &mut cs.pools[i];
+            let left = p.expire();
+            let (promo, src) = (p.promo, format!("{contract}-{}", p.line));
+            if promo {
+                let row = PromoRow { date: d, contract: contract.clone(), line: p.line.clone(), event: "expired", amount: left, reference: "unused trial credits lapse; no breakage".into() };
+                self.run.promo_ledger.push(row);
+            } else {
+                self.post2(d, &format!("Breakage on expired credits {src}"), &src, Account::DeferredRevenue, Account::BreakageRevenue, left);
+                self.mv(d, Pool::Deferred, "credits expired (breakage)", -left);
+            }
+        }
+    }
+
+    fn on_correct_draft(&mut self, d: NaiveDate, invoice: &str, by: &str, cause: &str, reason: &str) {
+        if [by, cause, reason].iter().any(|x| x.trim().is_empty()) {
+            self.except(d, "C-48", invoice, "correction refused: it needs a name, a root cause and a reason");
+            return;
+        }
+        let Some((draft, mut basis)) = self.drafts.remove(invoice) else {
+            self.skip(d, format!("correct_draft {invoice} ignored: no draft with that number is in review"));
+            return;
+        };
+        let old = draft.invoice().clone();
+        let cid = old.contract().to_string();
+        let (Some(mut cs), Some(cap)) = (self.cstates.remove(&cid), self.run.registry.live(&basis.metric).cloned()) else {
+            unreachable!("a draft belongs to an active contract and a live capability");
+        };
+        self.pull_late_usage(&mut cs, d, invoice, &mut basis);
+        let signed = cs.contract.line(&basis.line).and_then(|l| l.pricing.clone());
+        let loaded = cs.price_log.iter().rev().find(|(l, from, _)| *l == basis.line && *from <= basis.post_on).map(|x| x.2.clone());
+        let pricing = loaded.or(signed).expect("usage lines have pricing");
+        // put the credits back, rate again, and draw again
+        let old_takes = std::mem::take(&mut basis.takes);
+        let reopened = Self::restore_credits(&mut cs, &old_takes);
+        basis.all_credits = cs.pools.iter().filter(|p| !p.expired).map(|p| p.balance).sum();
+        basis.paid_credits = cs.pools.iter().filter(|p| !p.expired && !p.promo).map(|p| p.balance).sum();
+        let mut open = UsagePeriod::new(&cid, &basis.label);
+        if let Some(n) = basis.segment {
+            open = open.into_segment(n);
+        }
+        for r in &basis.records {
+            open.add(r.clone());
+        }
+        let cp = open.close();
+        let rated = cap.rate(&cp, &basis.metric, &pricing);
+        let customer = cs.contract.customer().to_string();
+        let ctx = IssueContext {
+            customer: &customer,
+            terms: self.terms(&customer),
+            date: d,
+            usage: Some(billing::UsageTerms {
+                capability: &cap,
+                line_id: &basis.line,
+                kind: basis.kind,
+                metric: &basis.metric,
+                pricing: &pricing,
+                commit_minimum: basis.commit_min,
+                credit_available: basis.all_credits,
+            }),
+        };
+        let inv = Invoice::issue(BillingSource::Usage(cp), &ctx).expect("usage terms supplied");
+        basis.takes = draw_credits(&mut cs.pools, inv.credit_applied());
+        self.post_correction(&mut cs, d, invoice, inv.amount() - old.amount(), [&old_takes, &basis.takes], &reopened);
+        *cs.billed_gross.entry(basis.label.clone()).or_default() += inv.gross() - old.gross();
+        if basis.segment.is_some() {
+            let key = (basis.line.clone(), basis.label.clone());
+            *cs.seg_gross.entry(key).or_default() += inv.gross() - old.gross();
+        }
+        self.run.metering.bill(basis.records.iter().map(|r| r.event_id.clone()), invoice);
+        self.note_residual(d, &basis.metric, &rated, &inv, &basis.label);
+        if let Some(f) = self.run.usage_facts.iter_mut().find(|f| f.invoice == invoice) {
+            (f.quantity, f.source_quantity, f.peak_day) = (rated.quantity, rated.source, rated.peak_day);
+            (f.pricing, f.credit_applied, f.invoice_amount) = (pricing.clone(), inv.credit_applied(), inv.amount());
+        }
+        self.blog(d, &customer, "draft corrected", invoice, inv.amount(), format!("was {}; {cause}: {reason}; by {by}", old.amount()));
+        let row = self.run.reviews.iter().rposition(|r| r.id == invoice).expect("every draft has a review row");
+        self.review(&mut cs, inv, basis, d, &pricing, rated.quantity, Some((row, [by, reason, cause])));
+        self.cstates.insert(cid, cs);
+    }
+
+    /// Usage for the draft's month that arrived after the close sits in a later open month (C-07).
+    /// While the draft is still in review it can go on the invoice it belongs to.
+    fn pull_late_usage(&mut self, cs: &mut CState, d: NaiveDate, invoice: &str, basis: &mut DraftBasis) {
+        let sharing = cs.contract.lines().iter().filter(|l| matches!(l.kind, LineKind::Usage | LineKind::Commit) && l.metric.as_deref() == Some(&basis.metric)).count();
+        if basis.segment.is_some() || sharing != 1 {
+            return;
+        }
+        let mut late = vec![];
+        for open in cs.periods.values_mut().filter(|p| p.period() != basis.label) {
+            late.extend(open.take(|r| r.metric == basis.metric && usage::period_of(r.date) == basis.label));
+        }
+        if !late.is_empty() {
+            let q: u64 = late.iter().map(|r| r.quantity).sum();
+            self.skip(d, format!("{} late reading(s) for {} ({q} units) join the corrected {invoice}", late.len(), basis.label));
+        }
+        basis.records.extend(late);
+    }
+
+    fn on_void_draft(&mut self, d: NaiveDate, invoice: &str, by: &str, reason: &str) {
+        if by.trim().is_empty() || reason.trim().is_empty() {
+            self.except(d, "C-48", invoice, "void refused: it needs a name and a reason");
+            return;
+        }
+        let Some((draft, basis)) = self.drafts.remove(invoice) else {
+            self.skip(d, format!("void_draft {invoice} ignored: no draft with that number is in review"));
+            return;
+        };
+        let inv = draft.invoice();
+        let Some(mut cs) = self.cstates.remove(inv.contract()) else { return };
+        let reopened = Self::restore_credits(&mut cs, &basis.takes);
+        self.post_correction(&mut cs, d, invoice, -inv.amount(), [&basis.takes, &vec![]], &reopened);
+        *cs.billed_gross.entry(basis.label.clone()).or_default() -= inv.gross();
+        if basis.segment.is_none() {
+            cs.line_months.entry(basis.line.clone()).or_default().remove(&basis.label);
+        } else {
+            let key = (basis.line.clone(), basis.label.clone());
+            *cs.seg_gross.entry(key.clone()).or_default() -= inv.gross();
+            let voided = self.run.usage_facts.iter().find(|f| f.invoice == invoice).map_or(0, |f| f.quantity);
+            let q = cs.seg_qty.entry(key).or_default();
+            *q = q.saturating_sub(voided);
+        }
+        let m = &mut self.run.metering;
+        m.drafts.remove(invoice);
+        let gone: BTreeSet<String> = basis.records.iter().map(|r| r.event_id.clone()).collect();
+        m.billed_on.retain(|id, _| !gone.contains(id));
+        for r in m.readings.iter_mut().filter(|r| r.state == ReadState::Booked && gone.contains(&r.event_id)) {
+            r.state = ReadState::Refused;
+        }
+        self.run.usage_facts.retain(|f| f.invoice != invoice);
+        self.run.residuals.retain(|r| r.invoice != invoice);
+        if !gone.is_empty() {
+            self.skip(d, format!("{} reading(s) on voided {invoice} will not be billed", gone.len()));
+        }
+        self.blog(d, inv.customer(), "draft voided", invoice, inv.amount(), format!("{reason}; by {by}"));
+        self.resolve_row(invoice, "voided", by, reason, "", d);
+        self.cstates.insert(inv.contract().to_string(), cs);
+    }
+
+    fn on_load_price(&mut self, d: NaiveDate, contract: &str, line: &str, effective: NaiveDate, pricing: &Pricing, by: &str) {
+        if !self.require_active(d, contract, "load_price") {
+            return;
+        }
+        let Some(cs) = self.cstates.get_mut(contract) else { return };
+        let is_usage = cs.contract.line(line).is_some_and(|l| matches!(l.kind, LineKind::Usage | LineKind::Commit));
+        if !is_usage || effective > d {
+            let why = if is_usage { "a future price is a plan change" } else { "only usage and commit lines have a unit price" };
+            self.skip(d, format!("load_price {contract}-{line} ignored: {why}"));
+            return;
+        }
+        cs.pricing.insert(line.into(), pricing.clone());
+        cs.price_log.push((line.into(), effective, pricing.clone()));
+        let customer = cs.contract.customer().to_string();
+        self.blog(d, &customer, "price loaded", format!("{contract}-{line}"), Money::ZERO, format!("{} from {effective}, typed in by {by}", prebill::price_text(pricing)));
+    }
+
+    fn on_top_up(&mut self, d: NaiveDate, contract: &str, line: &str, amount: Money, expires: NaiveDate) {
+        if !self.require_active(d, contract, "top_up_credits") {
+            return;
+        }
+        let Some(mut cs) = self.cstates.remove(contract) else { return };
+        let sl = billing::top_up_invoice(&cs.contract, line, d, amount).filter(|s| amount > Money::ZERO && expires >= d && self.run.ar.get(s.id()).is_none());
+        if let Some(sl) = sl {
+            let customer = cs.contract.customer().to_string();
+            let ctx = IssueContext { customer: &customer, terms: self.terms(&customer), date: d, usage: None };
+            let inv = Invoice::issue(BillingSource::Scheduled(sl), &ctx).expect("scheduled invoices need no usage terms");
+            cs.pools.push(CreditPool { line: format!("{line}-TOPUP-{d}"), funded: amount, balance: amount, expires, expired: false, promo: false });
+            self.book_invoice(ReviewedInvoice::outside_review(inv));
+        } else {
+            self.skip(d, format!("top_up_credits {contract}-{line} ignored: it needs a prepaid credit line, an amount, a later expiry, and one top-up a day"));
+        }
+        self.cstates.insert(contract.into(), cs);
     }
 
     /// Cut every open month of a contract at `before`: usage dated earlier becomes a closed segment and is
@@ -1427,12 +2077,15 @@ impl Engine<'_> {
             let from = self.run.ar.items().len();
             self.bill_usage(cs, &label, &seg, Some(n), post_on, issue_on, None);
             issued.extend(self.run.ar.items()[from..].iter().map(|i| i.invoice.id().to_string()));
+            // a segment stopped in pre-bill review was still raised
+            let tail = format!("-{label}-S{n}");
+            issued.extend(self.drafts.keys().filter(|id| id.ends_with(&tail) && id.starts_with(&format!("{}-", cs.contract.id()))).cloned());
         }
         issued
     }
 
     /// Usage rated but not invoiced yet, at current pricing. `only` limits it to one month.
-    fn provisional(cs: &CState, only: Option<&str>) -> Provisional {
+    fn provisional(registry: &Registry, cs: &CState, only: Option<&str>) -> Provisional {
         let (mut gross, mut usage_gross) = (Money::ZERO, Money::ZERO);
         for (label, open) in &cs.periods {
             if only.is_some_and(|o| o != label) {
@@ -1441,8 +2094,8 @@ impl Engine<'_> {
             for l in cs.contract.lines().iter().filter(|l| matches!(l.kind, LineKind::Usage | LineKind::Commit)) {
                 let Some(metric) = l.metric.as_deref() else { continue };
                 let Some(pricing) = cs.pricing.get(&l.id).or(l.pricing.as_ref()) else { continue };
-                let (q, peak) = usage::measure(open.records(), metric);
-                let amt = usage::rate_quantities(pricing, q, peak, usage::month_days(label));
+                let Some(cap) = registry.live(metric) else { continue };
+                let amt = cap.rate_open(open.records(), metric, pricing, usage::month_days(label)).amount;
                 gross += amt;
                 if l.kind == LineKind::Usage {
                     usage_gross += amt;
@@ -1517,7 +2170,7 @@ impl Engine<'_> {
                 continue;
             }
             let ids = self.contracts_of(&customer);
-            let uninvoiced: Money = ids.iter().map(|id| Self::provisional(&self.cstates[id], None).net).sum();
+            let uninvoiced: Money = ids.iter().map(|id| Self::provisional(&self.run.registry, &self.cstates[id], None).net).sum();
             let threshold = card_threshold(self.cust[&customer].threshold_paid);
             if uninvoiced < threshold {
                 continue;
@@ -1527,7 +2180,7 @@ impl Engine<'_> {
             for id in &ids {
                 invoices.extend(self.cut_contract(id, next, day));
             }
-            let left_after: Money = ids.iter().map(|id| Self::provisional(&self.cstates[id], None).net).sum();
+            let left_after: Money = ids.iter().map(|id| Self::provisional(&self.run.registry, &self.cstates[id], None).net).sum();
             self.threshold_invoices.extend(invoices.iter().cloned());
             self.blog(day, &customer, "threshold invoice", invoices.join(" "), uninvoiced, format!("uninvoiced usage reached the {threshold} threshold"));
             self.run.thresholds.push(ThresholdRow { date: day, customer, threshold, uninvoiced, invoices, left_after });
@@ -1555,7 +2208,7 @@ impl Engine<'_> {
                 .iter()
                 .map(|id| {
                     let cs = &self.cstates[id];
-                    cs.billed_gross.get(&label).copied().unwrap_or(Money::ZERO) + Self::provisional(cs, Some(&label)).gross
+                    cs.billed_gross.get(&label).copied().unwrap_or(Money::ZERO) + Self::provisional(&self.run.registry, cs, Some(&label)).gross
                 })
                 .sum();
             for pct in [50u32, 75, 90, 100] {
@@ -1570,7 +2223,7 @@ impl Engine<'_> {
             if cs.pools.iter().all(|p| p.expired) {
                 continue;
             }
-            let mut pending = Self::provisional(cs, None).usage_gross;
+            let mut pending = Self::provisional(&self.run.registry, cs, None).usage_gross;
             for i in draw_order(&cs.pools) {
                 let p = &cs.pools[i];
                 if p.funded.is_zero() {
@@ -1654,6 +2307,7 @@ impl Engine<'_> {
                 let Some(mut cs) = self.cstates.remove(&contract) else { return };
                 let issued = self.cut(&mut cs, day, day);
                 cs.pricing.insert(line.clone(), pricing.clone());
+                cs.price_log.push((line.clone(), day, pricing.clone()));
                 let customer = cs.contract.customer().to_string();
                 self.cstates.insert(contract.clone(), cs);
                 let detail = if issued.is_empty() { "no usage before the change".to_string() } else { format!("usage before {day} invoiced at the old plan: {}", issued.join(" ")) };
@@ -2093,7 +2747,7 @@ impl Engine<'_> {
         self.run.clocks.open(Stage::DisputeCycle, invoice, d);
     }
 
-    fn on_resolve(&mut self, d: NaiveDate, invoice: &str, outcome: Outcome, amount: Option<Money>) {
+    fn on_resolve(&mut self, d: NaiveDate, invoice: &str, outcome: Outcome, amount: Option<Money>, root_cause: RootCause, missed_check: Option<String>) {
         let Some(item) = self.run.ar.get_mut(invoice) else {
             self.skip(d, format!("resolve_dispute on unknown invoice {invoice}"));
             return;
@@ -2117,7 +2771,16 @@ impl Engine<'_> {
                     vec![Line::debit(stream, amt), Line::credit(Account::DeductionsReceivable, from_ded), Line::credit(Account::AccountsReceivable, from_ar)],
                 );
                 self.mv(d, Pool::Ar, "credit memos", -from_ar);
-                self.run.credit_memos.push(CreditMemo { id: memo_id, invoice: invoice.into(), date: d, amount: amt });
+                if root_cause == RootCause::BillingError {
+                    let review = match self.run.reviews.iter().find(|r| r.id == invoice) {
+                        Some(r) if r.flagged() => format!("the draft was flagged ({}) and {}", r.first_hits.iter().map(|h| h.check.name()).collect::<Vec<_>>().join(", "), r.status),
+                        Some(_) => "the draft passed every check".to_string(),
+                        None => "the invoice did not go through pre-bill review".to_string(),
+                    };
+                    let gap = missed_check.as_ref().map_or("no check named as the one that should have caught it".to_string(), |c| format!("should have been caught by: {c}"));
+                    self.except(d, "C-49", &memo_id, format!("billing error of {amt} credited on {invoice}; {review}; {gap}"));
+                }
+                self.run.credit_memos.push(CreditMemo { id: memo_id, invoice: invoice.into(), date: d, amount: amt, root_cause, missed_check });
             }
             Outcome::Collect => {
                 let amt = amount.unwrap_or(item.deduction).min(item.deduction);

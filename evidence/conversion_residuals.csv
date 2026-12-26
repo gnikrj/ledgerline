@@ -1,0 +1,2 @@
+scenario,capability,period,contract,invoice,exact_quantity,billed_quantity,residual,residual_value,within_tolerance
+S29,AI query assistant,2026-03,K1,K1-L2-2026-03,814.5,815,0.5,0.10,yes

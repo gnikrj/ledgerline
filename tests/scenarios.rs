@@ -6,6 +6,7 @@ use chrono::NaiveDate;
 use ledgerline::ai::AiPolicy;
 use ledgerline::engine::{Pool, RunOptions};
 use ledgerline::money::Money;
+use ledgerline::prebill::PrebillPolicy;
 use ledgerline::report::{self, Assessment};
 use ledgerline::scenario::{EventKind, Scenario};
 use std::path::PathBuf;
@@ -27,6 +28,7 @@ fn options() -> RunOptions {
         o.policy_hash = h;
         o.policy_source = "controls/ai_policy.json".into();
     }
+    (o.prebill, o.prebill_hash) = PrebillPolicy::load(&root().join("controls/prebill_policy.json")).expect("thresholds load");
     o
 }
 
@@ -424,4 +426,201 @@ fn switching_to_a_marketplace_sends_it_the_uninvoiced_usage() {
     assert_sound(&a);
     let sent: Vec<_> = a.run.metering.submissions.iter().map(|(k, s)| (k.2, s.quantity, s.open())).collect();
     assert_eq!(sent, vec![(d("2026-02-05"), 30, true), (d("2026-02-12"), 20, false)]);
+}
+
+// ---- launch kit and pre-bill review (DESIGN sections 16 and 17) ----
+
+fn assert_controls(a: &Assessment, what: &str) {
+    for c in &a.controls {
+        assert!(c.passed(), "{} {what}: control {} failed: {}", a.run.id, c.control_id, c.note);
+    }
+    for pool in Pool::ALL {
+        assert!(a.run.rollforward(pool).iter().all(|r| r.ties()), "{} {what}: {} roll-forward does not tie", a.run.id, pool.name());
+    }
+}
+
+#[test]
+fn controls_hold_with_review_switched_on_for_every_scenario() {
+    for mut sc in all_scenarios() {
+        sc.prebill_review = true;
+        assert_controls(&report::assess(&sc, &options()), "with review on");
+    }
+}
+
+#[test]
+fn controls_hold_on_every_day_of_the_launch_and_the_bill_run() {
+    for sc in all_scenarios().iter().filter(|s| s.id == "S29" || s.id == "S30") {
+        for day in d("2026-01-01").iter_days().take_while(|x| *x <= sc.as_of) {
+            let mut o = options();
+            o.as_of = Some(day);
+            assert_controls(&report::assess(sc, &o), &format!("as of {day}"));
+        }
+    }
+}
+
+fn run_id_as_of(id: &str, day: &str) -> Assessment {
+    let mut o = options();
+    o.as_of = Some(d(day));
+    report::assess(all_scenarios().iter().find(|s| s.id == id).unwrap(), &o)
+}
+
+#[test]
+fn a_capability_waits_with_its_usage_held_and_valued() {
+    let rows = |day: &str| ledgerline::quality::capability_rows(&run_id_as_of("S29", day).run);
+    let c = &rows("2026-03-07")[0];
+    assert_eq!((c.state, c.readiness, c.held_quantity, c.held_value), ("requested", "red", 3 * 1810, None));
+    let c = &rows("2026-03-10")[0];
+    // rounded up on each reading: 6 days x 31 minutes x 0.20
+    assert_eq!((c.state, c.readiness, c.held_value, c.tests_passed), ("priced", "red", Some(Money::parse("37.20")), 1));
+    let c = &rows("2026-03-13")[0];
+    // 9 days x 1,810 s = 271.5 minutes, billed as 272
+    assert_eq!((c.state, c.readiness, c.held_value), ("signed off", "yellow", Some(Money::parse("54.40"))));
+    assert!(c.blockers.is_empty());
+    assert_eq!(rows("2026-03-14")[0].held_quantity, 0);
+}
+
+#[test]
+fn a_draft_is_not_a_receivable_until_it_is_released() {
+    let a = run_id_as_of("S30", "2026-04-01");
+    assert!(a.run.ar.get("K3-L1-2026-03").is_none());
+    let flow = a.run.metering.waterfall();
+    assert_eq!(flow[&("compute_minutes".to_string(), "open")].1, 400_000 + 40_000 + 280_000 + 120_000, "usage on drafts is still waiting to be invoiced");
+    let a = run_id("S30");
+    let k3 = a.run.ar.get("K3-L1-2026-03").unwrap();
+    assert_eq!((k3.invoice.date(), k3.invoice.due()), (d("2026-04-02"), d("2026-05-02")), "terms run from the release");
+    // the closed month's revenue was not touched by the corrections
+    let rev = |day: &str| a.run.ledger.balance(ledgerline::ledger::Account::UsageRevenue, d(day));
+    assert_eq!(rev("2026-03-31"), run_id_as_of("S30", "2026-03-31").run.ledger.balance(ledgerline::ledger::Account::UsageRevenue, d("2026-03-31")));
+}
+
+/// One contract at 0.01 a unit with a flagged March draft, plus whatever the test adds.
+fn flagged_march(review: bool, extra_lines: &str, march: u64, events: &str) -> Assessment {
+    let json = format!(
+        r#"{{ "id": "T9", "title": "t", "as_of": "2026-04-30", "prebill_review": {review},
+          "customers": [{{ "id": "C1", "name": "A", "credit_limit": "50000.00", "terms": "net 30" }}],
+          "contracts": [{{ "id": "K1", "customer": "C1", "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+            "lines": [{{ "id": "L1", "kind": "usage", "metric": "m", "pricing": {{ "type": "flat", "unit_price": "0.01" }} }} {extra_lines}] }}],
+          "events": [
+            {{ "date": "2026-01-10", "type": "usage", "event_id": "a", "contract": "K1", "metric": "m", "quantity": 10000 }},
+            {{ "date": "2026-01-31", "type": "close_period", "period": "2026-01" }},
+            {{ "date": "2026-02-10", "type": "usage", "event_id": "b", "contract": "K1", "metric": "m", "quantity": 10000 }},
+            {{ "date": "2026-02-28", "type": "close_period", "period": "2026-02" }},
+            {{ "date": "2026-03-10", "type": "usage", "event_id": "c", "contract": "K1", "metric": "m", "quantity": {march} }},
+            {{ "date": "2026-03-31", "type": "close_period", "period": "2026-03" }} {events} ] }}"#
+    );
+    report::assess(&inline(&json), &options())
+}
+
+#[test]
+fn voiding_a_draft_reverses_its_accrual_and_refuses_its_usage() {
+    let a = flagged_march(true, "", 90000, r#", { "date": "2026-04-02", "type": "void_draft", "invoice": "K1-L1-2026-03", "by": "BM", "reason": "Test traffic" }"#);
+    assert_controls(&a, "void");
+    use ledgerline::ledger::Account::{UnbilledReceivable, UsageRevenue};
+    let bal = |acc, day: &str| a.run.ledger.balance(acc, d(day));
+    assert_eq!((bal(UsageRevenue, "2026-03-31"), bal(UsageRevenue, "2026-04-30")), (Money::parse("1100.00"), Money::parse("200.00")));
+    assert_eq!(bal(UnbilledReceivable, "2026-04-30"), Money::ZERO);
+    assert_eq!(a.run.metering.waterfall()[&("m".to_string(), "refused")], (1, 90000));
+    assert_eq!(a.run.reviews.last().unwrap().status, "voided");
+}
+
+#[test]
+fn a_release_or_correction_needs_a_name_and_a_reason() {
+    let a = flagged_march(true, "", 90000, r#", { "date": "2026-04-02", "type": "release_draft", "invoice": "K1-L1-2026-03", "by": "BM", "reason": " " },
+        { "date": "2026-04-02", "type": "correct_draft", "invoice": "K1-L1-2026-03", "by": "BM", "root_cause": "", "reason": "x" }"#);
+    assert_controls(&a, "no reason");
+    assert_eq!(a.run.exceptions_for("C-48"), 3, "one hold, two refusals");
+    assert_eq!(a.run.reviews.last().unwrap().status, "in review");
+}
+
+#[test]
+fn correcting_without_fixing_the_cause_leaves_the_draft_held() {
+    let a = flagged_march(true, "", 90000, r#", { "date": "2026-04-02", "type": "correct_draft", "invoice": "K1-L1-2026-03", "by": "BM", "root_cause": "unknown", "reason": "try again" }"#);
+    assert_controls(&a, "nothing fixed");
+    assert_eq!(a.run.reviews.last().unwrap().status, "in review");
+    assert!(a.run.ar.get("K1-L1-2026-03").is_none());
+}
+
+#[test]
+fn credits_given_back_after_they_expire_become_breakage() {
+    // 400.00 of credits expire Mar 31. January and February draw 200.00 and March's draft the other
+    // 200.00. Voiding it in April gives those back to a pool that has lapsed, so they become breakage.
+    let pool = r#", { "id": "L2", "kind": "prepaid_credits", "amount": "400.00", "expires": "2026-03-31" }"#;
+    let fix = r#", { "date": "2026-04-03", "type": "void_draft", "invoice": "K1-L1-2026-03", "by": "BM", "reason": "Test traffic" }"#;
+    let a = flagged_march(true, pool, 90000, fix);
+    assert_controls(&a, "expired credits");
+    use ledgerline::ledger::Account::{BreakageRevenue, DeferredRevenue, UsageRevenue};
+    let bal = |acc| a.run.ledger.balance(acc, d("2026-04-30"));
+    assert_eq!((bal(UsageRevenue), bal(BreakageRevenue), bal(DeferredRevenue)), (Money::parse("200.00"), Money::parse("200.00"), Money::ZERO));
+}
+
+#[test]
+fn without_review_a_wrong_price_reaches_the_customer_and_the_control_says_so() {
+    // the same mistake with review on is held (see S30)
+    let sc = |review| {
+        let mut s = all_scenarios().into_iter().find(|s| s.id == "S30").unwrap();
+        s.prebill_review = review;
+        s.as_of = d("2026-03-31");
+        report::assess(&s, &options())
+    };
+    let c48 = |a: &Assessment| a.controls.iter().find(|c| c.control_id == "C-48").unwrap().passed();
+    assert!(c48(&sc(true)));
+    assert!(!c48(&sc(false)));
+}
+
+#[test]
+fn usage_the_product_counted_but_never_sent_holds_the_draft_and_joins_it_later() {
+    let json = r#"{ "id": "T10", "title": "t", "as_of": "2026-02-28", "prebill_review": true,
+      "customers": [{ "id": "C1", "name": "A", "credit_limit": "50000.00", "terms": "net 30" }],
+      "meters": [{ "meter": "x", "metric": "m" }], "services": [{ "service": "s", "contract": "K1" }],
+      "contracts": [{ "id": "K1", "customer": "C1", "signed": "2026-01-01", "start": "2026-01-01", "end": "2026-12-31",
+        "lines": [{ "id": "L1", "kind": "usage", "metric": "m", "pricing": { "type": "flat", "unit_price": "0.01" } }] }],
+      "events": [
+        { "date": "2026-01-10", "type": "meter_read", "event_id": "a", "service": "s", "meter": "x", "quantity": 6000 },
+        { "date": "2026-01-11", "type": "source_total", "service": "s", "meter": "x", "used_on": "2026-01-10", "quantity": 10000 },
+        { "date": "2026-01-31", "type": "close_period", "period": "2026-01" },
+        { "date": "2026-02-02", "type": "meter_read", "event_id": "b", "service": "s", "meter": "x", "quantity": 4000, "used_on": "2026-01-10" },
+        { "date": "2026-02-02", "type": "correct_draft", "invoice": "K1-L1-2026-01", "by": "BM", "root_cause": "late readings", "reason": "Backfilled" } ],
+      "expected": [ { "check": "invoice_total", "invoice": "K1-L1-2026-01", "value": "100.00" },
+        { "check": "draft_status", "invoice": "K1-L1-2026-01", "value": "corrected" } ] }"#;
+    let a = report::assess(&inline(json), &options());
+    assert_sound(&a);
+    assert_eq!(a.run.reviews[0].first_hits[0].check.name(), "incomplete usage");
+}
+
+#[test]
+fn a_correction_after_the_credits_expired_still_uses_them_and_lapses_the_rest() {
+    // 200.00 of credits are left for March, which used 15,000 units. At a mistyped 0.02 the draft is
+    // 300.00; at the contract's 0.01 it is 150.00, all from credits, and the other 50.00 lapses.
+    let pool = r#", { "id": "L2", "kind": "prepaid_credits", "amount": "400.00", "expires": "2026-03-31" }"#;
+    let load = |on: &str, p: &str| format!(r#", {{ "date": "{on}", "type": "load_price", "contract": "K1", "line": "L1", "effective": "2026-03-01", "pricing": {{ "type": "flat", "unit_price": "{p}" }}, "by": "BA" }}"#);
+    let fix = r#", { "date": "2026-04-03", "type": "correct_draft", "invoice": "K1-L1-2026-03", "by": "BM", "root_cause": "wrong price loaded", "reason": "Typing error" }"#;
+    let a = flagged_march(true, pool, 15000, &(load("2026-03-25", "0.02") + &load("2026-04-03", "0.01") + fix));
+    assert_controls(&a, "corrected after expiry");
+    use ledgerline::ledger::Account::{AccountsReceivable, BreakageRevenue, DeferredRevenue, UsageRevenue};
+    let bal = |acc| a.run.ledger.balance(acc, d("2026-04-30"));
+    let m = Money::parse;
+    assert_eq!((bal(UsageRevenue), bal(BreakageRevenue), bal(DeferredRevenue)), (m("350.00"), m("50.00"), Money::ZERO));
+    assert_eq!(a.run.reviews.last().unwrap().status, "corrected");
+    assert_eq!(bal(AccountsReceivable), m("400.00"), "only the credit purchase: credits covered all three months");
+}
+
+#[test]
+fn months_before_a_first_use_are_not_history() {
+    // L2 sat unused in January and February. March is its first month, so April is not a spike.
+    let line = r#", { "id": "L2", "kind": "usage", "metric": "n", "pricing": { "type": "flat", "unit_price": "0.01" } }"#;
+    let used = r#", { "date": "2026-04-10", "type": "usage", "event_id": "y", "contract": "K1", "metric": "n", "quantity": 120 },
+        { "date": "2026-04-30", "type": "close_period", "period": "2026-04" }, { "date": "2026-03-11", "type": "usage", "event_id": "x", "contract": "K1", "metric": "n", "quantity": 100 }"#;
+    let a = flagged_march(true, line, 10000, used);
+    let row = |id: &str| a.run.reviews.iter().find(|r| r.id == id).unwrap();
+    assert_eq!((row("K1-L2-2026-03").prior, row("K1-L2-2026-03").status), (None, "issued clean"));
+    assert_eq!((row("K1-L2-2026-04").prior, row("K1-L2-2026-04").status), (Some(Money::parse("1.00")), "issued clean"));
+}
+
+#[test]
+fn a_draft_in_review_does_not_count_against_metering() {
+    let a = run_id_as_of("S30", "2026-03-31");
+    let q = ledgerline::quality::billing_quality(&a.run);
+    let march = q.iter().find(|r| r.period == "2026-03").unwrap();
+    // 8 readings: two are on a service nobody registered, the rest reached the bill run
+    assert_eq!((march.readings, march.readings_on_time, march.drafts_flagged), (8, 6, 4));
 }

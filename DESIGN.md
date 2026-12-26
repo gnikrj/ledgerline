@@ -725,6 +725,108 @@ Judgments:
 
 ### 15.3 Controls and scenario
 C-42 completeness, C-43 unbillable usage held, C-44 quiet meters, C-45 marketplace records.
-S28 runs all four with the arithmetic shown. Limits: readings use billing units (no conversion or
-rounding from seconds), corrections that lower usage already invoiced go through a dispute credit,
+S28 runs all four with the arithmetic shown. Limits: corrections that lower usage already invoiced go through a dispute credit,
 and prepaid credit usage is also sent to the marketplace.
+
+---------------------------------------------------------------------------------
+## 16. Meter registry and launch readiness (phase 2d)
+
+A **capability** is anything new to bill, such as an AI query assistant. It can't bill until it has
+passed a launch kit: requested, priced, tested, signed off, live. Until then its usage is held.
+
+### 16.1 Inputs
+- `register_capability` { capability, meter, metric, billing_unit, source_unit?, daily?, owner }.
+- `set_capability_rating` { capability, price_ref or credits_per_unit, conversion, cost_per_unit? }.
+  One credit is 1.00. `price_ref` names a line in the scenario's `rate_card`. `conversion` is
+  { factor, rounding: up / nearest / down, granularity: per_reading / per_day / per_period }, and the
+  factor may be a fraction ("1/60"), so it stays exact.
+- `add_billing_test` { test_id, capability, readings, expected { quantity_billed, amount } }.
+- `revenue_signoff` { capability, by, note } and `go_live` { capability }.
+- Meters in the scenario's `meters` list are live from the start.
+
+### 16.2 Rules and judgments
+- **Tests run the code that bills.** There is no second copy of the math. Quantity and amount must
+  both match exactly.
+- **Go-live needs a price, at least one test, every test passing, and a sign-off.** There is no
+  waiver: a launch without a test is the problem this section exists to stop. A refusal is logged
+  with every reason.
+- **A new rating clears the sign-off.** Revenue reviewed the old one. Once live, a new rating is
+  refused: a price change is a plan change on each contract (C-41).
+- **The contract's price bills.** The list price is what the tests run on.
+- **Readings stay in source units** until they are rated. `per_period` rounds once per invoice, so a
+  month cut in two rounds twice. The residual (billed less exact) is reported on every invoice and
+  may not pass one billing unit.
+- **Held usage keeps its own dates.** If its month has closed, it follows the cutoff rule (C-07).
+- A deliberate launch hold is logged under C-46, not C-43, and doesn't count as missing usage.
+- Red: no rating, no test or a failing test. Yellow: waiting for sign-off or go-live. Green: live.
+- Time to monetize is the days from the request to the first invoice. Cost to serve is illustrative.
+
+### 16.3 Compile-time control
+`Capability<Requested>` becomes `Capability<Priced>` becomes `Capability<Live>`. Only `Live` has the
+`rate` method that billing uses (`tests/compile_fail/bill_unlaunched_capability.rs`).
+
+### 16.4 Outputs, controls and scenario
+`capabilities.csv`, `billing_tests.csv`, `conversion_residuals.csv`, `capability_margin.csv`.
+C-46 launch readiness, C-47 conversion and rounding. S29 takes one feature from request to first
+invoice, including a refused go-live, with the arithmetic shown.
+
+---------------------------------------------------------------------------------
+## 17. Pre-bill review (phase 2d)
+
+C-42 to C-45 catch usage that never arrives. This stage catches an invoice that is built wrong,
+before the customer does. It is on when a scenario sets `"prebill_review": true`.
+
+### 17.1 Drafts
+At month close each usage invoice is a draft. Checks run. Clean drafts are issued; flagged ones wait.
+
+**Accounting.** The month's usage revenue is accrued at close either way, and credits are drawn. A
+release moves unbilled to AR, dated the release, and the terms run from that date. A correction or
+void posts only the net difference, on the correction date: the closed month is not reopened, because
+this is a change in estimate. If credits expired in between, the rebuilt invoice can still use them
+(the usage came first) and what is left becomes breakage.
+
+### 17.2 Checks
+Thresholds are in `controls/prebill_policy.json`, change-managed like the AI policy.
+
+| Check | Rule | |
+|---|---|---|
+| Rate | price differs from the signed contract plus its plan changes | hard stop |
+| Duplicate | contract, line and period already invoiced or drafted | hard stop |
+| Usage spike | over 3x the average of the last 3 periods (needs 2) | review |
+| Out of band | charges more than 50% from last period | review |
+| Went quiet | no usage after a period with some | review |
+| Incomplete usage | an open C-42 gap or C-43 hold for this contract and month | review |
+| Credit balance | charges are more than the prepaid credits left | review |
+
+Judgments:
+- **A hard stop can't be released, only corrected or voided.**
+- **The rate check reads the contract, not the billing setup.** `load_price` is someone typing a price
+  into the setup with no amendment. Without it the check would have nothing to disagree with.
+- Spike and band compare a line's charges before credits, so a customer running through credits
+  doesn't look like a drop. Months before a line was first used are not history: a launch isn't a spike.
+- Comparisons need whole months, so an invoice cut mid-month gets only the two hard-stop checks.
+- Thresholds are the same for every contract size. Scaling them would hide small, wrong invoices.
+- Releasing an incomplete draft bills what is known; the rest follows when it arrives. A correction
+  pulls late readings for that month into the rebuilt invoice.
+
+### 17.3 Resolution
+- `release_draft` { invoice, by, reason }, `void_draft` { invoice, by, reason }.
+- `correct_draft` { invoice, by, root_cause, reason } rebuilds and rechecks after a fix. If the cause
+  wasn't fixed, the draft stays held.
+- `top_up_credits` { contract, line, amount, expires }: the fix when a signed top-up was never entered.
+- `resolve_dispute` takes `root_cause` (billing_error, goodwill, dispute_other) and `missed_check`.
+
+### 17.4 Compile-time control
+Receivables accept only a `ReviewedInvoice`. A `DraftInvoice` becomes one by passing every check or by
+a person's release (`tests/compile_fail/post_draft_invoice.rs`).
+
+### 17.5 Billing quality
+`billing_quality.csv`, one row per closed month, counted by the month billed for, so a late credit
+marks down the bill run that caused it: right the first time, billing accuracy, metering reliability
+(readings that reached their own month's bill run, duplicates and refused readings excluded), drafts
+flagged, days held and time to monetize.
+
+### 17.6 Outputs, controls and scenario
+`prebill_review.csv`, `billing_quality.csv`. C-48 pre-bill review, C-49 billing accuracy monitoring.
+With review off, C-48 still tests every issued price. S30 is a six-contract bill run with a release,
+three corrections and a refused release, with the arithmetic shown.

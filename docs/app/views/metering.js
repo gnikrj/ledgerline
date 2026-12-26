@@ -5,13 +5,13 @@
   const LL = window.LL, A = LL.A, esc = LL.esc, U = LL.ui;
   LL.act = LL.act || {}; LL.forms = LL.forms || {};
 
-  const METER = { compute_minutes: ["Compute", "unit-minutes"], storage_gb: ["Storage", "GB, one reading a day"], api_calls: ["API calls", "calls"], records: ["Records", "records"], streams: ["Streams", "streams"], compute: ["Compute", "unit-minutes"] };
+  const METER = { compute_minutes: ["Compute", "unit-minutes"], storage_gb: ["Storage", "GB, one reading a day"], api_calls: ["API calls", "calls"], assistant: ["AI assistant", "seconds"], ai_minutes: ["AI assistant", "seconds"], vector: ["Vector search", "searches"], vector_searches: ["Vector search", "searches"], records: ["Records", "records"], streams: ["Streams", "streams"], compute: ["Compute", "unit-minutes"] };
   const name = (m) => (METER[m] ? METER[m][0] : m.replace(/_/g, " "));
   const unit = (m) => (METER[m] ? METER[m][1] : "units");
   const STAGES = [
     ["duplicate", "Duplicates ignored", "Same event sent twice"],
     ["refused", "Refused", "Customer suspended or contract not active"],
-    ["held", "Held", "No contract or no price yet"],
+    ["held", "Held", "No contract, no price, or not launched yet"],
     ["open", "Waiting for month end", "Booked, not invoiced yet"],
     ["invoiced", "Invoiced", "Billed or covered by credits"],
   ];
@@ -74,7 +74,7 @@
 
   LL.views.metering = {
     page(M) {
-      const all = M.T.meter_readings || [], ex = M.T.meter_exceptions || [];
+      const all = M.T.meter_readings || [], kit = (M.T.meter_exceptions || []).filter((r) => A.launchHold(r) && r.status === "open"), ex = (M.T.meter_exceptions || []).filter((r) => !A.launchHold(r));
       const open = ex.filter((r) => r.status === "open"), done = ex.filter((r) => r.status !== "open");
       const month = A.monthOf(M.today);
       const metrics = [...new Set(all.map((r) => r.metric || r.meter))].sort((a, b) => (a === "compute_minutes" ? -1 : b === "compute_minutes" ? 1 : a < b ? -1 : 1));
@@ -97,7 +97,7 @@
         ${rows.length ? bar("Received from the product", "Everything the meters sent", total, rows.length, " is-start") + stages.map((s) => s.html).join("") + `<p class="meter-sum">${U.badge(adds ? "Adds up" : "Does not add up", adds ? "good" : "bad")} The five places total ${num(A.sum(stages, (s) => s.q))}, and ${num(total)} was received.</p>` : `<p class="muted">No ${esc(name(metric).toLowerCase())} usage dated in this period yet.</p>`}</div></section>`;
 
       const worth = A.sum(open, (r) => A.cents(r.value));
-      const status = `<div class="statusline" style="margin-bottom:var(--space-4)">${open.length ? U.badge(`${open.length} to work`, "attention") : U.badge("Nothing waiting", "good")}<span>${open.length ? `${worth ? `${A.money(worth)} of usage would go unpaid if nobody acted. ` : ""}Held usage has no price until it has a contract.` : "Everything the product metered is billed or waiting for month end."}</span></div>`;
+      const status = `<div class="statusline" style="margin-bottom:var(--space-4)">${open.length ? U.badge(`${open.length} to work`, "attention") : U.badge("Nothing waiting", "good")}<span>${open.length ? `${worth ? `${A.money(worth)} of usage would go unpaid if nobody acted. ` : ""}Held usage has no price until it has a contract.` : "Everything the product metered is billed or waiting for month end."}${kit.length ? ` Usage of ${kit.length === 1 ? "one new feature is" : kit.length + " new features is"} held on purpose: see <a href="#/billing/launch">Launch readiness</a>.` : ""}</span></div>`;
       const cols = (last) => [
         { label: "Found", cls: "nowrap", html: (r) => A.longDate(r.found) },
         { label: "Problem", cls: "wrap", html: (r) => `${esc(KIND[r.kind])} <a class="row-link mono" href="#/controls">${CONTROL[r.kind]}</a><small class="meter-detail">${esc(detail(r))}</small>` },

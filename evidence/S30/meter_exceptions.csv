@@ -1,0 +1,2 @@
+kind,service,meter,usage_date,quantity,value,found,status,cleared_on,detail
+held,svc-new,compute,2026-03-12,0,,2026-03-12,cleared,,service is not registered to a contract; 0 reading(s) held

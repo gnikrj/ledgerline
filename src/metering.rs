@@ -18,6 +18,8 @@ pub enum HoldReason {
     NoPrice,
     /// The usage date is outside the contract's term.
     OutsideTerm,
+    /// The meter belongs to a capability that has not finished its launch (section 16).
+    CapabilityNotLive,
 }
 
 impl HoldReason {
@@ -26,6 +28,7 @@ impl HoldReason {
             HoldReason::NoContract => "service is not registered to a contract",
             HoldReason::NoPrice => "meter has no price on the contract",
             HoldReason::OutsideTerm => "usage date is outside the contract term",
+            HoldReason::CapabilityNotLive => "capability is not live yet",
         }
     }
 }
@@ -118,6 +121,8 @@ pub struct Metering {
     pub billed_on: BTreeMap<String, String>,
     /// Usage booked and not yet invoiced at the as-of date, straight from the open periods.
     pub open_qty: BTreeMap<(String, String), u64>,
+    /// Drafts still in review: their readings are not invoiced yet (section 17).
+    pub drafts: BTreeSet<String>,
     /// Days with a reading, per daily meter that has reported at least once.
     pub days_seen: BTreeMap<(String, String), BTreeSet<NaiveDate>>,
 }
@@ -140,9 +145,14 @@ impl Metering {
             ReadState::Duplicate => "duplicate",
             ReadState::Refused => "refused",
             ReadState::Held(_) => "held",
-            ReadState::Booked if self.billed_on.contains_key(&r.event_id) => "invoiced",
+            ReadState::Booked if self.billed_on.get(&r.event_id).is_some_and(|i| !self.drafts.contains(i)) => "invoiced",
             ReadState::Booked => "open",
         }
+    }
+
+    /// Tie readings to the invoice that rates them.
+    pub fn bill(&mut self, ids: impl IntoIterator<Item = String>, invoice: &str) {
+        self.billed_on.extend(ids.into_iter().map(|id| (id, invoice.to_string())));
     }
 
     /// (metric or unmapped meter, bucket) -> (readings, quantity)

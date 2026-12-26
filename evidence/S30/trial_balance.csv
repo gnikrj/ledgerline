@@ -1,0 +1,17 @@
+period,as_of,account,debit,credit
+2026-01,2026-01-31,AccountsReceivable,6500.00,
+2026-01,2026-01-31,DeferredRevenue,,2000.00
+2026-01,2026-01-31,UsageRevenue,,4500.00
+2026-01,2026-01-31,TOTAL (ties),6500.00,6500.00
+2026-02,2026-02-28,AccountsReceivable,10200.00,
+2026-02,2026-02-28,DeferredRevenue,,1000.00
+2026-02,2026-02-28,UsageRevenue,,9200.00
+2026-02,2026-02-28,TOTAL (ties),10200.00,10200.00
+2026-03,2026-03-31,AccountsReceivable,11750.00,
+2026-03,2026-03-31,UnbilledReceivable,3320.00,
+2026-03,2026-03-31,UsageRevenue,,15070.00
+2026-03,2026-03-31,TOTAL (ties),15070.00,15070.00
+to 2026-04-20,2026-04-20,AccountsReceivable,17240.00,
+to 2026-04-20,2026-04-20,DeferredRevenue,,1600.00
+to 2026-04-20,2026-04-20,UsageRevenue,,15640.00
+to 2026-04-20,2026-04-20,TOTAL (ties),17240.00,17240.00

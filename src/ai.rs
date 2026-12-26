@@ -124,17 +124,19 @@ impl AiPolicy {
 
     /// C-15: every change needs an approver who is not the author.
     pub fn change_log_problems(&self) -> Vec<String> {
-        self.change_log
-            .iter()
-            .filter_map(|c| match &c.approved_by {
-                None => Some(format!("version {} has no approver", c.version)),
-                Some(a) if a.trim().eq_ignore_ascii_case(c.changed_by.trim()) => {
-                    Some(format!("version {} was approved by its author", c.version))
-                }
-                _ => None,
-            })
-            .collect()
+        change_log_problems(&self.change_log)
     }
+}
+
+/// Entries in a policy's change log that lack an independent approver.
+pub fn change_log_problems(log: &[PolicyChange]) -> Vec<String> {
+    log.iter()
+        .filter_map(|c| match &c.approved_by {
+            None => Some(format!("version {} has no approver", c.version)),
+            Some(a) if a.trim().eq_ignore_ascii_case(c.changed_by.trim()) => Some(format!("version {} was approved by its author", c.version)),
+            _ => None,
+        })
+        .collect()
 }
 
 /// Facts about the world the gate checks a suggestion against.

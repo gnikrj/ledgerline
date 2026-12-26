@@ -25,3 +25,7 @@ C-42,S21,104,0,Pass,meter_flow.csv,"104 reading(s) received, each in one place; 
 C-43,S21,104,0,Pass,meter_exceptions.csv,every reading had a contract and a price
 C-44,S21,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
 C-45,S21,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
+C-46,S21,0,0,Pass,capabilities.csv,no new capabilities in this scenario
+C-47,S21,0,0,Pass,conversion_residuals.csv,no usage needed converting
+C-48,S21,4,0,Pass,prebill_review.csv,review not switched on; 4 usage invoice(s) still tested against the contract price
+C-49,S21,0,0,Pass,billing_quality.csv,"2 closed month(s), no credits for billing errors"

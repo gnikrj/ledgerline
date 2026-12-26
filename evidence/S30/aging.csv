@@ -1,0 +1,19 @@
+customer,invoice,invoice_date,due_date,days_past_due,bucket,amount,disputed,next_action
+C5,K5-L2-2026-01,2026-01-01,2026-01-31,79,61-90,3000.00,false,Escalate to account owner; consider credit hold
+C1,K1-L1-2026-01,2026-01-31,2026-03-02,49,31-60,1000.00,false,Call the AP contact; confirm payment date
+C2,K2-L1-2026-01,2026-01-31,2026-03-02,49,31-60,500.00,false,Call the AP contact; confirm payment date
+C3,K3-L1-2026-01,2026-01-31,2026-03-02,49,31-60,500.00,false,Call the AP contact; confirm payment date
+C4,K4-L1-2026-01,2026-01-31,2026-03-02,49,31-60,1000.00,false,Call the AP contact; confirm payment date
+C6,K6-L1-2026-01,2026-01-31,2026-03-02,49,31-60,500.00,false,Call the AP contact; confirm payment date
+C1,K1-L1-2026-02,2026-02-28,2026-03-30,21,1-30,1050.00,false,Send friendly reminder
+C2,K2-L1-2026-02,2026-02-28,2026-03-30,21,1-30,500.00,false,Send friendly reminder
+C3,K3-L1-2026-02,2026-02-28,2026-03-30,21,1-30,600.00,false,Send friendly reminder
+C4,K4-L1-2026-02,2026-02-28,2026-03-30,21,1-30,1000.00,false,Send friendly reminder
+C6,K6-L1-2026-02,2026-02-28,2026-03-30,21,1-30,550.00,false,Send friendly reminder
+C1,K1-L1-2026-03,2026-03-31,2026-04-30,-10,Current,990.00,false,None; not yet due
+C2,K2-L1-2026-03,2026-03-31,2026-04-30,-10,Current,450.00,false,None; not yet due
+C3,K3-L1-2026-03,2026-04-02,2026-05-02,-12,Current,2000.00,false,None; not yet due
+C5,K5-L2-TOPUP-2026-04-02,2026-04-02,2026-05-02,-12,Current,2000.00,false,None; not yet due
+C6,K6-L1-2026-03,2026-04-02,2026-05-02,-12,Current,600.00,false,None; not yet due
+C4,K4-L1-2026-03,2026-04-03,2026-05-03,-13,Current,1000.00,false,None; not yet due
+TOTAL,,,,,,17240.00,,agrees to GL AccountsReceivable

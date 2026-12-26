@@ -9,9 +9,11 @@ use crate::collections;
 use crate::engine::{self, Pool, Run};
 use rust_decimal::Decimal;
 use crate::ledger::{Account, Side};
-use crate::metering::ReadState;
+use crate::metering::{HoldReason, ReadState};
 use crate::money::Money;
-use crate::scenario::{Expected, Scenario};
+use crate::report;
+use crate::quality;
+use crate::scenario::{Expected, Granularity, RootCause, Scenario};
 use crate::usage;
 use serde::Deserialize;
 use std::collections::{BTreeMap, HashSet};
@@ -66,6 +68,10 @@ pub fn control_name(id: &str) -> &'static str {
         "C-43" => "Unbillable usage held, never dropped",
         "C-44" => "Daily meters never go quiet unnoticed",
         "C-45" => "Marketplace metering records accepted",
+        "C-46" => "Launch readiness before anything new bills",
+        "C-47" => "Unit conversion and rounding",
+        "C-48" => "Pre-bill review of usage invoices",
+        "C-49" => "Billing accuracy monitoring",
         _ => "Control",
     }
 }
@@ -140,6 +146,10 @@ pub fn evaluate(run: &Run) -> Vec<ControlResult> {
         c43(run),
         c44(run),
         c45(run),
+        c46(run),
+        c47(run),
+        c48(run),
+        c49(run),
     ]
 }
 
@@ -404,6 +414,10 @@ impl CheckRow {
     }
 }
 
+fn column(names: &[&str], cells: &[String], field: &str) -> String {
+    names.iter().position(|n| *n == field).map_or_else(|| format!("no column {field}"), |i| cells[i].clone())
+}
+
 /// Evaluate a scenario's `expected` list against the finished run.
 pub fn check_expected(run: &Run, sc: &Scenario, results: &[ControlResult]) -> Vec<CheckRow> {
     let mut out = vec![];
@@ -436,6 +450,20 @@ pub fn check_expected(run: &Run, sc: &Scenario, results: &[ControlResult]) -> Ve
             }
             Expected::ContractStatus { contract, value } => {
                 (format!("contract {contract} status"), value.clone(), run.status.get(contract).copied().unwrap_or("unknown").to_string(), truncated)
+            }
+            Expected::Capability { capability, field, value } => {
+                let rows = quality::capability_rows(run);
+                let actual = rows.iter().find(|r| r.capability == *capability).map_or("not registered".into(), |r| column(&report::CAPABILITY_COLUMNS, &report::capability_cells(r), field));
+                (format!("{capability} {field}"), value.clone(), actual, truncated)
+            }
+            Expected::DraftStatus { invoice, value } => {
+                let actual = run.reviews.iter().find(|r| r.id == *invoice).map_or("no draft", |r| r.status);
+                (format!("draft {invoice} status"), value.clone(), actual.to_string(), truncated)
+            }
+            Expected::BillingQuality { period, field, value } => {
+                let rows = quality::billing_quality(run);
+                let actual = rows.iter().find(|r| r.period == *period).map_or("not closed".into(), |r| column(&report::QUALITY_COLUMNS, &report::quality_cells(r), field));
+                (format!("{period} {field}"), value.clone(), actual, truncated)
             }
         };
         let status = if skipped {
@@ -563,7 +591,7 @@ fn c42(run: &Run) -> ControlResult {
     }
     let mut rated: BTreeMap<(&str, &str), BTreeMap<&str, u64>> = BTreeMap::new();
     for u in &run.usage_facts {
-        *rated.entry((&u.contract, &u.metric)).or_default().entry(&u.line).or_default() += u.quantity;
+        *rated.entry((&u.contract, &u.metric)).or_default().entry(&u.line).or_default() += u.source_quantity;
     }
     for (key, lines) in &rated {
         let want = billed.get(key).copied().unwrap_or(0);
@@ -600,6 +628,10 @@ fn c43(run: &Run) -> ControlResult {
     let mut held = 0;
     for r in &m.readings {
         let ReadState::Held(reason) = r.state else { continue };
+        // usage held for a launch is C-46's
+        if reason == HoldReason::CapabilityNotLive {
+            continue;
+        }
         held += 1;
         if m.billed_on.contains_key(&r.event_id) {
             f.push(format!("held reading {} was invoiced", r.event_id));
@@ -666,6 +698,10 @@ fn c41(run: &Run) -> ControlResult {
         if changes.is_empty() {
             continue;
         }
+        // a draft in review is not an invoice yet
+        if run.metering.drafts.contains(&u.invoice) {
+            continue;
+        }
         n += 1;
         let expect = changes.iter().filter(|p| p.effective <= u.segment_end).max_by_key(|p| p.effective).map(|p| &p.pricing);
         match expect {
@@ -683,4 +719,166 @@ fn c41(run: &Run) -> ControlResult {
         format!("{} plan change(s); {n} invoice(s) on changed lines each rated at the plan in force for its dates; {caught} back-dated request(s) applied prospectively", run.plan_changes.len())
     };
     mk("C-41", run, n, caught, f, "invoices.csv", note)
+}
+
+// ---- launch readiness and pre-bill review (DESIGN sections 16 and 17) ----
+
+fn c46(run: &Run) -> ControlResult {
+    let mut f = vec![];
+    let rows = quality::capability_rows(run);
+    for c in rows.iter().filter(|c| c.state == "live") {
+        // a live price can't change, but a test can be added later: it must still pass
+        if c.tests_total == 0 || c.tests_passed < c.tests_total {
+            f.push(format!("{} is live with {} of {} tests passing", c.capability, c.tests_passed, c.tests_total));
+        }
+        if c.signed_off_by.is_empty() {
+            f.push(format!("{} is live with no revenue sign-off", c.capability));
+        }
+    }
+    let m = &run.metering;
+    for r in m.readings.iter().filter(|r| r.state == ReadState::Booked) {
+        if let Some(c) = rows.iter().find(|c| Some(&c.metric) == r.metric.as_ref() && c.state != "live") {
+            f.push(format!("reading {} was billed before {} went live", r.event_id, c.capability));
+        }
+    }
+    for r in m.readings.iter().filter(|r| r.state == ReadState::Held(HoldReason::CapabilityNotLive) && m.billed_on.contains_key(&r.event_id)) {
+        f.push(format!("held reading {} was invoiced", r.event_id));
+    }
+    let caught = run.exceptions_for("C-46");
+    let held = m.readings.iter().filter(|r| r.state == ReadState::Held(HoldReason::CapabilityNotLive)).count();
+    let live = rows.iter().filter(|c| c.state == "live").count();
+    let note = if rows.is_empty() {
+        "no new capabilities in this scenario".to_string()
+    } else {
+        format!("{} capability launch(es), {live} live; {caught} early reading group(s), go-live(s) or price change(s) stopped; {held} reading(s) still held", rows.len())
+    };
+    mk("C-46", run, rows.len(), caught, f, "capabilities.csv", note)
+}
+
+/// Converts the readings behind each invoice again, straight from the reading log.
+fn c47(run: &Run) -> ControlResult {
+    let mut f = vec![];
+    for r in &run.residuals {
+        let Some(rating) = run.registry.position(&r.capability).and_then(|i| run.registry.entries[i].rating()) else {
+            f.push(format!("{} was converted with no registered rule", r.invoice));
+            continue;
+        };
+        let mine = run.metering.readings.iter().filter(|x| run.metering.billed_on.get(&x.event_id) == Some(&r.invoice));
+        let mut groups: BTreeMap<String, u64> = BTreeMap::new();
+        for x in mine {
+            let key = match rating.conversion.granularity {
+                Granularity::PerReading => x.event_id.clone(),
+                Granularity::PerDay => x.used_on.to_string(),
+                Granularity::PerPeriod => String::new(),
+            };
+            *groups.entry(key).or_default() += x.quantity;
+        }
+        let exact = rating.conversion.exact(groups.values().sum());
+        if exact != r.exact || Decimal::from(r.billed) - exact != r.residual {
+            f.push(format!("{} billed {} units for {} metered; the residual is recorded as {}", r.invoice, r.billed, exact, r.residual));
+        }
+        // rounding once per group can't move the total by more than one unit a group
+        if r.residual.abs() > Decimal::from(groups.len() as u64) {
+            f.push(format!("{} is off by {} units, more than its rounding rule allows", r.invoice, r.residual));
+        }
+        let over = r.residual.abs() > run.prebill_policy.residual_tolerance_units;
+        if over && !run.exceptions.iter().any(|e| e.control == "C-47" && e.reference == r.invoice) {
+            f.push(format!("{} is over the rounding limit and was not flagged", r.invoice));
+        }
+    }
+    let caught = run.exceptions_for("C-47");
+    let n = run.residuals.len();
+    let note = if n == 0 {
+        "no usage needed converting".to_string()
+    } else {
+        let net: Decimal = run.residuals.iter().map(|r| r.residual).sum();
+        format!("{n} invoice(s) converted; rounding moved {} units in total; {caught} over the limit of {}", net.round_dp(4).normalize(), run.prebill_policy.residual_tolerance_units)
+    };
+    mk("C-47", run, n, caught, f, "conversion_residuals.csv", note)
+}
+
+fn c48(run: &Run) -> ControlResult {
+    let mut f = run.prebill_policy.problems();
+    let mut issued = 0;
+    for u in &run.usage_facts {
+        let Some(item) = run.ar.get(&u.invoice) else { continue };
+        issued += 1;
+        // tested whether or not the review is on: a wrong price must not reach a customer
+        if run.price_in_force(&u.contract, &u.line, u.segment_end).is_some_and(|p| *p != u.pricing) {
+            f.push(format!("{} was issued at a price the contract doesn't have", u.invoice));
+        }
+        if !run.prebill_on {
+            continue;
+        }
+        match run.reviews.iter().rfind(|r| r.id == u.invoice) {
+            None => f.push(format!("{} was issued without a review", u.invoice)),
+            Some(r) if !matches!(r.status, "issued clean" | "released" | "corrected") => f.push(format!("{} was issued while {}", u.invoice, r.status)),
+            Some(r) if r.status != "issued clean" && (r.by.is_empty() || r.reason.is_empty()) => f.push(format!("{} was {} with no name or reason", u.invoice, r.status)),
+            Some(r) if r.hard_stop() => f.push(format!("{} was issued with a hard stop open", u.invoice)),
+            Some(r) if r.amount != item.invoice.amount() || r.resolved_on != Some(item.invoice.date()) => f.push(format!("{} differs from the draft that was reviewed", u.invoice)),
+            Some(_) => {}
+        }
+    }
+    for d in run.reviews.iter().filter(|r| r.status == "in review") {
+        if run.ar.get(&d.id).is_some() {
+            f.push(format!("{} is in receivables while still in review", d.id));
+        }
+    }
+    let caught = run.exceptions_for("C-48");
+    let count = |s: &str| run.reviews.iter().filter(|r| r.status == s).count();
+    let (n, note) = if run.prebill_on {
+        let note = format!(
+            "{} draft(s): {} issued clean, {} released, {} corrected, {} voided, {} in review; thresholds {}",
+            run.reviews.len(), count("issued clean"), count("released"), count("corrected"), count("voided"), count("in review"), run.prebill_policy.policy_version
+        );
+        (run.reviews.len(), note)
+    } else {
+        (issued, format!("review not switched on; {issued} usage invoice(s) still tested against the contract price"))
+    };
+    mk("C-48", run, n, caught, f, "prebill_review.csv", note)
+}
+
+/// Rebuilds the totals from the register and the credit memos, not from the quality rows.
+fn c49(run: &Run) -> ControlResult {
+    let mut f = vec![];
+    let errors: Vec<_> = run.credit_memos.iter().filter(|m| m.root_cause == RootCause::BillingError).collect();
+    for m in &errors {
+        match run.ar.get(&m.invoice) {
+            None => f.push(format!("{} credits an invoice that does not exist", m.id)),
+            Some(i) if m.amount > i.credited => f.push(format!("{} is more than was credited on {}", m.id, m.invoice)),
+            Some(_) => {}
+        }
+        if !m.amount.is_zero() && !run.exceptions.iter().any(|e| e.control == "C-49" && e.reference == m.id) {
+            f.push(format!("{} was not reported as a billing error", m.id));
+        }
+    }
+    let rows = quality::billing_quality(run);
+    let last = run.closed.iter().map(|c| c.end).max();
+    let all_closed = run.ar.items().iter().all(|i| last.is_some_and(|l| i.invoice.scheduled_for() <= l) && rows.iter().any(|r| r.period == usage::period_of(i.invoice.scheduled_for())));
+    if all_closed {
+        let billed: Money = run.ar.items().iter().map(|i| i.invoice.amount()).sum();
+        let (a, b): (Money, Money) = (rows.iter().map(|r| r.billed).sum(), rows.iter().map(|r| r.error_credits).sum());
+        if a != billed || b != errors.iter().map(|m| m.amount).sum() {
+            f.push(format!("quality report covers {a} billed and {b} credited, not the whole register"));
+        }
+    }
+    for r in &rows {
+        if r.right_first_time > r.invoices || r.error_credits > r.billed {
+            f.push(format!("{} counts more errors than it billed", r.period));
+        }
+    }
+    let caught = run.exceptions_for("C-49");
+    let note = match rows.last() {
+        _ if caught > 0 => {
+            let bad: Vec<String> = rows
+                .iter()
+                .filter(|r| !r.error_credits.is_zero())
+                .map(|r| format!("{} first-time-right {}%, accuracy {}%", r.period, r.first_time_right().unwrap_or_default(), r.accuracy().unwrap_or_default()))
+                .collect();
+            format!("{caught} billing error(s) credited; {}", bad.join("; "))
+        }
+        Some(_) => format!("{} closed month(s), no credits for billing errors", rows.len()),
+        None => "no closed months".to_string(),
+    };
+    mk("C-49", run, run.credit_memos.len(), caught, f, "billing_quality.csv", note)
 }

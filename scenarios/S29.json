@@ -1,0 +1,472 @@
+{
+ "id": "S29",
+ "title": "Launch: a new AI capability from request to first invoice",
+ "description": "An AI query assistant is metered in seconds and billed in minutes at 0.20 credits (one credit is 1.00). Requested Mar 1; readings start Mar 5 and are held because it isn't live (C-46). The first rating rounds every reading up: the test of 3 x 90 s = 270 s = 4.5 min should bill 5 minutes for 1.00 and bills 2 + 2 + 2 = 6 for 1.20, so go-live is refused on Mar 10 (C-46). The rating is changed to round the invoice total, the tests pass, revenue signs off Mar 12 and it goes live Mar 14. The 9 held days are released with their own dates. March: 27 days x 1,810 s = 48,870 s / 60 = 814.5 min, billed as 815 x 0.20 = 163.00. Residual 0.5 min = 0.10, inside the limit of 1 (C-47). Rounding each reading up would have billed 27 x 31 = 837 min = 167.40. Compute on the same contract: 100,000 x 0.0055 = 550.00. AR and usage revenue = 163.00 + 550.00 = 713.00. Requested Mar 1, first invoice Mar 31: 30 days to monetize. Illustrative cost 815 x 0.08 = 65.20, margin 97.80.",
+ "as_of": "2026-03-31",
+ "prebill_review": true,
+ "customers": [
+  {
+   "id": "C1",
+   "name": "Kestrel Analytics",
+   "credit_limit": "50000.00",
+   "terms": "net 30"
+  }
+ ],
+ "meters": [
+  {
+   "meter": "compute",
+   "metric": "compute_minutes",
+   "unit": "compute-unit-minutes"
+  }
+ ],
+ "services": [
+  {
+   "service": "svc-a",
+   "contract": "K1"
+  }
+ ],
+ "contracts": [
+  {
+   "id": "K1",
+   "customer": "C1",
+   "signed": "2026-01-01",
+   "start": "2026-01-01",
+   "end": "2026-12-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.0055"
+     }
+    },
+    {
+     "id": "L2",
+     "kind": "usage",
+     "metric": "ai_minutes",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.20"
+     }
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "2026-03-01",
+   "type": "register_capability",
+   "capability": "AI query assistant",
+   "meter": "assistant",
+   "metric": "ai_minutes",
+   "billing_unit": "minutes",
+   "source_unit": "seconds",
+   "owner": "Assistant product manager"
+  },
+  {
+   "date": "2026-03-02",
+   "type": "usage",
+   "event_id": "compute-1",
+   "contract": "K1",
+   "metric": "compute_minutes",
+   "quantity": 100000
+  },
+  {
+   "date": "2026-03-05",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-05",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-06",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-06",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-07",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-07",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-08",
+   "type": "set_capability_rating",
+   "capability": "AI query assistant",
+   "credits_per_unit": "0.20",
+   "conversion": {
+    "factor": "1/60",
+    "rounding": "up",
+    "granularity": "per_reading"
+   },
+   "cost_per_unit": "0.08"
+  },
+  {
+   "date": "2026-03-08",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-08",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-09",
+   "type": "add_billing_test",
+   "test_id": "T1",
+   "capability": "AI query assistant",
+   "readings": [
+    {
+     "quantity": 90,
+     "used_on": "2026-03-01"
+    },
+    {
+     "quantity": 90,
+     "used_on": "2026-03-01"
+    },
+    {
+     "quantity": 90,
+     "used_on": "2026-03-02"
+    }
+   ],
+   "expected": {
+    "quantity_billed": 5,
+    "amount": "1.00"
+   }
+  },
+  {
+   "date": "2026-03-09",
+   "type": "add_billing_test",
+   "test_id": "T2",
+   "capability": "AI query assistant",
+   "readings": [
+    {
+     "quantity": 3600,
+     "used_on": "2026-03-01"
+    }
+   ],
+   "expected": {
+    "quantity_billed": 60,
+    "amount": "12.00"
+   }
+  },
+  {
+   "date": "2026-03-09",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-09",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-10",
+   "type": "go_live",
+   "capability": "AI query assistant"
+  },
+  {
+   "date": "2026-03-10",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-10",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-11",
+   "type": "set_capability_rating",
+   "capability": "AI query assistant",
+   "credits_per_unit": "0.20",
+   "conversion": {
+    "factor": "1/60",
+    "rounding": "up",
+    "granularity": "per_period"
+   },
+   "cost_per_unit": "0.08"
+  },
+  {
+   "date": "2026-03-11",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-11",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-12",
+   "type": "revenue_signoff",
+   "capability": "AI query assistant",
+   "by": "Revenue accountant",
+   "note": "Usage-based; recognized as consumed"
+  },
+  {
+   "date": "2026-03-12",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-12",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-13",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-13",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-14",
+   "type": "go_live",
+   "capability": "AI query assistant"
+  },
+  {
+   "date": "2026-03-14",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-14",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-15",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-15",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-16",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-16",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-17",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-17",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-18",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-18",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-19",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-19",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-20",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-20",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-21",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-21",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-22",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-22",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-23",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-23",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-24",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-24",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-25",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-25",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-26",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-26",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-27",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-27",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-28",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-28",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-29",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-29",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-30",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-30",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-31",
+   "type": "meter_read",
+   "event_id": "ai-2026-03-31",
+   "service": "svc-a",
+   "meter": "assistant",
+   "quantity": 1810
+  },
+  {
+   "date": "2026-03-31",
+   "type": "close_period",
+   "period": "2026-03"
+  }
+ ],
+ "expected": [
+  {
+   "check": "invoice_total",
+   "invoice": "K1-L2-2026-03",
+   "value": "163.00"
+  },
+  {
+   "check": "invoice_total",
+   "invoice": "K1-L1-2026-03",
+   "value": "550.00"
+  },
+  {
+   "check": "account_balance",
+   "account": "AccountsReceivable",
+   "as_of": "2026-03-31",
+   "value": "713.00"
+  },
+  {
+   "check": "account_balance",
+   "account": "UsageRevenue",
+   "as_of": "2026-03-31",
+   "value": "713.00"
+  },
+  {
+   "check": "account_balance",
+   "account": "UnbilledReceivable",
+   "as_of": "2026-03-31",
+   "value": "0.00"
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-46",
+   "value": 2
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-47",
+   "value": 0
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-43",
+   "value": 0
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-48",
+   "value": 0
+  },
+  {
+   "check": "capability",
+   "capability": "AI query assistant",
+   "field": "state",
+   "value": "live"
+  },
+  {
+   "check": "capability",
+   "capability": "AI query assistant",
+   "field": "live_on",
+   "value": "2026-03-14"
+  },
+  {
+   "check": "capability",
+   "capability": "AI query assistant",
+   "field": "tests_passed",
+   "value": "2"
+  },
+  {
+   "check": "capability",
+   "capability": "AI query assistant",
+   "field": "held_quantity",
+   "value": "0"
+  },
+  {
+   "check": "capability",
+   "capability": "AI query assistant",
+   "field": "time_to_monetize_days",
+   "value": "30"
+  },
+  {
+   "check": "capability",
+   "capability": "AI query assistant",
+   "field": "illustrative_margin",
+   "value": "97.80"
+  },
+  {
+   "check": "billing_quality",
+   "period": "2026-03",
+   "field": "metering_reliability_pct",
+   "value": "100.0"
+  }
+ ]
+}

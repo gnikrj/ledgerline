@@ -1,0 +1,17 @@
+check,expected,actual,status
+invoice K1-L2-2026-03 total,163.00,163.00,Pass
+invoice K1-L1-2026-03 total,550.00,550.00,Pass
+AccountsReceivable at 2026-03-31,713.00,713.00,Pass
+UsageRevenue at 2026-03-31,713.00,713.00,Pass
+UnbilledReceivable at 2026-03-31,0.00,0.00,Pass
+C-46 exceptions,2,2,Pass
+C-47 exceptions,0,0,Pass
+C-43 exceptions,0,0,Pass
+C-48 exceptions,0,0,Pass
+AI query assistant state,live,live,Pass
+AI query assistant live_on,2026-03-14,2026-03-14,Pass
+AI query assistant tests_passed,2,2,Pass
+AI query assistant held_quantity,0,0,Pass
+AI query assistant time_to_monetize_days,30,30,Pass
+AI query assistant illustrative_margin,97.80,97.80,Pass
+2026-03 metering_reliability_pct,100.0,100.0,Pass

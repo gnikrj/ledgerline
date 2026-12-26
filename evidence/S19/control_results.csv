@@ -25,3 +25,7 @@ C-42,S19,0,0,Pass,meter_flow.csv,no usage metered
 C-43,S19,0,0,Pass,meter_exceptions.csv,every reading had a contract and a price
 C-44,S19,0,0,Pass,meter_exceptions.csv,no daily meters in this scenario
 C-45,S19,0,0,Pass,meter_exceptions.csv,no usage sent to a marketplace
+C-46,S19,0,0,Pass,capabilities.csv,no new capabilities in this scenario
+C-47,S19,0,0,Pass,conversion_residuals.csv,no usage needed converting
+C-48,S19,0,0,Pass,prebill_review.csv,review not switched on; 0 usage invoice(s) still tested against the contract price
+C-49,S19,0,0,Pass,billing_quality.csv,"2 closed month(s), no credits for billing errors"

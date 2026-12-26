@@ -42,6 +42,10 @@ fn lenient_money<'de, D: Deserializer<'de>>(d: D) -> Result<Money, D::Error> {
     lenient_decimal(d).map(Money)
 }
 
+fn lenient_decimal_opt<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Decimal>, D::Error> {
+    lenient_money_opt(d).map(|m| m.map(|m| m.0))
+}
+
 fn lenient_money_opt<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Money>, D::Error> {
     #[derive(Deserialize)]
     struct W(#[serde(deserialize_with = "lenient_money")] Money);
@@ -62,6 +66,12 @@ pub struct Scenario {
     /// Meter catalog: what the product measures and which billing metric it feeds (section 15).
     #[serde(default)]
     pub meters: Vec<MeterDef>,
+    /// List prices a new capability can be launched at (section 16).
+    #[serde(default)]
+    pub rate_card: Vec<RateCardLine>,
+    /// Usage invoices start as drafts and are checked before they are issued (section 17).
+    #[serde(default)]
+    pub prebill_review: bool,
     /// Product services and the contract each one bills to.
     #[serde(default)]
     pub services: Vec<ServiceDef>,
@@ -81,6 +91,115 @@ pub struct MeterDef {
     /// a fault. Compute scales to zero, so silence on it means nothing.
     #[serde(default)]
     pub daily: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RateCardLine {
+    pub price_ref: String,
+    pub pricing: Pricing,
+}
+
+/// A conversion factor, kept as a fraction so "1/60" is exact.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Factor {
+    num: Decimal,
+    den: Decimal,
+}
+
+impl FromStr for Factor {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Factor, String> {
+        let one = |x: &str| {
+            // the bounds keep any u64 reading times a factor well inside Decimal's range
+            let ok = |d: &Decimal| *d >= Decimal::new(1, 9) && *d <= Decimal::from(1_000_000_000);
+            Decimal::from_str(x.trim()).ok().filter(ok).ok_or_else(|| format!("{s:?} is not a conversion factor like \"1/60\" or \"0.001\""))
+        };
+        match s.split_once('/') {
+            Some((a, b)) => Ok(Factor { num: one(a)?, den: one(b)? }),
+            None => Ok(Factor { num: one(s)?, den: Decimal::ONE }),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for Factor {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Factor, D::Error> {
+        String::deserialize(d)?.parse().map_err(D::Error::custom)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Rounding {
+    Up,
+    Nearest,
+    Down,
+}
+
+/// What is totalled before rounding.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Granularity {
+    PerReading,
+    PerDay,
+    PerPeriod,
+}
+
+/// Metered units to billing units (section 16.3).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Conversion {
+    pub factor: Factor,
+    pub rounding: Rounding,
+    pub granularity: Granularity,
+}
+
+impl Default for Conversion {
+    fn default() -> Conversion {
+        Conversion { factor: Factor { num: Decimal::ONE, den: Decimal::ONE }, rounding: Rounding::Nearest, granularity: Granularity::PerPeriod }
+    }
+}
+
+impl Conversion {
+    pub fn is_identity(&self) -> bool {
+        self.factor.num == self.factor.den
+    }
+
+    /// Billing units before rounding.
+    pub fn exact(&self, quantity: u64) -> Decimal {
+        Decimal::from(quantity) * self.factor.num / self.factor.den
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct TestReading {
+    pub quantity: u64,
+    pub used_on: NaiveDate,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct TestExpect {
+    pub quantity_billed: u64,
+    #[serde(deserialize_with = "lenient_money")]
+    pub amount: Money,
+}
+
+/// Why a credit memo was given (section 17.4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RootCause {
+    BillingError,
+    Goodwill,
+    #[default]
+    DisputeOther,
+}
+
+impl RootCause {
+    pub fn name(self) -> &'static str {
+        match self {
+            RootCause::BillingError => "billing_error",
+            RootCause::Goodwill => "goodwill",
+            RootCause::DisputeOther => "dispute_other",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -376,6 +495,12 @@ pub enum EventKind {
         outcome: Outcome,
         #[serde(default, deserialize_with = "lenient_money_opt")]
         amount: Option<Money>,
+        /// For a credit: was it our mistake? (section 17.4)
+        #[serde(default)]
+        root_cause: RootCause,
+        /// For a billing error: the pre-bill check that should have caught it.
+        #[serde(default)]
+        missed_check: Option<String>,
     },
     ProvisionAllowance {
         #[serde(deserialize_with = "lenient_money")]
@@ -451,6 +576,82 @@ pub enum EventKind {
         #[serde(deserialize_with = "lenient_money")]
         amount: Money,
     },
+    /// Something new to bill. Its readings are held until it goes live (section 16).
+    RegisterCapability {
+        capability: String,
+        meter: String,
+        metric: String,
+        billing_unit: String,
+        #[serde(default)]
+        source_unit: Option<String>,
+        #[serde(default)]
+        daily: bool,
+        #[serde(default)]
+        owner: String,
+    },
+    /// Price a capability from the rate card, or in credits (one credit is 1.00).
+    SetCapabilityRating {
+        capability: String,
+        #[serde(default)]
+        price_ref: Option<String>,
+        #[serde(default, deserialize_with = "lenient_decimal_opt")]
+        credits_per_unit: Option<Decimal>,
+        #[serde(default)]
+        conversion: Conversion,
+        #[serde(default, deserialize_with = "lenient_decimal_opt")]
+        cost_per_unit: Option<Decimal>,
+    },
+    AddBillingTest {
+        test_id: String,
+        capability: String,
+        readings: Vec<TestReading>,
+        expected: TestExpect,
+    },
+    RevenueSignoff {
+        capability: String,
+        by: String,
+        #[serde(default)]
+        note: String,
+    },
+    GoLive {
+        capability: String,
+    },
+    /// Issue a flagged draft as it stands (section 17.4).
+    ReleaseDraft {
+        invoice: String,
+        by: String,
+        reason: String,
+    },
+    /// Rebuild a flagged draft after its cause was fixed, and check it again.
+    CorrectDraft {
+        invoice: String,
+        by: String,
+        root_cause: String,
+        reason: String,
+    },
+    /// No invoice for this contract, line and period.
+    VoidDraft {
+        invoice: String,
+        by: String,
+        reason: String,
+    },
+    /// Someone types a price into the billing setup. Unlike `change_plan` it is not an amendment, so
+    /// the contract's own price doesn't move; the rate check compares the two (section 17.3).
+    LoadPrice {
+        contract: String,
+        line: String,
+        effective: NaiveDate,
+        pricing: Pricing,
+        by: String,
+    },
+    /// The customer buys more prepaid credits on an existing credit line.
+    TopUpCredits {
+        contract: String,
+        line: String,
+        #[serde(deserialize_with = "lenient_money")]
+        amount: Money,
+        expires: NaiveDate,
+    },
 }
 
 impl EventKind {
@@ -484,6 +685,16 @@ impl EventKind {
             EventKind::MarketplaceDisbursement { .. } => "marketplace_disbursement",
             EventKind::ChangePaymentMethod { .. } => "change_payment_method",
             EventKind::SetSpendAlert { .. } => "set_spend_alert",
+            EventKind::RegisterCapability { .. } => "register_capability",
+            EventKind::SetCapabilityRating { .. } => "set_capability_rating",
+            EventKind::AddBillingTest { .. } => "add_billing_test",
+            EventKind::RevenueSignoff { .. } => "revenue_signoff",
+            EventKind::GoLive { .. } => "go_live",
+            EventKind::ReleaseDraft { .. } => "release_draft",
+            EventKind::CorrectDraft { .. } => "correct_draft",
+            EventKind::VoidDraft { .. } => "void_draft",
+            EventKind::LoadPrice { .. } => "load_price",
+            EventKind::TopUpCredits { .. } => "top_up_credits",
         }
     }
 }
@@ -509,6 +720,23 @@ pub enum Expected {
     },
     ContractStatus {
         contract: String,
+        value: String,
+    },
+    /// One column of capabilities.csv.
+    Capability {
+        capability: String,
+        field: String,
+        value: String,
+    },
+    /// The status of a draft in prebill_review.csv.
+    DraftStatus {
+        invoice: String,
+        value: String,
+    },
+    /// One column of billing_quality.csv.
+    BillingQuality {
+        period: String,
+        field: String,
         value: String,
     },
 }

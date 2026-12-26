@@ -6,6 +6,7 @@ use chrono::NaiveDate;
 use ledgerline::ai::AiPolicy;
 use ledgerline::controls;
 use ledgerline::engine::RunOptions;
+use ledgerline::prebill::PrebillPolicy;
 use ledgerline::report::{self, PackContext};
 use ledgerline::scenario::Scenario;
 use std::path::{Path, PathBuf};
@@ -77,6 +78,13 @@ fn run(args: Args) -> Result<bool, String> {
             opts.policy_source = slashes(&p);
         }
         None => eprintln!("note: no ai_policy.json found; using the built-in default policy"),
+    }
+    match find_control_file(&None, &args.dir, "prebill_policy.json") {
+        Some(p) => {
+            (opts.prebill, opts.prebill_hash) = PrebillPolicy::load(&p)?;
+            opts.prebill_source = slashes(&p);
+        }
+        None => eprintln!("note: no prebill_policy.json found; using the built-in thresholds"),
     }
     let (rcm, rcm_note) = match find_control_file(&args.rcm, &args.dir, "rcm.csv") {
         Some(p) => (Some(controls::load_rcm(&p)?), format!("Nature and type come from {}.", slashes(&p))),

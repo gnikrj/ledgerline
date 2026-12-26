@@ -200,7 +200,7 @@
   const GROUPS = [
     ["Overview", [["overview", "Overview"]]],
     ["Customers", [["customers", "Customers"], ["contracts", "Contracts"]]],
-    ["Usage", [["metering", "Metering"], ["billing", "Usage billing"]]],
+    ["Usage", [["metering", "Metering"], ["billing/run", "Bill run"], ["billing", "Usage billing"], ["billing/launch", "Launch readiness"]]],
     ["Receivables", [["invoices", "Invoices and aging"], ["cash", "Cash application"], ["collections", "Collections"]]],
     ["Revenue", [["revenue", "Revenue"], ["close", "Month-end close"]]],
     ["Analytics", [["analytics", "Cash cycle"], ["analytics/usage", "Usage trends"]]],
@@ -243,7 +243,8 @@
   function renderSidebar(route) {
     const M = LL.M;
     const counts = {
-      metering: (M.T.meter_exceptions || []).filter((r) => r.status === "open").length,
+      metering: (M.T.meter_exceptions || []).filter((r) => r.status === "open" && !A.launchHold(r)).length,
+      "billing/run": A.drafts(M).length,
       cash: M.unappliedPayments.length + M.aiPending.length,
       collections: M.pastDue.filter((r) => Number(r.days_past_due) > 30).length,
       close: M.months.filter((m) => m.pastEnd).length,
@@ -368,6 +369,8 @@
       <span><span class="kbd">g</span> then <span class="kbd">r</span></span><span>Revenue</span>
       <span><span class="kbd">g</span> then <span class="kbd">y</span></span><span>Analytics</span>
       <span><span class="kbd">g</span> then <span class="kbd">m</span></span><span>Close</span>
+      <span><span class="kbd">g</span> then <span class="kbd">u</span></span><span>Metering</span>
+      <span><span class="kbd">g</span> then <span class="kbd">d</span></span><span>Bill run</span>
       <span><span class="kbd">g</span> then <span class="kbd">k</span></span><span>Controls</span>
       <span><span class="kbd">g</span> then <span class="kbd">e</span></span><span>Event log</span>
       <span><span class="kbd">n</span></span><span>Record a payment</span>
@@ -429,7 +432,7 @@
     if (["input", "select", "textarea"].includes(tag) || e.ctrlKey || e.metaKey || e.altKey || $("#palette")) return;
     if (gPending) {
       gPending = false; clearTimeout(gTimer);
-      const map = { o: "overview", c: "customers", t: "contracts", i: "invoices", a: "cash", l: "collections", r: "revenue", y: "analytics", m: "close", k: "controls", e: "events", n: "notifications", b: "billing", u: "metering", s: "analytics/usage" };
+      const map = { o: "overview", c: "customers", t: "contracts", i: "invoices", a: "cash", l: "collections", r: "revenue", y: "analytics", m: "close", k: "controls", e: "events", n: "notifications", b: "billing", d: "billing/run", u: "metering", s: "analytics/usage" };
       if (map[e.key]) { e.preventDefault(); LL.go(map[e.key]); }
       return;
     }

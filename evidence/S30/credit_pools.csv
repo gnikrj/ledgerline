@@ -1,0 +1,3 @@
+contract,line,kind,funded,remaining,expires,expired
+K5,L2,prepaid,3000.00,0.00,2026-12-31,false
+K5,L2-TOPUP-2026-04-02,prepaid,2000.00,1600.00,2026-12-31,false

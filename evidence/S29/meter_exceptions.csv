@@ -1,0 +1,2 @@
+kind,service,meter,usage_date,quantity,value,found,status,cleared_on,detail
+held,svc-a,assistant,2026-03-05,0,,2026-03-05,cleared,,capability is not live yet; 0 reading(s) held

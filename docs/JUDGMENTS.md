@@ -18,7 +18,7 @@ All policies are illustrative, not accounting advice.
 - Write-off | takes from deductions first, then AR; the allowance may go to a debit balance if it was not provisioned first | the engine records what happened; reserving is a separate decision.
 - Contract assets and liabilities | gross by account, not netted per contract | netting for presentation is out of scope (see README limits).
 - Usage dated in a closed period | booked to the next open period and flagged (C-07); the usage date is the event date | the scenario format has one date per event.
-- Usage anomaly | a period over 3x the average of prior periods (needs at least 2) is flagged in the evidence; the invoice is still issued | DESIGN 8.5: flag for review, do not block.
+- Usage anomaly | a period over 3x the average of prior periods (needs at least 2) is flagged in the evidence; the invoice is still issued, unless pre-bill review is on, which holds it | DESIGN 8.5 and 17.2.
 - Provisioning clock | tracked only for contracts that have a provision event in the scenario | contracts that never provision (for example data licenses) would otherwise look permanently late.
 - Billing lag | billing trigger (schedule date or period end) to invoice date; non-zero only after a credit-hold release or a late close | shows the cost of a hold in the flow table.
 - Flow table | average work in progress is sampled daily from the stage's first start to the as-of date; implied cycle time = WIP / throughput | open items make implied and measured differ, which is the point of the table.

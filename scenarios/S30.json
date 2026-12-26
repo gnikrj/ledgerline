@@ -1,0 +1,589 @@
+{
+ "id": "S30",
+ "title": "Month-end bill run with pre-bill review",
+ "description": "Six contracts at 0.005 a unit, two clean months, then the March bill run. K1 220,000 = 1,100.00 and K2 90,000 = 450.00 pass every check and are issued Mar 31. K3 used 400,000 = 2,000.00, 3.6x its average of 110,000: a runaway job, released Apr 2. K4 moved to a new service nobody registered, so 160,000 units are held and the draft is 40,000 = 200.00 against 1,000.00 last month (-80%); once the service is registered it is rebuilt at 200,000 = 1,000.00. K5 used 280,000 = 1,400.00 with 1,000.00 of prepaid credits left; a signed top-up of 2,000.00 was missing, and with it the draft draws 1,400.00 of credits and nothing is due. K6 has a new price of 0.006 typed in and back-dated to Mar 1 with no amendment: 120,000 = 720.00 against 600.00 at the contract price. Its release is refused, the price is fixed and it is issued at 600.00. In April a 110.00 credit on K1 is our error: March is 4 of 5 invoices right first time = 80.0%, and 1 - 110.00 / 5,150.00 = 97.9% accurate. AR = usage 3,500.00 + 3,700.00 + 5,150.00, credits 3,000.00 + 2,000.00, less 110.00 = 17,240.00. Usage revenue = 3,500.00 + 3,700.00 + 5,150.00 + 3,400.00 drawn - 110.00 = 15,640.00. At Mar 31 the four held drafts leave 2,000.00 + 200.00 + 400.00 + 720.00 = 3,320.00 in unbilled.",
+ "as_of": "2026-04-20",
+ "prebill_review": true,
+ "customers": [
+  {
+   "id": "C1",
+   "name": "Heron Freight",
+   "credit_limit": "50000.00",
+   "terms": "net 30"
+  },
+  {
+   "id": "C2",
+   "name": "Lark Studios",
+   "credit_limit": "50000.00",
+   "terms": "net 30"
+  },
+  {
+   "id": "C3",
+   "name": "Osprey Labs",
+   "credit_limit": "50000.00",
+   "terms": "net 30"
+  },
+  {
+   "id": "C4",
+   "name": "Swift Retail",
+   "credit_limit": "50000.00",
+   "terms": "net 30"
+  },
+  {
+   "id": "C5",
+   "name": "Wren Health",
+   "credit_limit": "50000.00",
+   "terms": "net 30"
+  },
+  {
+   "id": "C6",
+   "name": "Finch Media",
+   "credit_limit": "50000.00",
+   "terms": "net 30"
+  }
+ ],
+ "meters": [
+  {
+   "meter": "compute",
+   "metric": "compute_minutes",
+   "unit": "compute-unit-minutes"
+  }
+ ],
+ "services": [
+  {
+   "service": "svc-old",
+   "contract": "K4"
+  }
+ ],
+ "contracts": [
+  {
+   "id": "K1",
+   "customer": "C1",
+   "signed": "2026-01-01",
+   "start": "2026-01-01",
+   "end": "2026-12-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "customer": "C2",
+   "signed": "2026-01-01",
+   "start": "2026-01-01",
+   "end": "2026-12-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "customer": "C3",
+   "signed": "2026-01-01",
+   "start": "2026-01-01",
+   "end": "2026-12-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "K4",
+   "customer": "C4",
+   "signed": "2026-01-01",
+   "start": "2026-01-01",
+   "end": "2026-12-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "K5",
+   "customer": "C5",
+   "signed": "2026-01-01",
+   "start": "2026-01-01",
+   "end": "2026-12-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.005"
+     }
+    },
+    {
+     "id": "L2",
+     "kind": "prepaid_credits",
+     "amount": "3000.00",
+     "expires": "2026-12-31"
+    }
+   ]
+  },
+  {
+   "id": "K6",
+   "customer": "C6",
+   "signed": "2026-01-01",
+   "start": "2026-01-01",
+   "end": "2026-12-31",
+   "lines": [
+    {
+     "id": "L1",
+     "kind": "usage",
+     "metric": "compute_minutes",
+     "plan": "Scale",
+     "pricing": {
+      "type": "flat",
+      "unit_price": "0.005"
+     }
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "2026-01-20",
+   "type": "usage",
+   "event_id": "u-01-K1",
+   "contract": "K1",
+   "metric": "compute_minutes",
+   "quantity": 200000
+  },
+  {
+   "date": "2026-01-20",
+   "type": "usage",
+   "event_id": "u-01-K2",
+   "contract": "K2",
+   "metric": "compute_minutes",
+   "quantity": 100000
+  },
+  {
+   "date": "2026-01-20",
+   "type": "usage",
+   "event_id": "u-01-K3",
+   "contract": "K3",
+   "metric": "compute_minutes",
+   "quantity": 100000
+  },
+  {
+   "date": "2026-01-20",
+   "type": "usage",
+   "event_id": "u-01-K5",
+   "contract": "K5",
+   "metric": "compute_minutes",
+   "quantity": 200000
+  },
+  {
+   "date": "2026-01-20",
+   "type": "usage",
+   "event_id": "u-01-K6",
+   "contract": "K6",
+   "metric": "compute_minutes",
+   "quantity": 100000
+  },
+  {
+   "date": "2026-01-20",
+   "type": "meter_read",
+   "event_id": "r-01-a",
+   "service": "svc-old",
+   "meter": "compute",
+   "quantity": 200000
+  },
+  {
+   "date": "2026-01-31",
+   "type": "close_period",
+   "period": "2026-01"
+  },
+  {
+   "date": "2026-02-20",
+   "type": "usage",
+   "event_id": "u-02-K1",
+   "contract": "K1",
+   "metric": "compute_minutes",
+   "quantity": 210000
+  },
+  {
+   "date": "2026-02-20",
+   "type": "usage",
+   "event_id": "u-02-K2",
+   "contract": "K2",
+   "metric": "compute_minutes",
+   "quantity": 100000
+  },
+  {
+   "date": "2026-02-20",
+   "type": "usage",
+   "event_id": "u-02-K3",
+   "contract": "K3",
+   "metric": "compute_minutes",
+   "quantity": 120000
+  },
+  {
+   "date": "2026-02-20",
+   "type": "usage",
+   "event_id": "u-02-K5",
+   "contract": "K5",
+   "metric": "compute_minutes",
+   "quantity": 200000
+  },
+  {
+   "date": "2026-02-20",
+   "type": "usage",
+   "event_id": "u-02-K6",
+   "contract": "K6",
+   "metric": "compute_minutes",
+   "quantity": 110000
+  },
+  {
+   "date": "2026-02-20",
+   "type": "meter_read",
+   "event_id": "r-02-a",
+   "service": "svc-old",
+   "meter": "compute",
+   "quantity": 200000
+  },
+  {
+   "date": "2026-02-28",
+   "type": "close_period",
+   "period": "2026-02"
+  },
+  {
+   "date": "2026-03-12",
+   "type": "meter_read",
+   "event_id": "r-2026-03-12-b",
+   "service": "svc-new",
+   "meter": "compute",
+   "quantity": 80000
+  },
+  {
+   "date": "2026-03-20",
+   "type": "usage",
+   "event_id": "u-03-K1",
+   "contract": "K1",
+   "metric": "compute_minutes",
+   "quantity": 220000
+  },
+  {
+   "date": "2026-03-20",
+   "type": "usage",
+   "event_id": "u-03-K2",
+   "contract": "K2",
+   "metric": "compute_minutes",
+   "quantity": 90000
+  },
+  {
+   "date": "2026-03-20",
+   "type": "usage",
+   "event_id": "u-03-K3",
+   "contract": "K3",
+   "metric": "compute_minutes",
+   "quantity": 400000
+  },
+  {
+   "date": "2026-03-20",
+   "type": "usage",
+   "event_id": "u-03-K5",
+   "contract": "K5",
+   "metric": "compute_minutes",
+   "quantity": 280000
+  },
+  {
+   "date": "2026-03-20",
+   "type": "usage",
+   "event_id": "u-03-K6",
+   "contract": "K6",
+   "metric": "compute_minutes",
+   "quantity": 120000
+  },
+  {
+   "date": "2026-03-20",
+   "type": "meter_read",
+   "event_id": "r-03-a",
+   "service": "svc-old",
+   "meter": "compute",
+   "quantity": 40000
+  },
+  {
+   "date": "2026-03-25",
+   "type": "load_price",
+   "contract": "K6",
+   "line": "L1",
+   "effective": "2026-03-01",
+   "pricing": {
+    "type": "flat",
+    "unit_price": "0.006"
+   },
+   "by": "Billing analyst"
+  },
+  {
+   "date": "2026-03-26",
+   "type": "meter_read",
+   "event_id": "r-2026-03-26-b",
+   "service": "svc-new",
+   "meter": "compute",
+   "quantity": 80000
+  },
+  {
+   "date": "2026-03-31",
+   "type": "close_period",
+   "period": "2026-03"
+  },
+  {
+   "date": "2026-04-01",
+   "type": "release_draft",
+   "invoice": "K6-L1-2026-03",
+   "by": "Billing manager",
+   "reason": "Looks close to last month"
+  },
+  {
+   "date": "2026-04-02",
+   "type": "release_draft",
+   "invoice": "K3-L1-2026-03",
+   "by": "Billing manager",
+   "reason": "Runaway job, confirmed with customer"
+  },
+  {
+   "date": "2026-04-02",
+   "type": "top_up_credits",
+   "contract": "K5",
+   "line": "L2",
+   "amount": "2000.00",
+   "expires": "2026-12-31"
+  },
+  {
+   "date": "2026-04-02",
+   "type": "correct_draft",
+   "invoice": "K5-L1-2026-03",
+   "by": "Billing manager",
+   "root_cause": "top-up not entered",
+   "reason": "Signed credit top-up was missing from billing"
+  },
+  {
+   "date": "2026-04-02",
+   "type": "load_price",
+   "contract": "K6",
+   "line": "L1",
+   "effective": "2026-03-01",
+   "pricing": {
+    "type": "flat",
+    "unit_price": "0.005"
+   },
+   "by": "Billing manager"
+  },
+  {
+   "date": "2026-04-02",
+   "type": "correct_draft",
+   "invoice": "K6-L1-2026-03",
+   "by": "Billing manager",
+   "root_cause": "wrong price loaded",
+   "reason": "No amendment supports the new price"
+  },
+  {
+   "date": "2026-04-03",
+   "type": "register_service",
+   "service": "svc-new",
+   "contract": "K4"
+  },
+  {
+   "date": "2026-04-03",
+   "type": "correct_draft",
+   "invoice": "K4-L1-2026-03",
+   "by": "Billing manager",
+   "root_cause": "service not registered",
+   "reason": "Customer moved to a new service in March"
+  },
+  {
+   "date": "2026-04-15",
+   "type": "dispute",
+   "invoice": "K1-L1-2026-03",
+   "reason": "billed for a test workspace"
+  },
+  {
+   "date": "2026-04-20",
+   "type": "resolve_dispute",
+   "invoice": "K1-L1-2026-03",
+   "outcome": "credit",
+   "amount": "110.00",
+   "root_cause": "billing_error"
+  }
+ ],
+ "expected": [
+  {
+   "check": "invoice_total",
+   "invoice": "K1-L1-2026-03",
+   "value": "1100.00"
+  },
+  {
+   "check": "invoice_total",
+   "invoice": "K2-L1-2026-03",
+   "value": "450.00"
+  },
+  {
+   "check": "invoice_total",
+   "invoice": "K3-L1-2026-03",
+   "value": "2000.00"
+  },
+  {
+   "check": "invoice_total",
+   "invoice": "K4-L1-2026-03",
+   "value": "1000.00"
+  },
+  {
+   "check": "invoice_total",
+   "invoice": "K6-L1-2026-03",
+   "value": "600.00"
+  },
+  {
+   "check": "invoice_total",
+   "invoice": "CM-K1-L1-2026-03",
+   "value": "110.00"
+  },
+  {
+   "check": "draft_status",
+   "invoice": "K1-L1-2026-03",
+   "value": "issued clean"
+  },
+  {
+   "check": "draft_status",
+   "invoice": "K2-L1-2026-03",
+   "value": "issued clean"
+  },
+  {
+   "check": "draft_status",
+   "invoice": "K3-L1-2026-03",
+   "value": "released"
+  },
+  {
+   "check": "draft_status",
+   "invoice": "K4-L1-2026-03",
+   "value": "corrected"
+  },
+  {
+   "check": "draft_status",
+   "invoice": "K5-L1-2026-03",
+   "value": "corrected"
+  },
+  {
+   "check": "draft_status",
+   "invoice": "K6-L1-2026-03",
+   "value": "corrected"
+  },
+  {
+   "check": "account_balance",
+   "account": "UnbilledReceivable",
+   "as_of": "2026-03-31",
+   "value": "3320.00"
+  },
+  {
+   "check": "account_balance",
+   "account": "UnbilledReceivable",
+   "as_of": "2026-04-20",
+   "value": "0.00"
+  },
+  {
+   "check": "account_balance",
+   "account": "AccountsReceivable",
+   "as_of": "2026-04-20",
+   "value": "17240.00"
+  },
+  {
+   "check": "account_balance",
+   "account": "UsageRevenue",
+   "as_of": "2026-04-20",
+   "value": "15640.00"
+  },
+  {
+   "check": "account_balance",
+   "account": "DeferredRevenue",
+   "as_of": "2026-04-20",
+   "value": "1600.00"
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-48",
+   "value": 5
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-49",
+   "value": 1
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-43",
+   "value": 1
+  },
+  {
+   "check": "control_exceptions",
+   "control": "C-07",
+   "value": 2
+  },
+  {
+   "check": "billing_quality",
+   "period": "2026-02",
+   "field": "first_time_right_pct",
+   "value": "100.0"
+  },
+  {
+   "check": "billing_quality",
+   "period": "2026-03",
+   "field": "first_time_right_pct",
+   "value": "80.0"
+  },
+  {
+   "check": "billing_quality",
+   "period": "2026-03",
+   "field": "billing_accuracy_pct",
+   "value": "97.9"
+  },
+  {
+   "check": "billing_quality",
+   "period": "2026-03",
+   "field": "drafts_flagged_pct",
+   "value": "66.7"
+  },
+  {
+   "check": "billing_quality",
+   "period": "2026-03",
+   "field": "avg_days_held",
+   "value": "2.3"
+  }
+ ]
+}

@@ -13,6 +13,8 @@
     }
     const lost = A.usage(M);
     if (lost.toWork) items.push({ title: `${lost.toWork} metering problem${lost.toWork === 1 ? "" : "s"}${lost.unbilled ? `, ${A.money(lost.unbilled)} not being paid for` : ""}`, sub: "Usage that has not reached billing or the marketplace", href: "#/metering", go: "Work the list" });
+    const drafts = A.drafts(M);
+    if (drafts.length) items.push({ title: `${drafts.length} usage invoice${drafts.length === 1 ? "" : "s"} held for review, ${A.money(A.sum(drafts, (r) => A.cents(r.amount)))}`, sub: "Built at month end, flagged by a check, not sent", href: "#/billing/run", go: "Review invoices" });
     const over30 = M.pastDue.filter((r) => Number(r.days_past_due) > 30);
     if (over30.length) items.push({ title: `${over30.length} invoice${over30.length > 1 ? "s" : ""} more than 30 days past due`, sub: `${A.money(A.sum(over30, (r) => A.cents(r.amount)))}, oldest ${Math.max(...over30.map((r) => Number(r.days_past_due)))} days`, href: "#/collections", go: "Open work list" });
     const ded = M.T.invoices.filter((i) => A.cents(i.open_deduction) > 0), disp = M.aging.filter((r) => r.disputed === "true");
@@ -23,28 +25,15 @@
     return items;
   };
 
-  // ---- play the month: day by day to month end, consumption customers keep using the product, then close ----
-  // Daily rate per contract and metric = that contract's usage in its latest seeded month / days in that month.
-  function dailyRates() {
-    const co = LL.company, rates = [];
-    const consumption = new Set(co.customers.filter((c) => c.payment_method === "card" || c.payment_method === "marketplace").map((c) => c.id));
-    for (const k of co.contracts.filter((x) => consumption.has(x.customer))) {
-      for (const l of k.lines.filter((x) => x.metric)) {
-        const ev = co.events.filter((e) => e.type === "usage" && e.contract === k.id && e.metric === l.metric);
-        if (!ev.length) continue;
-        const m = ev.map((e) => e.date.slice(0, 7)).sort().pop();
-        const days = Number(A.monthEnd(m).slice(8, 10));
-        rates.push({ contract: k.id, metric: l.metric, perDay: Math.round(A.sum(ev.filter((e) => e.date.startsWith(m)), (e) => e.quantity) / days) });
-      }
-    }
-    return rates;
-  }
+  // ---- play the month: day by day to month end, customers keep using the product, then close ----
   LL.play = { on: false };
   LL.act.playMonth = function () {
     if (LL.play.on) { LL.play.on = false; return; }
     const start = LL.M, m = A.monthOf(start.today);
     const end = A.monthEnd(m) === start.today ? A.monthEnd(A.nextMonth(m)) : A.monthEnd(m);
-    const rates = dailyRates();
+    const rates = A.playRates(LL.company), sent = new Set(LL.state.user.map((u) => u.ev.event_id));
+    // the first step also fills in the days so far, so the month closes with a whole month of usage
+    const behind = []; for (let d = A.monthOf(end) + "-01"; d <= start.today; d = A.addDays(d, 1)) behind.push(...A.playDay(rates, d).filter((e) => !sent.has(e.event_id)));
     const before = { inv: start.T.invoices.length, caught: start.caught.length, alerts: (start.T.alerts || []).length };
     LL.play = { on: true, end };
     const finish = () => {
@@ -63,7 +52,7 @@
       const M = LL.M;
       if (!LL.play.on || M.today >= end) return finish();
       const day = A.addDays(M.today, 1);
-      const events = rates.map((r, i) => ({ ev: A.ev.usage(day, { event_id: `PLAY-${day}-${i}`, contract: r.contract, metric: r.metric, quantity: r.perDay }), label: `Played: usage on ${r.contract}` }));
+      const events = behind.splice(0).concat(A.playDay(rates, day)).map((ev) => ({ ev, label: `Played: usage on ${ev.contract || ev.service}` }));
       LL.commit({ events, today: day, done: (ok) => (ok ? setTimeout(step, 180) : finish()) });
     };
     LL.render();

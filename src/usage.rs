@@ -95,6 +95,13 @@ impl UsagePeriod {
         self.records.push(record);
     }
 
+    /// Remove and return the records that match (late usage joining a draft, section 17.4).
+    pub(crate) fn take(&mut self, matches: impl Fn(&UsageRecord) -> bool) -> Vec<UsageRecord> {
+        let (out, keep) = std::mem::take(&mut self.records).into_iter().partition(|r| matches(r));
+        self.records = keep;
+        out
+    }
+
     pub fn contract(&self) -> &str {
         &self.contract
     }
@@ -148,8 +155,10 @@ impl ClosedUsagePeriod {
         per_day.values().copied().max().unwrap_or(0)
     }
 
-    /// Rated amount for one metric, rounded to cents once.
-    pub fn rate(&self, pricing: &Pricing, metric: &str) -> Money {
+    /// Rated amount for one metric, rounded to cents once. Billing goes through
+    /// `Capability<Live>::rate` instead, which also converts units.
+    #[cfg(test)]
+    fn rate(&self, pricing: &Pricing, metric: &str) -> Money {
         rate_quantities(pricing, self.quantity(metric), self.peak_day(metric), self.month_days())
     }
 

@@ -91,8 +91,10 @@
     "C-40": "Failed card charges followed up", "C-41": "Plan changes apply going forward",
     "C-42": "Metering complete, product to invoice", "C-43": "Unbillable usage held, not dropped",
     "C-44": "Quiet meters noticed", "C-45": "Marketplace metering records accepted",
+    "C-46": "New features ready before they bill", "C-47": "Unit conversion and rounding checked",
+    "C-48": "Usage invoices reviewed before they go out", "C-49": "Billing accuracy monitored",
   };
-  A.COMPILER_ENFORCED = ["C-01", "C-02", "C-03", "C-05"];
+  A.COMPILER_ENFORCED = ["C-01", "C-02", "C-03", "C-05", "C-46", "C-48"];
   A.STREAMS = [
     ["SubscriptionRevenue", "Subscription"], ["UsageRevenue", "Usage"], ["ServicesRevenue", "Services"],
     ["DataLicenseRevenue", "Data license"], ["DataAccessRevenue", "Data access"], ["BreakageRevenue", "Breakage"],
@@ -112,6 +114,13 @@
     registerService: (date, f) => E(date, "register_service", { service: f.service, contract: f.contract }),
     meteringAccepted: (date, f) => E(date, "metering_accepted", { contract: f.contract, metric: f.metric, used_on: f.used_on }),
     close: (date, f) => E(date, "close_period", { period: f.period }),
+    releaseDraft: (date, f) => E(date, "release_draft", { invoice: f.invoice, by: f.by, reason: f.reason }),
+    correctDraft: (date, f) => E(date, "correct_draft", { invoice: f.invoice, by: f.by, root_cause: f.root_cause, reason: f.reason }),
+    loadPrice: (date, f) => E(date, "load_price", { contract: f.contract, line: f.line, effective: f.effective, pricing: f.pricing, by: f.by }),
+    capabilityRating: (date, f) => { const { date: _d, type: _t, ...rest } = f; return E(date, "set_capability_rating", rest); },
+    billingTest: (date, f) => E(date, "add_billing_test", { test_id: f.test_id, capability: f.capability, readings: f.readings.map((quantity) => ({ quantity, used_on: date })), expected: { quantity_billed: f.quantity, amount: f.amount } }),
+    revenueSignoff: (date, f) => E(date, "revenue_signoff", { capability: f.capability, by: f.by, note: f.note }),
+    goLive: (date, f) => E(date, "go_live", { capability: f.capability }),
     creditApprove: (date, f) => E(date, "credit_approve", { contract: f.contract, approved_by: f.approved_by }),
   };
 
@@ -231,7 +240,7 @@
     const sameThen = A.sum(same, (c) => at(c, then));
     const credits = {};
     for (const p of M.T.credit_pools || []) if (p.kind === "prepaid" && p.expired !== "true" && M.contractById[p.contract]) { const c = M.contractById[p.contract].customer; credits[c] = (credits[c] || 0) + A.cents(p.remaining); }
-    const open = (M.T.meter_exceptions || []).filter((r) => r.status === "open");
+    const open = (M.T.meter_exceptions || []).filter((r) => r.status === "open" && !A.launchHold(r));
     return {
       months, last, prev, then, volume, same, all,
       revenue: last ? all(last) : 0, share: last && totalRev(last) ? all(last) / totalRev(last) : null,
@@ -239,6 +248,47 @@
       customers: Object.keys(rev).map((c) => ({ id: c, now: at(c, last), then: at(c, then), series: months.map((m) => at(c, m)), credits: c in credits ? credits[c] : null })).filter((r) => r.now || r.then).sort((a, b) => b.now - a.now),
       unbilled: A.sum(open, (r) => A.cents(r.value)), toWork: open.length,
     };
+  };
+
+  // "Play the month": one day of each usage meter still running, at its daily rate in its latest seeded month.
+  // Card customers and marketplaces send usage by contract; the newer meters send readings by service.
+  // A customer whose usage for the open month is already in the company file is left alone.
+  A.playRates = (co) => {
+    const now = A.monthOf(co.as_of), last = A.shiftMonth(now, -1), days = Number(A.monthEnd(last).slice(8, 10)), by = new Map(), sent = new Map();
+    const services = new Set((co.services || []).map((s) => s.service));
+    for (const e of co.events) {
+      const m = A.monthOf(e.used_on || e.date), into = m === last ? by : m === now ? sent : null;
+      if (!into || !(e.type === "usage" || (e.type === "meter_read" && services.has(e.service)))) continue;
+      const key = [e.type, e.contract || e.service, e.metric || e.meter].join("|");
+      into.set(key, (into.get(key) || 0) + e.quantity);
+    }
+    return [...by].filter(([key, q]) => (sent.get(key) || 0) < q / 2).map(([key, q]) => { const [type, of, meter] = key.split("|"); return { type, of, meter, perDay: Math.round(q / days) }; });
+  };
+  A.playDay = (rates, day) => rates.map((r, i) => (r.type === "usage"
+    ? A.ev.usage(day, { event_id: `PLAY-${day}-${i}`, contract: r.of, metric: r.meter, quantity: r.perDay })
+    : A.ev.meterRead(day, { event_id: `PLAY-${day}-${i}`, service: r.of, meter: r.meter, quantity: r.perDay })));
+
+  // Drafts the pre-bill review is holding, and launch-kit holds (which are deliberate, not a problem to work).
+  A.drafts = (M) => (M.T.prebill_review || []).filter((r) => r.status === "in review");
+  A.launchHold = (r) => r.kind === "held" && /capability is not live/.test(r.detail);
+  // The rating in force for a capability: the last one entered.
+  A.ratingOf = (M, capability) => M.scenario.events.filter((e) => e.type === "set_capability_rating" && e.capability === capability && e.date <= M.today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).pop() || null;
+  // The events that would fix what a draft is held for: load the contract's own price, or ask for missing usage.
+  A.draftFix = (M, r, by, seq) => {
+    const events = [], text = [], checks = r.checks.split("; "), month = r.period.slice(0, 7);
+    const k = M.contractById[r.contract], line = k && k.lines.find((l) => l.id === r.line);
+    let cause = "", reason = "";
+    if (line && checks.includes("rate check")) {
+      const plan = M.scenario.events.filter((e) => e.type === "change_plan" && e.contract === k.id && e.line === line.id && e.effective <= r.drafted_on).sort((a, b) => (a.effective < b.effective ? -1 : 1)).pop();
+      events.push(A.ev.loadPrice(M.today, { contract: k.id, line: line.id, effective: month + "-01", pricing: (plan || line).pricing, by: by || "Billing manager" }));
+      text.push("This puts back the price in the signed contract."); cause = "wrong price loaded"; reason = "Put back the contract price; no amendment supports the other one";
+    }
+    if (line && checks.includes("incomplete usage")) {
+      const gaps = (M.T.meter_exceptions || []).filter((x) => x.kind === "gap" && x.status === "open" && x.service === r.contract && x.meter === line.metric && A.monthOf(x.usage_date) === month && Number(x.quantity) > 0);
+      gaps.forEach((x, i) => events.push(A.ev.meterRead(M.today, { event_id: `RE-${x.service}-${x.usage_date}-${(seq || 0) + 1 + i}`, service: x.service, meter: x.meter, quantity: Number(x.quantity), used_on: x.usage_date })));
+      if (gaps.length) { text.push(`This asks the product to resend ${A.sum(gaps, (x) => Number(x.quantity)).toLocaleString("en-US")} missing units, worth ${A.money(A.sum(gaps, (x) => A.cents(x.value)))}.`); cause = cause || "readings missing"; reason = reason || "The product resent the missing usage"; }
+    }
+    return { events, text: text.join(" "), cause, reason };
   };
 
   // Which customer does an event belong to?
@@ -279,6 +329,16 @@
       case "marketplace_disbursement": return `${e.marketplace} Marketplace payout ${e.payment_id}, ${A.moneyS(e.amount)}, for ${e.invoices.join(", ")}`;
       case "set_spend_alert": return Number(e.amount) ? `${c(e.customer)} set a spend alert at ${A.moneyS(e.amount)}` : `${c(e.customer)} turned spend alerts off`;
       case "change_payment_method": return `${c(e.customer)} now pays by ${e.to} from ${e.effective}`;
+      case "register_capability": return `New feature to bill: ${e.capability}, metered in ${e.source_unit || e.billing_unit}`;
+      case "set_capability_rating": return `${e.capability} priced at ${e.credits_per_unit ? e.credits_per_unit + " credits a unit" : e.price_ref}, rounded ${(e.conversion || {}).rounding || "to nearest"} ${((e.conversion || {}).granularity || "per_period").replace("_", " ")}`;
+      case "add_billing_test": return `Billing test ${e.test_id} added for ${e.capability}`;
+      case "revenue_signoff": return `Revenue sign-off on ${e.capability} by ${e.by}`;
+      case "go_live": return `Go-live asked for: ${e.capability}`;
+      case "release_draft": return `Released draft ${e.invoice}, ${e.by}: ${e.reason}`;
+      case "correct_draft": return `Corrected draft ${e.invoice}, ${e.by} (${e.root_cause}): ${e.reason}`;
+      case "void_draft": return `Voided draft ${e.invoice}, ${e.by}: ${e.reason}`;
+      case "load_price": return `Price typed in for ${e.contract}-${e.line} from ${e.effective}, by ${e.by}`;
+      case "top_up_credits": return `Credit top-up on ${e.contract}-${e.line}, ${A.moneyS(e.amount)}`;
       default: return e.type;
     }
   };
@@ -297,7 +357,7 @@
   };
 
   A.exceptionToast = (r) => {
-    if (r.kind === "note") return { kind: "note", text: "Noted: " + r.detail };
+    if (r.kind === "note") return { kind: "note", text: "Noted: " + r.detail.replace("(s)", "s") };
     if (r.kind === "flag") return { kind: "note", text: "Flagged for review: " + r.detail };
     return { kind: "caught", text: `${r.control} caught it: ${r.detail}` };
   };
@@ -310,7 +370,8 @@
     const seenInv = new Set(before.T.invoices.map((i) => i.invoice));
     const usageInv = after.T.invoices.filter((i) => !seenInv.has(i.invoice) && i.source === "usage");
     const usageTotal = A.sum(usageInv, (i) => A.cents(i.amount));
-    return { revenue, usageInvoices: usageInv, usageTotal, text: `${A.monthLabel(month)} closed. ${usageInv.length ? `${usageInv.length} usage invoice${usageInv.length === 1 ? "" : "s"} issued (${A.money(usageTotal)}). ` : "No usage invoices to issue. "}${A.money(revenue)} of revenue recognized.` };
+    const had = new Set(A.drafts(before).map((r) => r.draft)), drafts = A.drafts(after).filter((r) => !had.has(r.draft));
+    return { revenue, usageInvoices: usageInv, usageTotal, drafts, text: `${A.monthLabel(month)} closed. ${drafts.length ? `${drafts.length} usage invoice${drafts.length === 1 ? " is" : "s are"} waiting for review on the Bill run page. ` : ""}${usageInv.length ? `${usageInv.length} usage invoice${usageInv.length === 1 ? "" : "s"} issued (${A.money(usageTotal)}). ` : "No usage invoices to issue. "}${A.money(revenue)} of revenue recognized.` };
   };
 
   // Lineage of one invoice: journal entries that mention it, payments that name it, credits.

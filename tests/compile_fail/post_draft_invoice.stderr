@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+ --> tests/compile_fail/post_draft_invoice.rs:6:12
+  |
+6 |     ar.add(draft);
+  |        --- ^^^^^ expected `ReviewedInvoice`, found `DraftInvoice`
+  |        |
+  |        arguments to this method are incorrect
+  |
+note: method defined here
+ --> src/billing.rs
+  |
+  |     pub fn add(&mut self, reviewed: ReviewedInvoice) {
+  |            ^^^

@@ -192,3 +192,42 @@ S28,billing lag (trigger to invoice),K1-L2-2026-04,2026-04-30,2026-05-01,1
 S28,days to pay (invoice to first cash),K1-L2-2026-04,2026-05-01,,open
 S28,billing lag (trigger to invoice),K2-L1-2026-04,2026-04-30,2026-05-01,1
 S28,days to pay (invoice to first cash),K2-L1-2026-04,2026-05-01,,open
+S29,billing lag (trigger to invoice),K1-L1-2026-03,2026-03-31,2026-03-31,0
+S29,days to pay (invoice to first cash),K1-L1-2026-03,2026-03-31,,open
+S29,billing lag (trigger to invoice),K1-L2-2026-03,2026-03-31,2026-03-31,0
+S29,days to pay (invoice to first cash),K1-L2-2026-03,2026-03-31,,open
+S30,billing lag (trigger to invoice),K5-L2-2026-01,2026-01-01,2026-01-01,0
+S30,days to pay (invoice to first cash),K5-L2-2026-01,2026-01-01,,open
+S30,billing lag (trigger to invoice),K1-L1-2026-01,2026-01-31,2026-01-31,0
+S30,days to pay (invoice to first cash),K1-L1-2026-01,2026-01-31,,open
+S30,billing lag (trigger to invoice),K2-L1-2026-01,2026-01-31,2026-01-31,0
+S30,days to pay (invoice to first cash),K2-L1-2026-01,2026-01-31,,open
+S30,billing lag (trigger to invoice),K3-L1-2026-01,2026-01-31,2026-01-31,0
+S30,days to pay (invoice to first cash),K3-L1-2026-01,2026-01-31,,open
+S30,billing lag (trigger to invoice),K4-L1-2026-01,2026-01-31,2026-01-31,0
+S30,days to pay (invoice to first cash),K4-L1-2026-01,2026-01-31,,open
+S30,billing lag (trigger to invoice),K6-L1-2026-01,2026-01-31,2026-01-31,0
+S30,days to pay (invoice to first cash),K6-L1-2026-01,2026-01-31,,open
+S30,billing lag (trigger to invoice),K1-L1-2026-02,2026-02-28,2026-02-28,0
+S30,days to pay (invoice to first cash),K1-L1-2026-02,2026-02-28,,open
+S30,billing lag (trigger to invoice),K2-L1-2026-02,2026-02-28,2026-02-28,0
+S30,days to pay (invoice to first cash),K2-L1-2026-02,2026-02-28,,open
+S30,billing lag (trigger to invoice),K3-L1-2026-02,2026-02-28,2026-02-28,0
+S30,days to pay (invoice to first cash),K3-L1-2026-02,2026-02-28,,open
+S30,billing lag (trigger to invoice),K4-L1-2026-02,2026-02-28,2026-02-28,0
+S30,days to pay (invoice to first cash),K4-L1-2026-02,2026-02-28,,open
+S30,billing lag (trigger to invoice),K6-L1-2026-02,2026-02-28,2026-02-28,0
+S30,days to pay (invoice to first cash),K6-L1-2026-02,2026-02-28,,open
+S30,billing lag (trigger to invoice),K1-L1-2026-03,2026-03-31,2026-03-31,0
+S30,days to pay (invoice to first cash),K1-L1-2026-03,2026-03-31,,open
+S30,billing lag (trigger to invoice),K2-L1-2026-03,2026-03-31,2026-03-31,0
+S30,days to pay (invoice to first cash),K2-L1-2026-03,2026-03-31,,open
+S30,billing lag (trigger to invoice),K3-L1-2026-03,2026-03-31,2026-04-02,2
+S30,days to pay (invoice to first cash),K3-L1-2026-03,2026-04-02,,open
+S30,billing lag (trigger to invoice),K5-L2-TOPUP-2026-04-02,2026-04-02,2026-04-02,0
+S30,days to pay (invoice to first cash),K5-L2-TOPUP-2026-04-02,2026-04-02,,open
+S30,billing lag (trigger to invoice),K6-L1-2026-03,2026-03-31,2026-04-02,2
+S30,days to pay (invoice to first cash),K6-L1-2026-03,2026-04-02,,open
+S30,billing lag (trigger to invoice),K4-L1-2026-03,2026-03-31,2026-04-03,3
+S30,days to pay (invoice to first cash),K4-L1-2026-03,2026-04-03,,open
+S30,dispute cycle (opened to resolved),K1-L1-2026-03,2026-04-15,2026-04-20,5

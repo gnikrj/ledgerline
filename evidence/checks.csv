@@ -178,3 +178,45 @@ S28,C-42 exceptions,1,1,Pass
 S28,C-43 exceptions,2,2,Pass
 S28,C-44 exceptions,1,1,Pass
 S28,C-45 exceptions,2,2,Pass
+S29,invoice K1-L2-2026-03 total,163.00,163.00,Pass
+S29,invoice K1-L1-2026-03 total,550.00,550.00,Pass
+S29,AccountsReceivable at 2026-03-31,713.00,713.00,Pass
+S29,UsageRevenue at 2026-03-31,713.00,713.00,Pass
+S29,UnbilledReceivable at 2026-03-31,0.00,0.00,Pass
+S29,C-46 exceptions,2,2,Pass
+S29,C-47 exceptions,0,0,Pass
+S29,C-43 exceptions,0,0,Pass
+S29,C-48 exceptions,0,0,Pass
+S29,AI query assistant state,live,live,Pass
+S29,AI query assistant live_on,2026-03-14,2026-03-14,Pass
+S29,AI query assistant tests_passed,2,2,Pass
+S29,AI query assistant held_quantity,0,0,Pass
+S29,AI query assistant time_to_monetize_days,30,30,Pass
+S29,AI query assistant illustrative_margin,97.80,97.80,Pass
+S29,2026-03 metering_reliability_pct,100.0,100.0,Pass
+S30,invoice K1-L1-2026-03 total,1100.00,1100.00,Pass
+S30,invoice K2-L1-2026-03 total,450.00,450.00,Pass
+S30,invoice K3-L1-2026-03 total,2000.00,2000.00,Pass
+S30,invoice K4-L1-2026-03 total,1000.00,1000.00,Pass
+S30,invoice K6-L1-2026-03 total,600.00,600.00,Pass
+S30,invoice CM-K1-L1-2026-03 total,110.00,110.00,Pass
+S30,draft K1-L1-2026-03 status,issued clean,issued clean,Pass
+S30,draft K2-L1-2026-03 status,issued clean,issued clean,Pass
+S30,draft K3-L1-2026-03 status,released,released,Pass
+S30,draft K4-L1-2026-03 status,corrected,corrected,Pass
+S30,draft K5-L1-2026-03 status,corrected,corrected,Pass
+S30,draft K6-L1-2026-03 status,corrected,corrected,Pass
+S30,UnbilledReceivable at 2026-03-31,3320.00,3320.00,Pass
+S30,UnbilledReceivable at 2026-04-20,0.00,0.00,Pass
+S30,AccountsReceivable at 2026-04-20,17240.00,17240.00,Pass
+S30,UsageRevenue at 2026-04-20,15640.00,15640.00,Pass
+S30,DeferredRevenue at 2026-04-20,1600.00,1600.00,Pass
+S30,C-48 exceptions,5,5,Pass
+S30,C-49 exceptions,1,1,Pass
+S30,C-43 exceptions,1,1,Pass
+S30,C-07 exceptions,2,2,Pass
+S30,2026-02 first_time_right_pct,100.0,100.0,Pass
+S30,2026-03 first_time_right_pct,80.0,80.0,Pass
+S30,2026-03 billing_accuracy_pct,97.9,97.9,Pass
+S30,2026-03 drafts_flagged_pct,66.7,66.7,Pass
+S30,2026-03 avg_days_held,2.3,2.3,Pass

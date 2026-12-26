@@ -1,0 +1,3 @@
+draft,contract,line,customer,period,drafted_on,drafted_amount,amount,charges,prior_charges,checks,detail,hard_stop,status,by,reason,root_cause,resolved_on,days_held,invoiced
+K1-L1-2026-03,K1,L1,C1,2026-03,2026-03-31,550.00,550.00,550.00,,,,no,issued clean,,,,2026-03-31,0,550.00
+K1-L2-2026-03,K1,L2,C1,2026-03,2026-03-31,163.00,163.00,163.00,,,,no,issued clean,,,,2026-03-31,0,163.00

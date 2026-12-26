@@ -32,10 +32,13 @@
     });
 
     // act: usage that would be lost between the product and the invoice
-    (T.meter_exceptions || []).filter((r) => r.status === "open").forEach((r) => {
+    (T.meter_exceptions || []).filter((r) => r.status === "open" && !A.launchHold(r)).forEach((r) => {
       const c = LL.meterOwner(M, r);
       add(r.found, "act", c || "", `${LL.meterKind[r.kind]}: ${c ? who(c) : r.service}`, `${r.value ? money(r.value) + ". " : ""}${r.detail}`, "#/metering");
     });
+
+    // act: usage invoices the pre-bill review is holding
+    A.drafts(M).forEach((r) => add(r.drafted_on, "act", r.customer, `Invoice held for review: ${who(r.customer)}`, `${r.draft}, ${money(r.amount)}. ${r.detail}.`, "#/billing/run"));
 
     // watch: card customers close to their payment threshold
     payg.forEach((r) => {
@@ -82,7 +85,7 @@
         <span>${watch.length} to watch, ${info.length} for information.</span></div>`;
       return {
         title: "Notifications", work: true, sub: "What the billing team would be told today.",
-        body: status + group(M, "Needs action", "Failed charges, suspensions, short payouts and usage that has not reached billing.", act) + group(M, "Watch", "Close to a threshold or an alert line.", watch) + group(M, "For information", "Invoices, plan changes and early alerts.", info),
+        body: status + group(M, "Needs action", "Failed charges, suspensions, short payouts, held invoices and usage that has not reached billing.", act) + group(M, "Watch", "Close to a threshold or an alert line.", watch) + group(M, "For information", "Invoices, plan changes and early alerts.", info),
       };
     },
   };

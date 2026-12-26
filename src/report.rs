@@ -7,6 +7,7 @@ use crate::engine::{self, Pool, Run, RunOptions};
 use crate::ledger::{Account, Side};
 use crate::money::Money;
 use crate::metrics;
+use crate::quality::{self, CapabilityRow, QualityRow};
 use crate::scenario::{EventKind, Scenario};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -383,6 +384,132 @@ fn t_marketplace_metering(run: &Run) -> Table {
     tbl(&["contract", "metric", "usage_date", "quantity", "status"], rows)
 }
 
+fn or_blank<T: ToString>(x: Option<T>) -> String {
+    x.map(s).unwrap_or_default()
+}
+
+pub const CAPABILITY_COLUMNS: [&str; 23] = [
+    "capability", "meter", "metric", "state", "readiness", "requested_on", "live_on", "tests_passed", "tests_total", "signed_off_by", "held_quantity", "held_unit", "held_value",
+    "first_billed", "time_to_monetize_days", "price", "conversion", "owner", "blockers", "billed_units", "revenue", "illustrative_cost", "illustrative_margin",
+];
+
+pub fn capability_cells(c: &CapabilityRow) -> Vec<String> {
+    vec![
+        c.capability.clone(),
+        c.meter.clone(),
+        c.metric.clone(),
+        c.state.into(),
+        c.readiness.into(),
+        s(c.requested_on),
+        or_blank(c.live_on),
+        s(c.tests_passed),
+        s(c.tests_total),
+        c.signed_off_by.clone(),
+        s(c.held_quantity),
+        c.source_unit.clone(),
+        or_blank(c.held_value),
+        or_blank(c.first_billed),
+        or_blank(c.time_to_monetize()),
+        c.price.clone(),
+        c.rule.clone(),
+        c.owner.clone(),
+        c.blockers.join("; "),
+        s(c.margin.units),
+        s(c.margin.revenue),
+        or_blank(c.margin.cost),
+        or_blank(c.margin.amount()),
+    ]
+}
+
+fn t_capabilities(run: &Run) -> Table {
+    tbl(&CAPABILITY_COLUMNS, quality::capability_rows(run).iter().map(capability_cells).collect())
+}
+
+/// Launch tests under the capability's current rating.
+fn t_billing_tests(run: &Run) -> Table {
+    let mut rows = vec![];
+    for e in &run.registry.entries {
+        for (t, r) in e.test_results() {
+            let result = r.as_ref().map_or("not run", |r| if r.passed() { "pass" } else { "fail" });
+            let (q, a) = r.map_or_else(Default::default, |r| (s(r.quantity), s(r.amount)));
+            rows.push(vec![t.id.clone(), e.profile().capability.clone(), s(t.readings.len()), s(t.expected.quantity_billed), s(t.expected.amount), q, a, result.into()]);
+        }
+    }
+    tbl(&["test_id", "capability", "readings", "expected_quantity", "expected_amount", "actual_quantity", "actual_amount", "result"], rows)
+}
+
+fn t_residuals(run: &Run) -> Table {
+    let n = |x: rust_decimal::Decimal| s(x.round_dp(6).normalize());
+    let rows = run
+        .residuals
+        .iter()
+        .map(|r| vec![r.capability.clone(), r.period.clone(), r.contract.clone(), r.invoice.clone(), n(r.exact), s(r.billed), n(r.residual), s(r.value), if r.within_tolerance { "yes" } else { "no" }.into()])
+        .collect();
+    tbl(&["capability", "period", "contract", "invoice", "exact_quantity", "billed_quantity", "residual", "residual_value", "within_tolerance"], rows)
+}
+
+/// Cost to serve is an illustration entered with the rating, not an accounting figure.
+fn t_margin(run: &Run) -> Table {
+    let mut rows = vec![];
+    for e in &run.registry.entries {
+        for (period, m) in quality::margins(run, e) {
+            rows.push(vec![e.profile().capability.clone(), period, s(m.units), s(m.revenue), or_blank(m.cost), or_blank(m.amount()), or_blank(m.pct())]);
+        }
+    }
+    tbl(&["capability", "period", "billed_units", "revenue", "illustrative_cost", "illustrative_margin", "illustrative_margin_pct"], rows)
+}
+
+fn t_prebill(run: &Run) -> Table {
+    let rows = run
+        .reviews
+        .iter()
+        .map(|r| {
+            let open = r.status == "in review";
+            // an open draft shows what still stands; a resolved one shows what was found
+            let hits = if open { &r.hits } else { &r.first_hits };
+            let names: Vec<_> = hits.iter().map(|h| h.check.name()).collect();
+            let detail: Vec<_> = hits.iter().map(|h| h.detail.clone()).collect();
+            let issued = run.ar.get(&r.id).map(|i| i.invoice.amount()).unwrap_or_default();
+            vec![
+                r.id.clone(), r.contract.clone(), r.line.clone(), r.customer.clone(), r.period.clone(), s(r.drafted_on), s(r.first_amount), s(r.amount), s(r.charges), or_blank(r.prior),
+                names.join("; "), detail.join("; "), if r.hard_stop() { "yes" } else { "no" }.into(), r.status.into(), r.by.clone(), r.reason.clone(), r.root_cause.clone(), or_blank(r.resolved_on), s(r.days_held(run.as_of)), s(issued),
+            ]
+        })
+        .collect();
+    tbl(
+        &["draft", "contract", "line", "customer", "period", "drafted_on", "drafted_amount", "amount", "charges", "prior_charges", "checks", "detail", "hard_stop", "status", "by", "reason", "root_cause", "resolved_on", "days_held", "invoiced"],
+        rows,
+    )
+}
+
+pub const QUALITY_COLUMNS: [&str; 14] = [
+    "period", "invoices_issued", "first_time_right_pct", "billed", "billing_error_credits", "billing_accuracy_pct", "readings", "readings_billed_on_time", "metering_reliability_pct",
+    "drafts", "drafts_flagged", "drafts_flagged_pct", "avg_days_held", "time_to_monetize_days",
+];
+
+pub fn quality_cells(q: &QualityRow) -> Vec<String> {
+    vec![
+        q.period.clone(),
+        s(q.invoices),
+        or_blank(q.first_time_right()),
+        s(q.billed),
+        s(q.error_credits),
+        or_blank(q.accuracy()),
+        s(q.readings),
+        s(q.readings_on_time),
+        or_blank(q.metering_reliability()),
+        s(q.drafts),
+        s(q.drafts_flagged),
+        or_blank(q.flagged()),
+        or_blank(q.avg_days_held()),
+        or_blank(q.time_to_monetize()),
+    ]
+}
+
+fn t_quality(run: &Run) -> Table {
+    tbl(&QUALITY_COLUMNS, quality::billing_quality(run).iter().map(quality_cells).collect())
+}
+
 fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
     let r = &a.run;
     vec![
@@ -411,6 +538,12 @@ fn tables(a: &Assessment) -> Vec<(&'static str, Table)> {
         ("meter_readings.csv", t_meter_readings(r)),
         ("meter_exceptions.csv", t_meter_exceptions(r)),
         ("marketplace_metering.csv", t_marketplace_metering(r)),
+        ("capabilities.csv", t_capabilities(r)),
+        ("billing_tests.csv", t_billing_tests(r)),
+        ("conversion_residuals.csv", t_residuals(r)),
+        ("capability_margin.csv", t_margin(r)),
+        ("prebill_review.csv", t_prebill(r)),
+        ("billing_quality.csv", t_quality(r)),
     ]
 }
 
@@ -454,6 +587,7 @@ pub fn write_pack(items: &[Assessment], out: &Path, ctx: &PackContext) -> io::Re
     }
     if let Some(a) = items.first() {
         fs::write(out.join("ai_policy.sha256"), format!("{}  {}\n", a.run.policy_hash, a.run.policy_source))?;
+        fs::write(out.join("prebill_policy.sha256"), format!("{}  {}\n", a.run.prebill_hash, a.run.prebill_source))?;
     }
     fs::write(out.join("EVIDENCE.md"), pack_md(items, ctx))?;
     Ok(())
@@ -574,7 +708,10 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
     let _ = writeln!(o, "- Control tests passed: {ctrl_ok} of {ctrl_total}. A control that correctly caught a potential defect counts as a pass; {caught} potential defects were caught across the run.");
     let ties = items.iter().filter(|a| a.tb_ties()).count();
     let _ = writeln!(o, "- Trial balance (C-12): debits equal credits at every period end in {ties} of {} scenarios.", items.len());
-    let _ = writeln!(o, "- AI policy: {} (version {}), SHA-256 `{}`.\n", items.first().map(|a| a.run.policy_source.as_str()).unwrap_or("none"), items.first().map(|a| a.run.policy.policy_version.as_str()).unwrap_or(""), items.first().map(|a| a.run.policy_hash.as_str()).unwrap_or(""));
+    let _ = writeln!(o, "- AI policy: {} (version {}), SHA-256 `{}`.", items.first().map(|a| a.run.policy_source.as_str()).unwrap_or("none"), items.first().map(|a| a.run.policy.policy_version.as_str()).unwrap_or(""), items.first().map(|a| a.run.policy_hash.as_str()).unwrap_or(""));
+    if let Some(r) = items.first().map(|a| &a.run) {
+        let _ = writeln!(o, "- Pre-bill thresholds: {} (version {}), SHA-256 `{}`.\n", r.prebill_source, r.prebill_policy.policy_version, r.prebill_hash);
+    }
 
     let _ = writeln!(o, "## Scenarios\n");
     let rows: Vec<Vec<String>> = items
@@ -588,7 +725,8 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
         let _ = writeln!(o, "{}\n", ctx.rcm_note);
     }
     let mut crow = vec![];
-    for id in (1..=17).map(|n| format!("C-{n:02}")) {
+    let ids: std::collections::BTreeSet<&str> = items.iter().flat_map(|a| &a.controls).map(|c| c.control_id).collect();
+    for id in ids.into_iter().map(String::from) {
         let rs: Vec<&ControlResult> = items.iter().flat_map(|a| &a.controls).filter(|c| c.control_id == id).collect();
         if rs.is_empty() {
             continue;
@@ -607,7 +745,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
         ]);
     }
     o.push_str(&md_table(&["Control", "What it does", "Nature / type", "Items tested", "Potential defects caught", "Result"], &crow));
-    let _ = writeln!(o, "\nC-02 and C-03 are also enforced by the compiler; see tests/compile_fail. C-01 is enforced by the `Contract<Draft>` to `Contract<Active>` type change, and C-05 by taking `Payment` by value.");
+    let _ = writeln!(o, "\nC-02, C-03, C-46 and C-48 are also enforced by the compiler; see tests/compile_fail. C-01 is enforced by the `Contract<Draft>` to `Contract<Active>` type change, and C-05 by taking `Payment` by value.");
 
     let _ = writeln!(o, "\n## Exceptions the controls caught\n");
     let mut erows = vec![];
@@ -673,7 +811,7 @@ fn pack_md(items: &[Assessment], ctx: &PackContext) -> String {
     o.push_str(&format!("\n{}", walkthrough(items)));
 
     let _ = writeln!(o, "## Files\n");
-    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, promo_ledger.csv, alerts.csv, billing_events.csv, payg.csv, credit_pools.csv, meter_flow.csv, meter_readings.csv, meter_exceptions.csv, marketplace_metering.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256.");
+    let _ = writeln!(o, "Per scenario in `<id>/` and combined here: journal.csv, trial_balance.csv, rollforward_deferred_revenue.csv, rollforward_unbilled.csv, rollforward_ar.csv, aging.csv, invoices.csv, obligations.csv, payments.csv, contracts.csv, promo_ledger.csv, alerts.csv, billing_events.csv, payg.csv, credit_pools.csv, meter_flow.csv, meter_readings.csv, meter_exceptions.csv, marketplace_metering.csv, capabilities.csv, billing_tests.csv, conversion_residuals.csv, capability_margin.csv, prebill_review.csv, billing_quality.csv, clocks.csv, flow.csv, checks.csv, control_results.csv, exceptions.csv, ai_log.csv, ai_policy.sha256, prebill_policy.sha256.");
     o
 }
 

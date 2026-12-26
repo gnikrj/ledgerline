@@ -1,0 +1,3 @@
+test_id,capability,readings,expected_quantity,expected_amount,actual_quantity,actual_amount,result
+T1,AI query assistant,3,5,1.00,5,1.00,pass
+T2,AI query assistant,1,60,12.00,60,12.00,pass

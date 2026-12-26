@@ -1,0 +1,6 @@
+date,customer,event,reference,amount,detail
+2026-03-25,C6,price loaded,K6-L1,0.00,"0.006 a unit from 2026-03-01, typed in by Billing analyst"
+2026-04-02,C5,draft corrected,K5-L1-2026-03,0.00,was 400.00; top-up not entered: Signed credit top-up was missing from billing; by Billing manager
+2026-04-02,C6,price loaded,K6-L1,0.00,"0.005 a unit from 2026-03-01, typed in by Billing manager"
+2026-04-02,C6,draft corrected,K6-L1-2026-03,600.00,was 720.00; wrong price loaded: No amendment supports the new price; by Billing manager
+2026-04-03,C4,draft corrected,K4-L1-2026-03,1000.00,was 200.00; service not registered: Customer moved to a new service in March; by Billing manager

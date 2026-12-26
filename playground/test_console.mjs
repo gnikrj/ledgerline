@@ -38,16 +38,19 @@ const caught = (r, control) => r.M.caught.filter((e) => e.control === control);
 // seeded catches: the K8 credit hold (C-01), one C-13 route per AI review, and Kestrel's short AWS payout (C-38)
 // plus one of each metering problem seeded for the Metering page: a replayed reading (C-04), usage missing
 // against the product's total (C-42), a service with no contract (C-43), a rejected marketplace record (C-45)
-const SEEDED = ["C-01", "C-38", "C-04", "C-42", "C-43", "C-45"];
-const onlyBaselineCatches = (M) => M.caught.length === SEEDED.length + M.ai.filter((r) => r.gate_decision === "review").length &&
-  SEEDED.every((c) => M.caught.filter((e) => e.control === c).length === 1) &&
-  M.caught.filter((e) => e.control === "C-13").length === M.caught.length - SEEDED.length;
+// from the launch kit: one held-usage entry per new feature (C-46), and from the bill run: one draft
+// already released and three waiting (C-48), and last autumn's credit for our own mistake (C-49)
+const SEEDED = { "C-01": 1, "C-38": 1, "C-04": 1, "C-42": 1, "C-43": 1, "C-45": 1, "C-46": 2, "C-48": 4, "C-49": 1 };
+const SEEDS = Object.values(SEEDED).reduce((a, b) => a + b, 0);
+const onlyBaselineCatches = (M) => M.caught.length === SEEDS + M.ai.filter((r) => r.gate_decision === "review").length &&
+  Object.entries(SEEDED).every(([c, n]) => M.caught.filter((e) => e.control === c).length === n) &&
+  M.caught.filter((e) => e.control === "C-13").length === M.caught.length - SEEDS;
 
 // ---- baseline: the seeded company ----
 const base = play("Baseline: Northbeam Data on " + TODAY, []);
 {
   const { M, out } = base;
-  check("26 controls, all held", out.summary.controls_total === 26 && out.summary.controls_failed === 0);
+  check("30 controls, all held", out.summary.controls_total === 30 && out.summary.controls_failed === 0);
   check("a year of history: 12 closed months (Mar 2025 to Feb 2026), March 2026 open", M.months.length === 13 && M.months[0].month === "2025-03" && M.months.slice(0, 12).every((m) => m.status === "closed") && M.months[12].status === "open", M.months.map((m) => m.status).join());
   check("an invoice is more than 30 days past due", M.pastDue.some((r) => Number(r.days_past_due) > 30), JSON.stringify(M.pastDue.map((r) => r.days_past_due)));
   check("a short-pay with a reason sits in deductions", M.T.invoices.some((i) => A.cents(i.open_deduction) > 0) && M.T.exceptions.some((e) => /short-pay/.test(e.detail) && /Credit for the Feb 12 outage/.test(e.detail)));
@@ -168,9 +171,12 @@ const u1 = A.ev.usage(TODAY, { event_id: "UI-0001", contract: "K3", metric: "api
   const r = play("Close March", [A.ev.close("2026-03-31", { period: "2026-03" })], "2026-03-31");
   const s = A.closeSummary(before.M, r.M, "2026-03");
   console.log("  toast: " + s.text);
-  check("usage invoices issued", s.usageInvoices.length >= 3, String(s.usageInvoices.length));
+  check("usage invoices are issued or held for review", s.usageInvoices.length >= 1 && s.usageInvoices.length + s.drafts.length >= 3, `${s.usageInvoices.length} issued, ${s.drafts.length} held`);
+  check("the close says how many are held", /waiting for review/.test(s.text), s.text);
   check("revenue recognized", s.revenue > 0);
-  check("prepaid-credit overage billed (K5-L2-2026-03)", !!r.M.invById["K5-L2-2026-03"]);
+  check("credits running out holds the overage invoice (K5-L2-2026-03)", s.drafts.some((d) => d.draft === "K5-L2-2026-03" && /credit balance/.test(d.checks)), s.drafts.map((d) => d.draft + " " + d.checks).join());
+  const rel = play("Release the overage", [A.ev.close("2026-03-31", { period: "2026-03" }), A.ev.releaseDraft("2026-03-31", { invoice: "K5-L2-2026-03", by: "Billing manager", reason: "Customer expects the overage" })], "2026-03-31");
+  check("prepaid-credit overage billed once released", !!rel.M.invById["K5-L2-2026-03"]);
   check("March closed", r.M.months.find((x) => x.month === "2026-03").status === "closed");
 }
 {
@@ -262,7 +268,7 @@ for (const [n, k] of SAMPLES) {
 
 // ---- metering page: each fix button appends one event and clears its row ----
 {
-  const rowOf = (M, kind) => M.T.meter_exceptions.find((r) => r.kind === kind);
+  const rowOf = (M, kind) => M.T.meter_exceptions.find((r) => r.kind === kind && !A.launchHold(r));
   const adds = (M) => { const by = {}; for (const r of M.T.meter_flow) (by[r.metric] = by[r.metric] || {})[r.stage] = Number(r.quantity); return Object.values(by).every((b) => b.received === b.duplicate + b.refused + b.held + b.invoiced + b.open); };
   const gap = rowOf(base.M, "gap"), held = rowOf(base.M, "held"), mkt = rowOf(base.M, "marketplace");
   check("metering: three problems open in the demo", [gap, held, mkt].every((r) => r && r.status === "open"), JSON.stringify(base.M.T.meter_exceptions));
@@ -281,6 +287,67 @@ for (const [n, k] of SAMPLES) {
   const m = play("Metering: fix and resend the marketplace record", [A.ev.meteringAccepted(TODAY, { contract: mkt.service, metric: mkt.meter, used_on: mkt.usage_date })]);
   check("the marketplace accepted it", rowOf(m.M, "marketplace").status === "cleared" && m.M.T.marketplace_metering.every((r) => r.status === "accepted"));
   check("all three describe themselves in the event log", ["meter_read", "register_service", "metering_accepted", "metering_rejected", "source_total"].every((t) => A.describeEvent({ type: t, quantity: 1, service: "s", contract: "K1", metric: "m", used_on: "2026-01-01" }, base.M) !== t));
+}
+
+// ---- bill run: each button's events, end to end ----
+{
+  const row = (M, id) => M.T.prebill_review.find((r) => r.draft === id), D0 = A.drafts(base.M);
+  check("bill run: three drafts wait, one of them a hard stop", D0.length === 3 && D0.filter((r) => r.hard_stop === "yes").map((r) => r.draft).join() === "K14-L3-2026-02", D0.map((r) => r.draft + " " + r.checks).join(" | "));
+  check("bill run: a draft is not an invoice yet", D0.every((r) => !base.M.invById[r.draft]));
+  const id = "K13-L2-2026-02", why = { invoice: id, by: "Billing manager", reason: "First full month on the Scale plan" };
+  const r = play("Bill run: release Harrow's invoice", [A.ev.releaseDraft(TODAY, why)]);
+  check("it is billed today for the drafted amount", r.M.invById[id].amount === row(base.M, id).amount && r.M.invById[id].invoice_date === TODAY);
+  check("the reason is kept", row(r.M, id).status === "released" && row(r.M, id).reason === why.reason);
+  const revBefore = A.sum(Object.values(base.M.revByStream), (s) => A.sum(Object.values(s), (x) => x)), revAfter = A.sum(Object.values(r.M.revByStream), (s) => A.sum(Object.values(s), (x) => x));
+  check("releasing does not change revenue", revBefore === revAfter, `${revBefore} vs ${revAfter}`);
+  const no = play("Bill run: try to release the wrong price", [A.ev.releaseDraft(TODAY, { invoice: "K14-L3-2026-02", by: "Billing manager", reason: "Looks fine" })]);
+  check("C-48 refused it", caught(no, "C-48").length === SEEDED["C-48"] + 1 && !no.M.invById["K14-L3-2026-02"]);
+  for (const [d, amount] of [["K14-L3-2026-02", "240.00"], ["K14-L2-2026-02", "8092.00"]]) {
+    const fix = A.draftFix(base.M, row(base.M, d), "Billing manager", 0);
+    check(`${d}: there is a fix to suggest`, fix.events.length === 1 && fix.text !== "" && fix.cause !== "", JSON.stringify(fix));
+    const c = play(`Bill run: correct ${d}`, [...fix.events, A.ev.correctDraft(TODAY, { invoice: d, by: "Billing manager", root_cause: fix.cause, reason: fix.reason })]);
+    check(`${d} is rebuilt and sent at ${amount}`, row(c.M, d).status === "corrected" && (c.M.invById[d] || {}).amount === amount, JSON.stringify(row(c.M, d)));
+  }
+  const nofix = A.draftFix(base.M, row(base.M, id));
+  check("a spike or a jump has no automatic fix", nofix.events.length === 0);
+  const still = play("Bill run: rebuild without fixing anything", [A.ev.correctDraft(TODAY, { invoice: id, by: "Billing manager", root_cause: "other", reason: "Try again" })]);
+  check("it is still held", row(still.M, id).status === "in review");
+  const q = base.M.T.billing_quality;
+  check("quality: one row per closed month", q.length === base.M.closedMonths.size);
+  check("quality: the August mistake marks down August only", q.filter((x) => x.first_time_right_pct !== "100.0").map((x) => x.period).join() === "2025-08");
+  check("quality: this year's launch took 54 days", q.filter((x) => x.time_to_monetize_days).map((x) => x.period + " " + x.time_to_monetize_days).join() === "2026-01 54.0");
+}
+
+// ---- play the month, from any day of it: a full month of usage, then the close ----
+{
+  const rates = A.playRates(D.company), ev = [];
+  for (let d = "2026-03-01"; d <= "2026-03-31"; d = A.addDays(d, 1)) ev.push(...A.playDay(rates, d));
+  check("play: every running usage meter takes part", ["K14|compute_minutes", "K15|compute_minutes", "copperline-prod|assistant", "dovetail-prod|vector"].every((k) => rates.some((r) => r.of + "|" + r.meter === k)), rates.map((r) => r.of + "|" + r.meter).join());
+  const r = play("Play March and close it", [...ev, A.ev.close("2026-03-31", { period: "2026-03" })], "2026-03-31");
+  const held = A.drafts(r.M).filter((x) => x.period.startsWith("2026-03"));
+  console.log("  held: " + held.map((x) => `${x.draft} (${x.checks})`).join(", "));
+  check("play: usage already sent for the month is not sent twice", !rates.some((r) => ["K3", "K4", "K5"].includes(r.of)));
+  check("a normal month does not flood the review", held.length <= 3 && !held.some((x) => /went quiet/.test(x.checks)));
+}
+
+// ---- launch readiness: the whole kit, one button at a time ----
+{
+  const V = "Vector search", capOf = (r) => r.M.T.capabilities.find((c) => c.capability === V), c0 = capOf(base);
+  check("launch: usage is held and valued, one test fails", c0.readiness === "red" && c0.held_quantity === "1038000" && c0.held_value === "417.60" && c0.tests_passed === "1" && c0.tests_total === "2", JSON.stringify(c0));
+  const early = play("Launch: go live too soon", [A.ev.goLive(TODAY, { capability: V })]);
+  check("C-46 refused it and said why", capOf(early).state === "priced" && caught(early, "C-46").some((e) => /go-live refused/.test(e.detail) && /VS-1/.test(e.detail) && /sign-off/.test(e.detail)));
+  const rate = A.ratingOf(base.M, V), fixed = A.ev.capabilityRating(TODAY, { ...rate, conversion: { ...rate.conversion, granularity: "per_period" } });
+  const sign = A.ev.revenueSignoff(TODAY, { capability: V, by: "Revenue accountant", note: "Usage-based" });
+  const t = play("Launch: change the rounding and add a test", [fixed, A.ev.billingTest(TODAY, { test_id: "T-1", capability: V, readings: [1500, 2600], quantity: 5, amount: "2.00" })]);
+  check("all three tests pass", capOf(t).tests_passed === "3" && capOf(t).tests_total === "3");
+  check("held usage is worth less with fair rounding: (952 + 87) x 0.40, a month at a time", capOf(t).held_value === "415.60", capOf(t).held_value);
+  const s = play("Launch: revenue signs off", [fixed, sign]);
+  check("ready to go live", capOf(s).readiness === "yellow" && capOf(s).blockers === "");
+  const g = play("Launch: go live", [fixed, sign, A.ev.goLive(TODAY, { capability: V })]);
+  check("it is live and nothing is held", capOf(g).state === "live" && capOf(g).held_quantity === "0");
+  const end = play("Launch: the first invoice", [fixed, sign, A.ev.goLive(TODAY, { capability: V }), A.ev.close("2026-03-31", { period: "2026-03" })], "2026-03-31");
+  check("the held usage is on the March invoice", A.cents((end.M.invById["K4-L2-2026-03"] || {}).amount) === 41520, JSON.stringify(end.M.invById["K4-L2-2026-03"] || A.drafts(end.M).map((x) => x.draft)));
+  check("every new event describes itself", ["register_capability", "set_capability_rating", "add_billing_test", "revenue_signoff", "go_live", "release_draft", "correct_draft", "void_draft", "load_price", "top_up_credits"].every((x) => A.describeEvent({ type: x, invoice: "I", contract: "K1", capability: "x", amount: "1.00" }, base.M) !== x));
 }
 
 // ---- usage trends: ties to the journal and the seed ----

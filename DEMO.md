@@ -11,11 +11,15 @@ Two versions: a **3-minute browser demo** in the console, and a **10-minute tech
 Open the console (`/app/` on the site, or the "Open the console" button on the landing page). It's a synthetic company, Northbeam Data, running on the real engine in the browser. The calendar is always the current month, and today is the real date.
 
 **1. The Overview (45 seconds).**
-> "This is an AR and billing desk for a SaaS and data company. Every number comes from the engine replaying a year of contracts, usage, invoices and payments. 26 of 26 controls held, and these are the potential defects they caught."
+> "This is an AR and billing desk for a SaaS and data company. Every number comes from the engine replaying a year of contracts, usage, invoices and payments. 30 of 30 controls held, and these are the potential defects they caught."
 
 Point at the four numbers (revenue, usage revenue, open AR, DSO), then **Needs attention**: an AI match waiting for review, unapplied cash, metering problems, an invoice past 30 days, a deduction and a credit hold.
 
 **Optional: Metering (60 seconds).** Go to **Usage → Metering**. Usage gets lost before billing ever sees it, and no customer complains about a low bill. Every reading ends in one of five places, and the total has to match what was received. Then work the list: request the missing usage, assign the stray service to Lumen, resend the record AWS rejected.
+
+**Optional: Bill run (60 seconds).** Go to **Usage → Bill run**. Three invoices are waiting. Someone typed 0.24 instead of 0.024, so one is ten times too high, and there is no Release button: a wrong price can only be corrected. One is missing a day of usage. One is unlike last month but right, because the customer's trial ended, so release it with a reason.
+
+**Optional: Launch readiness (60 seconds).** Go to **Usage → Launch readiness** and open the kit for Vector search. Press Go live and it's refused, with the reasons. Change the rounding to the invoice total, sign off, and go live. The held usage is on the next bill.
 
 **2. Work one item (60 seconds).** Go to **Receivables → Cash application → AI review queue**. Approve the match.
 > "The AI proposed this match at 78% confidence. Policy says 90% or better and under $50K to apply on its own, so it came to a person. I approve it, and it's logged with who and why."
@@ -50,10 +54,10 @@ Prerequisite: Rust installed, repo cloned.
 ```
 cargo run --release -- run scenarios --out evidence
 ```
-> "28 SaaS and DaaS scenarios: subscriptions, usage tiers, minimum commits, prepaid credits that expire, an upgrade mid-term, data licenses vs data feeds, and consumption cloud billing: trials, plan changes mid-month, card thresholds, marketplace payouts and metering. 179 expected results, matched to the cent."
+> "30 SaaS and DaaS scenarios: subscriptions, usage tiers, minimum commits, prepaid credits that expire, an upgrade mid-term, data licenses vs data feeds, and consumption cloud billing: trials, plan changes mid-month, card thresholds, marketplace payouts, metering, a new feature launch and a reviewed bill run. 221 expected results, matched to the cent."
 
 **2. The evidence pack (2 minutes).** Open `evidence/EVIDENCE.md`.
-- **Exceptions the controls caught**: 21 potential defects, each stopped before reaching the ledger.
+- **Exceptions the controls caught**: 32 potential defects, each stopped before reaching the ledger.
 - **Worked example**: invoice `K1-L1-2026-01` traced through journal entries #1, #3, #4, #7, #15 and #21.
   > "January and March both have 31 days, but earn $1,019.18 and $1,019.17. Revenue is a rounded running total, so the schedule always sums to exactly $12,000."
 
@@ -71,7 +75,7 @@ Open `tests/compile_fail/apply_payment_twice.rs`:
 Then `tests/compile_fail/bill_draft_contract.rs`:
 > "Billing takes a `Contract<Active>`. A draft hasn't passed the credit check, so it's a different type, and the compiler refuses."
 
-Show the four error messages in the matching `.stderr` files.
+Show the six error messages in the matching `.stderr` files.
 
 **5. Design and judgment (2 minutes).** Open `docs/JUDGMENTS.md`.
 > "Where the spec left an accounting choice open, each treatment and the reason is written down: prospective modifications, breakage at expiry, credit exposure. And the README lists what v1 simplifies."

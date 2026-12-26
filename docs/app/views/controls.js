@@ -46,7 +46,7 @@
           { label: "Result", html: (c) => (c.result === "Pass" ? U.badge("Held", "good") : U.badge("Failed", "bad")) },
           { label: "What the engine says", cls: "wrap", html: (c) => `<span class="muted">${esc(c.note)}</span>` },
         ], M.controls)}</div>
-        <p class="section__note" style="margin-top:var(--space-3)">A control that catches a potential defect counts as held. It fails only if a defect got through. Four controls (C-01, C-02, C-03, C-05) are also enforced by the compiler: the code that breaks them does not compile. See the <a href="${GH}/tree/main/tests/compile_fail" target="_blank" rel="noopener">compile-fail tests</a>.</p>
+        <p class="section__note" style="margin-top:var(--space-3)">A control that catches a potential defect counts as held. It fails only if a defect got through. Six controls (C-01, C-02, C-03, C-05, C-46, C-48) are also enforced by the compiler: the code that breaks them does not compile. See the <a href="${GH}/tree/main/tests/compile_fail" target="_blank" rel="noopener">compile-fail tests</a>.</p>
         <section class="section"><div class="section__head"><h2 class="section__title">Exceptions log</h2><span class="section__note">Potential defects caught, flags, and notes from the engine</span></div><div class="surface surface--flush">${U.table([
           { label: "Date", cls: "nowrap", html: (e) => A.longDate(e.date) },
           { label: "Kind", html: (e) => (e.kind === "control exception caught" ? U.badge("Caught", "attention") : U.badge(e.kind === "flag" ? "Flag" : "Note")) },

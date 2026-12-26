@@ -1,0 +1,4 @@
+date,customer,alert,reference,percent,base,amount
+2026-02-20,C5,committed credits,K5-L2,50,3000.00,2000.00
+2026-03-20,C5,committed credits,K5-L2,75,3000.00,3000.00
+2026-03-20,C5,committed credits,K5-L2,90,3000.00,3000.00

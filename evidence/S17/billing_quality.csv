@@ -1,0 +1,2 @@
+period,invoices_issued,first_time_right_pct,billed,billing_error_credits,billing_accuracy_pct,readings,readings_billed_on_time,metering_reliability_pct,drafts,drafts_flagged,drafts_flagged_pct,avg_days_held,time_to_monetize_days
+2026-01,1,100.0,7200.00,0.00,100.0,4,4,100.0,0,0,,,

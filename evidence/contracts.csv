@@ -33,3 +33,10 @@ S26,K1,C1,active,2026-07-01,2026-07-01,2027-06-30,0.00,L1 usage compute_minutes;
 S27,K1,C1,active,2026-10-01,2026-10-01,2027-09-30,3000.00,L1 prepaid_credits 3000.00; L2 usage compute_minutes; L3 usage storage_gb
 S28,K1,C1,active,2026-04-01,2026-04-01,2027-03-31,0.00,L1 usage compute_minutes; L2 usage storage_gb
 S28,K2,C2,active,2026-04-01,2026-04-01,2027-03-31,0.00,L1 usage compute_minutes
+S29,K1,C1,active,2026-01-01,2026-01-01,2026-12-31,0.00,L1 usage compute_minutes; L2 usage ai_minutes
+S30,K1,C1,active,2026-01-01,2026-01-01,2026-12-31,0.00,L1 usage compute_minutes
+S30,K2,C2,active,2026-01-01,2026-01-01,2026-12-31,0.00,L1 usage compute_minutes
+S30,K3,C3,active,2026-01-01,2026-01-01,2026-12-31,0.00,L1 usage compute_minutes
+S30,K4,C4,active,2026-01-01,2026-01-01,2026-12-31,0.00,L1 usage compute_minutes
+S30,K5,C5,active,2026-01-01,2026-01-01,2026-12-31,3000.00,L1 usage compute_minutes; L2 prepaid_credits 3000.00
+S30,K6,C6,active,2026-01-01,2026-01-01,2026-12-31,0.00,L1 usage compute_minutes

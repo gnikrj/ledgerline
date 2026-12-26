@@ -43,7 +43,9 @@
   }
 
   LL.views.billing = {
-    page(M) {
+    page(M, route) {
+      if (route && route.a === "run") return LL.billRunPage(M);
+      if (route && route.a === "launch") return LL.launchPage(M);
       const T = M.T, ev = T.billing_events || [], alerts = T.alerts || [], promo = T.promo_ledger || [];
       const consumption = M.customers.filter((c) => c.payment_method === "card" || c.payment_method === "marketplace" || M.scenario.contracts.some((k) => k.customer === c.id && k.lines.some((l) => l.kind === "promo_credits")));
       const invOf = (id) => T.invoices.filter((i) => i.customer === id);

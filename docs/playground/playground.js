@@ -23,6 +23,8 @@
     "C-40": "Failed card charges followed up", "C-41": "Plan changes apply going forward",
     "C-42": "Metering complete, product to invoice", "C-43": "Unbillable usage held, not dropped",
     "C-44": "Quiet meters noticed", "C-45": "Marketplace metering records accepted",
+    "C-46": "New features ready before they bill", "C-47": "Unit conversion and rounding checked",
+    "C-48": "Usage invoices reviewed before they go out", "C-49": "Billing accuracy monitored",
   };
 
   // ---- the "break something" moves ------------------------------------------------------
@@ -52,6 +54,13 @@
     return evs(s).find((e) => (e.type === "usage" && ks.includes(e.contract)) || (e.type === "meter_read" && svcs.includes(e.service)));
   };
 
+  // a flat-priced usage line that bills at the first close, in a scenario that reviews its invoices
+  const priceLine = (s) => {
+    const close = evs(s).find((e) => e.type === "close_period"), used = (k, l) => evs(s).some((e) => e.type === "usage" && e.contract === k.id && e.metric === l.metric && e.date.startsWith(close.period));
+    if (!s.prebill_review || !close) return null;
+    for (const k of s.contracts) for (const l of k.lines) if (l.kind === "usage" && l.pricing.type === "flat" && used(k, l)) return { k, l, close };
+    return null;
+  };
   const BREAKS = [
     { id: "dupPayment", label: "Send a bank line twice", expect: "C-05 should reject the duplicate.",
       can: (s) => evs(s).some((e) => e.type === "payment"),
@@ -128,6 +137,15 @@
         const metric = u.metric || s.meters.find((m) => m.meter === u.meter).metric;
         s.events.splice(i + 1, 0, { date: u.date, type: "metering_rejected", contract: k, metric, used_on: u.date, reason: "customer id not recognized (playground)" });
       } },
+    { id: "wrongPrice", label: "Type a wrong price into billing", expect: "C-48 should hold the invoice before the customer sees it. A wrong price can't be released, only corrected.",
+      can: (s) => !!priceLine(s),
+      apply: (s) => {
+        const { k, l, close } = priceLine(s), i = s.events.indexOf(close);
+        s.events.splice(i, 0, { date: close.date, type: "load_price", contract: k.id, line: l.id, effective: close.period + "-01", pricing: { type: "flat", unit_price: String(Number(l.pricing.unit_price) * 10) }, by: "Billing analyst (playground)" });
+      } },
+    { id: "launchEarly", label: "Launch a new feature before it is tested", expect: "C-46 should refuse the launch and say what is missing.",
+      can: (s) => evs(s).some((e) => e.type === "register_capability"),
+      apply: (s) => { const i = s.events.findIndex((e) => e.type === "register_capability"), e = s.events[i]; s.events.splice(i + 1, 0, { date: e.date, type: "go_live", capability: e.capability }); } },
   ];
 
   // ---- engine -----------------------------------------------------------------------------
@@ -249,7 +267,7 @@
     const sel = $("pg-scenario");
     sel.innerHTML = DATA.scenarios.map((s, i) => `<option value="${i}">${esc(s.id)} · ${esc(s.title)}</option>`).join("");
     try {
-      const resp = await fetch("playground/ledgerline.wasm?v=4");
+      const resp = await fetch("playground/ledgerline.wasm?v=5");
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const { instance } = await WebAssembly.instantiate(await resp.arrayBuffer(), {});
       w = instance.exports;

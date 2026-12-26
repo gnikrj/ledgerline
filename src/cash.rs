@@ -217,7 +217,7 @@ mod tests {
         let ctx = IssueContext { customer: "C1", terms: PaymentTerms::net(30), date: d("2026-01-01"), usage: None };
         let mut ar = Receivables::default();
         for s in schedule(&k) {
-            ar.add(Invoice::issue(BillingSource::Scheduled(s), &ctx).unwrap());
+            ar.add(crate::prebill::ReviewedInvoice::outside_review(Invoice::issue(BillingSource::Scheduled(s), &ctx).unwrap()));
         }
         ar
     }

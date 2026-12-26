@@ -25,3 +25,7 @@ C-42,S28,120,1,Pass,meter_flow.csv,"120 reading(s) received, each in one place; 
 C-43,S28,120,2,Pass,meter_exceptions.csv,2 service meter(s) held for a missing contract or price; 1 reading(s) still held
 C-44,S28,35,1,Pass,meter_exceptions.csv,"35 meter-day(s) checked; 1 quiet spell(s) flagged, 0 not backfilled"
 C-45,S28,30,2,Pass,meter_exceptions.csv,"30 daily record(s) sent; 2 rejection(s) flagged, 1 not yet accepted"
+C-46,S28,0,0,Pass,capabilities.csv,no new capabilities in this scenario
+C-47,S28,0,0,Pass,conversion_residuals.csv,no usage needed converting
+C-48,S28,3,0,Pass,prebill_review.csv,review not switched on; 3 usage invoice(s) still tested against the contract price
+C-49,S28,0,0,Pass,billing_quality.csv,"1 closed month(s), no credits for billing errors"
